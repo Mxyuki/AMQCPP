@@ -30,10 +30,14 @@ QString toCompactJson(const QJsonValue &value) {
 }  // namespace
 
 AmqController::AmqController(const QString &vaultPath, QObject *parent)
-    : QObject(parent), m_friendsController(m_roomBrowser.model()), m_accounts(vaultPath) {
+    : QObject(parent),
+      m_friendsController(m_roomBrowser.model()),
+      m_messages(m_friendsController.model()),
+      m_accounts(vaultPath) {
   loadCommandCatalog();
   connect(&m_roomBrowser, &RoomBrowser::commandRequested, this, &AmqController::transmit);
   connect(&m_friendsController, &FriendsController::commandRequested, this, &AmqController::transmit);
+  connect(&m_messages, &MessagesController::commandRequested, this, &AmqController::transmit);
   connect(&m_profileController, &ProfileController::commandRequested, this, &AmqController::transmit);
   connect(&m_lobbyController, &LobbyController::commandRequested, this, &AmqController::transmit);
   connect(&m_quizController, &QuizController::commandRequested, this, &AmqController::transmit);
@@ -82,6 +86,7 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
   });
   connect(&m_socket, &SocketIoClient::disconnected, this, [this] {
     m_roomBrowser.reset();
+    m_messages.reset();
     m_friendsController.reset();
     m_profileController.reset();
     m_lobbyController.reset();
@@ -103,12 +108,13 @@ AmqController::~AmqController() {
   m_socket.disconnect(this);
 }
 
-void AmqController::signIn(const QString &username, const QString &password, bool remember,
-                           const QString &vaultPassphrase) {
+void AmqController::signIn(const QString &username, const QString &password, bool remember) {
   if (m_busy)
     return;
-  if (remember && !ensureVaultReady(vaultPassphrase))
+  if (remember && m_accounts.vaultState() == AccountsModel::VaultState::Locked) {
+    setStatus(QStringLiteral("Unlock your saved accounts before saving another one"), false, true);
     return;
+  }
   m_pendingAccount = remember ? std::optional<PendingAccount>({username, password}) : std::nullopt;
   signInWithServer(QString::fromLatin1(DefaultServer), username, password);
 }
@@ -231,22 +237,6 @@ void AmqController::setUsername(const QString &username) {
   emit usernameChanged();
 }
 
-bool AmqController::ensureVaultReady(const QString &passphrase) {
-  switch (m_accounts.vaultState()) {
-    case AccountsModel::VaultState::Unlocked:
-      return true;
-    case AccountsModel::VaultState::Missing:
-      if (m_accounts.create(passphrase))
-        return true;
-      setStatus(QStringLiteral("Couldn't create the encrypted file for saved accounts"), false, true);
-      return false;
-    case AccountsModel::VaultState::Locked:
-      break;
-  }
-  setStatus(QStringLiteral("Unlock your saved accounts before saving another one"), false, true);
-  return false;
-}
-
 bool AmqController::rememberPendingAccount() {
   if (!m_pendingAccount)
     return true;
@@ -285,6 +275,7 @@ void AmqController::handleEvent(const QString &name, const QJsonArray &arguments
       handleLogin(data.toObject());
     m_roomBrowser.handleCommand(command, data);
     m_friendsController.handleCommand(command, data);
+    m_messages.handleCommand(command, data);
     m_profileController.handleCommand(command, data);
     m_lobbyController.handleCommand(command, data);
     m_quizController.handleCommand(command, data);

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Shapes
 import Amq
 
@@ -18,6 +19,13 @@ Rectangle {
     return sum % palette.length
   }
   readonly property bool pictured: picture.status === Image.Ready
+  // A fill texture is laid out at its pixel size over the screen's pixel ratio: scale it to cover the circle.
+  readonly property real textureWidth: picture.implicitWidth / Screen.devicePixelRatio
+  readonly property real textureHeight: picture.implicitHeight / Screen.devicePixelRatio
+  readonly property real coverScale: textureWidth > 0 && textureHeight > 0
+                                     ? Math.max(picture.width / textureWidth, picture.height / textureHeight) : 1
+  readonly property real coverX: (picture.width - textureWidth * coverScale) / 2
+  readonly property real coverY: (picture.height - textureHeight * coverScale) / 2
 
   width: size
   height: size
@@ -43,7 +51,7 @@ Rectangle {
     anchors.fill: parent
     anchors.margins: avatar.border.width
     source: avatar.source
-    sourceSize: Qt.size(avatar.size * 2, avatar.size * 2)
+    sourceSize: Qt.size(avatar.size * Screen.devicePixelRatio, avatar.size * Screen.devicePixelRatio)
     fillMode: Image.PreserveAspectCrop
     asynchronous: true
     visible: false
@@ -57,6 +65,10 @@ Rectangle {
     ShapePath {
       strokeColor: "transparent"
       fillItem: picture
+      fillTransform: Qt.matrix4x4(avatar.coverScale, 0, 0, avatar.coverX,
+                                  0, avatar.coverScale, 0, avatar.coverY,
+                                  0, 0, 1, 0,
+                                  0, 0, 0, 1)
 
       PathAngleArc {
         centerX: picture.width / 2

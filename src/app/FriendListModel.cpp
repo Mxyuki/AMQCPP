@@ -34,6 +34,11 @@ int FriendListModel::onlineCount() const {
   return count;
 }
 
+const Friend *FriendListModel::find(const QString &name) const {
+  const int row = indexOf(name);
+  return row < 0 ? nullptr : &m_friends.at(row);
+}
+
 int FriendListModel::rowCount(const QModelIndex &parent) const {
   return parent.isValid() ? 0 : static_cast<int>(m_friends.size());
 }
@@ -53,6 +58,7 @@ QVariant FriendListModel::data(const QModelIndex &index, int role) const {
     case RoomOpenRole: return entry.roomIsOpen;
     case AvatarUrlRole: return entry.avatar.headUrl();
     case ModeRole: return modeOf(entry, m_dailyKind);
+    case UnreadRole: return m_unread.value(entry.name);
     case SortKeyRole: return sortKey(entry);
     default: return {};
   }
@@ -69,6 +75,7 @@ QHash<int, QByteArray> FriendListModel::roleNames() const {
           {RoomOpenRole, "roomIsOpen"},
           {AvatarUrlRole, "avatarUrl"},
           {ModeRole, "mode"},
+          {UnreadRole, "unread"},
           {SortKeyRole, "sortKey"}};
 }
 
@@ -148,9 +155,20 @@ void FriendListModel::setDailyKind(QuizSchedule::Kind kind) {
     emit dataChanged(index(0), index(static_cast<int>(m_friends.size()) - 1), {ModeRole});
 }
 
+void FriendListModel::setUnread(const QString &name, int count) {
+  if (count > 0)
+    m_unread.insert(name, count);
+  else
+    m_unread.remove(name);
+  const int row = indexOf(name);
+  if (row >= 0)
+    emit dataChanged(index(row), index(row), {UnreadRole});
+}
+
 void FriendListModel::clear() {
   beginResetModel();
   m_friends.clear();
+  m_unread.clear();
   endResetModel();
   emit onlineCountChanged();
 }

@@ -16,7 +16,7 @@ class AccountsModel : public QAbstractListModel {
   Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
 public:
-  enum class VaultState { Missing, Locked, Unlocked };
+  enum class VaultState { Locked, Unlocked };
   Q_ENUM(VaultState)
 
   enum Role { IdRole = Qt::UserRole + 1, UsernameRole };
@@ -29,7 +29,6 @@ public:
   QVariant data(const QModelIndex &index, int role) const override;
   QHash<int, QByteArray> roleNames() const override;
 
-  Q_INVOKABLE bool create(const QString &passphrase);
   Q_INVOKABLE bool unlock(const QString &passphrase);
   Q_INVOKABLE void remove(const QString &id);
   Q_INVOKABLE void forgetAll();

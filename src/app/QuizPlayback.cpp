@@ -1,5 +1,6 @@
 #include "QuizPlayback.h"
 
+#include <QNetworkReply>
 
 #include <algorithm>
 #include <cmath>
@@ -16,6 +17,8 @@ constexpr auto SecureScheme = "https://";
 constexpr auto EncryptedPath = "internals/dist.php?enc=";
 constexpr double ReplayAndBufferSeconds = 10;
 constexpr qint64 MillisecondsPerSecond = 1000;
+// Past this, a download that hasn't finished gives way to streaming, so the server isn't kept waiting for us.
+constexpr int DownloadDeadlineMs = 15000;
 
 const QStringList &endpoints() {
   static const QStringList list{QStringLiteral("https://eudist.animemusicquiz.com/"),
@@ -42,6 +45,9 @@ QList<int> resolutionOrder(int wanted) {
 
 QuizPlayback::Slot::Slot(QuizPlayback *owner) {
   player.setAudioOutput(&audio);
+  deadline.setSingleShot(true);
+  deadline.setInterval(DownloadDeadlineMs);
+  connect(&deadline, &QTimer::timeout, owner, [owner, this] { owner->stream(*this); });
   connect(&player, &QMediaPlayer::mediaStatusChanged, owner,
           [owner, this](QMediaPlayer::MediaStatus status) { owner->handleStatus(*this, status); });
   connect(&player, &QMediaPlayer::errorOccurred, owner, [owner, this] { owner->tryNextCandidate(*this); });
@@ -88,10 +94,11 @@ void QuizPlayback::setVideoSink(QVideoSink *sink) {
   current().player.setVideoSink(sink);
 }
 
-void QuizPlayback::load(const Quiz::Media &media) {
+void QuizPlayback::load(const Quiz::Media &media, Delivery delivery) {
   Slot &slot = idle();
-  slot.player.stop();
+  clear(slot);
   slot.media = media;
+  slot.streaming = delivery == Delivery::Stream;
   slot.started = false;
   slot.ready = false;
   slot.startMs = 0;
@@ -103,6 +110,8 @@ void QuizPlayback::playLoaded() {
   current().player.stop();
   current().player.setVideoSink(nullptr);
   m_currentIndex = 1 - m_currentIndex;
+  if (current().download)
+    stream(current());
   current().player.setVideoSink(m_sink);
   current().player.play();
   emit hasVideoChanged();
@@ -115,7 +124,7 @@ void QuizPlayback::replay() {
 
 void QuizPlayback::stop() {
   for (auto &slot : m_slots)
-    slot->player.stop();
+    clear(*slot);
 }
 
 void QuizPlayback::buildCandidates(Slot &slot) const {
@@ -135,13 +144,70 @@ void QuizPlayback::buildCandidates(Slot &slot) const {
 }
 
 void QuizPlayback::tryNextCandidate(Slot &slot) {
+  cancelDownload(slot);
   if (slot.candidates.isEmpty()) {
     markReady(slot);
     return;
   }
-  const Candidate next = slot.candidates.takeFirst();
+  slot.remoteUrl = slot.candidates.takeFirst().url;
   slot.started = false;
-  slot.player.setSource(next.url);
+  if (slot.streaming)
+    slot.player.setSource(slot.remoteUrl);
+  else
+    startDownload(slot);
+}
+
+void QuizPlayback::startDownload(Slot &slot) {
+  slot.player.setSource({});
+  slot.file = std::make_unique<QTemporaryFile>();
+  if (!slot.file->open()) {
+    stream(slot);
+    return;
+  }
+  QNetworkReply *reply = m_network.get(QNetworkRequest(slot.remoteUrl));
+  slot.download = reply;
+  connect(reply, &QNetworkReply::readyRead, this, [&slot, reply] { slot.file->write(reply->readAll()); });
+  connect(reply, &QNetworkReply::finished, this, [this, &slot, reply] { finishDownload(slot, reply); });
+  slot.deadline.start();
+}
+
+void QuizPlayback::finishDownload(Slot &slot, QNetworkReply *reply) {
+  reply->deleteLater();
+  slot.download = nullptr;
+  slot.deadline.stop();
+  if (reply->error() != QNetworkReply::NoError) {
+    tryNextCandidate(slot);
+    return;
+  }
+  slot.file->write(reply->readAll());
+  slot.file->flush();
+  slot.player.setSource(QUrl::fromLocalFile(slot.file->fileName()));
+}
+
+void QuizPlayback::stream(Slot &slot) {
+  cancelDownload(slot);
+  slot.streaming = true;
+  slot.file.reset();
+  slot.player.setSource(slot.remoteUrl);
+}
+
+void QuizPlayback::cancelDownload(Slot &slot) {
+  slot.deadline.stop();
+  if (!slot.download)
+    return;
+  QNetworkReply *reply = slot.download;
+  slot.download = nullptr;
+  reply->disconnect(this);
+  reply->abort();
+  reply->deleteLater();
+}
+
+// The player lets go of the file before it is removed.
+void QuizPlayback::clear(Slot &slot) {
+  cancelDownload(slot);
+  slot.player.stop();
+  slot.player.setSource({});
+  slot.file.reset();
 }
 
 void QuizPlayback::handleStatus(Slot &slot, QMediaPlayer::MediaStatus status) {

@@ -18,14 +18,39 @@ Item {
   readonly property int settingsIndex: 3
   readonly property int historyIndex: 4
   readonly property string unreadBadge: amq.lobby.unread > 0 ? String(amq.lobby.unread) : ""
-  readonly property string onlineBadge: amq.friends.onlineCount > 0 ? String(amq.friends.onlineCount) : ""
+  // Unread messages take the friends badge over from the online count.
+  readonly property int unreadMessages: amq.messages.unread
+  readonly property string friendsBadge: unreadMessages > 0 ? String(unreadMessages)
+                                         : amq.friends.onlineCount > 0 ? String(amq.friends.onlineCount) : ""
+  readonly property color friendsBadgeColor: unreadMessages > 0 ? Theme.strawberry : Theme.scoopMint
 
   property int currentIndex: homeIndex
   property bool friendsOpen: false
 
+  onFriendsOpenChanged: {
+    if (!friendsOpen)
+      amq.messages.close()
+  }
+
   function openDeveloperTools() {
     settings.tabIndex = settings.developerTab
     show(settingsIndex)
+  }
+
+  // Back from a room asks first, then lands on the room list; from anywhere else it leaves the app.
+  function goBack() {
+    if (friendsOpen && amq.messages.partner.length > 0) {
+      amq.messages.close()
+      return true
+    }
+    if (friendsOpen) {
+      friendsOpen = false
+      return true
+    }
+    if (currentIndex !== lobbyIndex || !amq.lobby.active)
+      return false
+    leaveDialog.open()
+    return true
   }
 
   function show(index) {
@@ -138,7 +163,8 @@ Item {
         RuSpineTab {
           text: qsTr("Friends")
           iconName: "heart"
-          badge: shell.onlineBadge
+          badge: shell.friendsBadge
+          badgeColor: shell.friendsBadgeColor
           selected: shell.friendsOpen
           Layout.fillWidth: true
           onClicked: shell.friendsOpen = !shell.friendsOpen
@@ -239,7 +265,8 @@ Item {
             text: qsTr("Friends")
             iconName: "heart"
             stacked: true
-            badge: shell.onlineBadge
+            badge: shell.friendsBadge
+            badgeColor: shell.friendsBadgeColor
             selected: shell.friendsOpen
             Layout.fillWidth: true
             onClicked: shell.friendsOpen = !shell.friendsOpen
@@ -301,6 +328,17 @@ Item {
       text: qsTr("OK")
       variant: "ghost"
       onClicked: shell.amq.dismissNotice()
+    }
+  }
+
+  RuDialog {
+    id: leaveDialog
+    title: shell.amq.quiz.active ? qsTr("Leave the quiz?") : qsTr("Leave the room?")
+    keepText: qsTr("Stay")
+    confirmText: qsTr("Leave")
+    onConfirmed: {
+      shell.amq.lobby.leave()
+      shell.show(shell.roomsIndex)
     }
   }
 

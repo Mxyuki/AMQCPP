@@ -18,6 +18,7 @@
 #include "HistoryController.h"
 #include "HostPresetsController.h"
 #include "LobbyController.h"
+#include "MessagesController.h"
 #include "ProfileController.h"
 #include "QuizController.h"
 #include "RoomBrowser.h"
@@ -39,6 +40,7 @@ class AmqController : public QObject {
   Q_PROPERTY(EventLogModel *log READ log CONSTANT)
   Q_PROPERTY(RoomBrowser *rooms READ rooms CONSTANT)
   Q_PROPERTY(FriendsController *friends READ friends CONSTANT)
+  Q_PROPERTY(MessagesController *messages READ messages CONSTANT)
   Q_PROPERTY(ProfileController *profile READ profile CONSTANT)
   Q_PROPERTY(LobbyController *lobby READ lobby CONSTANT)
   Q_PROPERTY(QuizController *quiz READ quiz CONSTANT)
@@ -65,6 +67,7 @@ public:
   EventLogModel *log() { return &m_log; }
   RoomBrowser *rooms() { return &m_roomBrowser; }
   FriendsController *friends() { return &m_friendsController; }
+  MessagesController *messages() { return &m_messages; }
   ProfileController *profile() { return &m_profileController; }
   LobbyController *lobby() { return &m_lobbyController; }
   QuizController *quiz() { return &m_quizController; }
@@ -81,8 +84,7 @@ public:
   void replay(const QString &eventsFile);
   void signInWithServer(const QString &baseUrl, const QString &username, const QString &password);
 
-  Q_INVOKABLE void signIn(const QString &username, const QString &password, bool remember,
-                          const QString &vaultPassphrase);
+  Q_INVOKABLE void signIn(const QString &username, const QString &password, bool remember);
   Q_INVOKABLE void signInSaved(const QString &accountId);
   Q_INVOKABLE void takeOverSession();
   Q_INVOKABLE void disconnectFromServer();
@@ -111,7 +113,6 @@ private:
   void scheduleReplayEvent(const QJsonObject &event, int delayMs);
   void handleLogin(const QJsonObject &login);
   void setAvatar(const Avatar &avatar);
-  bool ensureVaultReady(const QString &passphrase);
   bool rememberPendingAccount();
   void setStatus(const QString &status, bool busy, bool isError = false);
   void record(const QString &name, const QString &payload);
@@ -125,6 +126,7 @@ private:
   EventLogModel m_log;
   RoomBrowser m_roomBrowser;
   FriendsController m_friendsController;
+  MessagesController m_messages;
   ProfileController m_profileController;
   LobbyController m_lobbyController;
   QuizController m_quizController;

@@ -16,14 +16,14 @@ The app checks for a new release at launch, then downloads and opens the install
 
 ## Features
 
-- Sign in, with accounts saved encrypted behind a passphrase
+- Sign in; every account you choose to remember is saved encrypted on the device, one tap to switch or remove
 - Live room browser: what each room plays, difficulty, teams, every setting
 - Room lobby: players, ready and start, chat, teams with their own colors and chat
-- Quiz: the song (and the video at the reveal in 480p/720p), everyone's answers, anime name suggestions that forgive
+- Quiz: the song, downloaded ahead of its round (and the video at the reveal in 480p/720p), everyone's answers, anime name suggestions that forgive
   symbols, skip, pause, vote back to lobby, scores, automatic skip votes
 - Hosting with saved presets; the last settings played come back next time; solo rooms
 - History of your last games, with every song and your answers
-- Friend list on every page, invitations, profiles
+- Friend list on every page, invitations, profiles, direct messages with friends
 - Settings: auto-skip, anime lists (MyAnimeList, AniList, Kitsu, AnimeOshi) and which watch statuses count
 - Developer tab: send any known socket command and watch every event
 

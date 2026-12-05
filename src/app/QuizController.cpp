@@ -180,7 +180,8 @@ void QuizController::resume(const QJsonObject &joined, bool host, bool skipGuess
     startCountdown(m_quiz->elapsedSeconds);
   if (m_quiz->media.songId >= 0) {
     m_resumePlayback = m_quiz->phase != Quiz::Phase::Loading;
-    m_playback.load(m_quiz->media);
+    m_playback.load(m_quiz->media,
+                    m_resumePlayback ? QuizPlayback::Delivery::Stream : QuizPlayback::Delivery::Preload);
   } else if (m_queuedNext) {
     m_playback.load(*m_queuedNext);
     m_queuedNext.reset();

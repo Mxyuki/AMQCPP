@@ -1,12 +1,12 @@
 #include "AccountsModel.h"
 
 AccountsModel::AccountsModel(const QString &vaultPath, QObject *parent)
-    : QAbstractListModel(parent), m_vault(vaultPath) {}
+    : QAbstractListModel(parent), m_vault(vaultPath) {
+  m_vault.open();
+}
 
 AccountsModel::VaultState AccountsModel::vaultState() const {
-  if (m_vault.isUnlocked())
-    return VaultState::Unlocked;
-  return m_vault.exists() ? VaultState::Locked : VaultState::Missing;
+  return m_vault.isUnlocked() ? VaultState::Unlocked : VaultState::Locked;
 }
 
 int AccountsModel::rowCount(const QModelIndex &parent) const {
@@ -29,13 +29,6 @@ QVariant AccountsModel::data(const QModelIndex &index, int role) const {
 
 QHash<int, QByteArray> AccountsModel::roleNames() const {
   return {{IdRole, "id"}, {UsernameRole, "username"}};
-}
-
-bool AccountsModel::create(const QString &passphrase) {
-  if (!m_vault.create(passphrase))
-    return false;
-  reload();
-  return true;
 }
 
 bool AccountsModel::unlock(const QString &passphrase) {

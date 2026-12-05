@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(AmqClient VERSION 0.2.1 LANGUAGES CXX)
+project(AmqClient VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -83,6 +83,8 @@ qt_add_executable(amqclient
   src/app/IconPaths.h
   src/app/LobbyController.cpp
   src/app/LobbyController.h
+  src/app/MessagesController.cpp
+  src/app/MessagesController.h
   src/app/ParticipantModel.cpp
   src/app/ParticipantModel.h
   src/app/ProfileController.cpp
@@ -179,9 +181,11 @@ qt_add_qml_module(amqclient
     qml/pages/Developer/CommandSender.qml
     qml/pages/Developer/DeveloperPage.qml
     qml/pages/Developer/EventLog.qml
+    qml/pages/Friends/ConversationView.qml
     qml/pages/Friends/FriendRow.qml
     qml/pages/Friends/FriendsPanel.qml
     qml/pages/Friends/InviteStack.qml
+    qml/pages/Friends/MessageBubble.qml
     qml/pages/Friends/ProfileDialog.qml
     qml/pages/Friends/ProfileStat.qml
     qml/pages/History/HistoryGameCard.qml

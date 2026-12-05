@@ -3,6 +3,7 @@
 #include <QAbstractListModel>
 #include <QtQml/qqmlregistration.h>
 
+#include <QHash>
 #include <QJsonArray>
 #include <QList>
 
@@ -29,12 +30,14 @@ public:
     RoomOpenRole,
     AvatarUrlRole,
     ModeRole,
+    UnreadRole,
     SortKeyRole
   };
 
   using QAbstractListModel::QAbstractListModel;
 
   int onlineCount() const;
+  const Friend *find(const QString &name) const;
 
   int rowCount(const QModelIndex &parent = {}) const override;
   QVariant data(const QModelIndex &index, int role) const override;
@@ -49,6 +52,7 @@ public:
   void setAvatar(const QString &name, const QJsonObject &avatar);
   void updateRooms(const RoomListModel &rooms);
   void setDailyKind(QuizSchedule::Kind kind);
+  void setUnread(const QString &name, int count);
   void clear();
 
 signals:
@@ -59,5 +63,6 @@ private:
   void changed(int row);
 
   QList<Friend> m_friends;
+  QHash<QString, int> m_unread;
   QuizSchedule::Kind m_dailyKind = QuizSchedule::Kind::Unknown;
 };

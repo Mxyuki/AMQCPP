@@ -32,7 +32,8 @@ private slots:
   void secretBoxRoundTrips();
   void secretBoxRejectsWrongPassphrase();
   void secretBoxRejectsTampering();
-  void vaultKeepsAccountsAcrossUnlocks();
+  void vaultKeepsAccountsAcrossLaunches();
+  void vaultConvertsPassphraseFile();
   void vaultFileHoldsNoPlainText();
   void vaultUpdatesExistingUsername();
   void vaultRemovesAccount();
@@ -106,31 +107,45 @@ void CoreTests::secretBoxRejectsTampering() {
   QVERIFY(!SecretBox::open("short", "pass").has_value());
 }
 
-void CoreTests::vaultKeepsAccountsAcrossUnlocks() {
+void CoreTests::vaultKeepsAccountsAcrossLaunches() {
   QTemporaryDir directory;
   const QString path = directory.filePath("accounts.vault");
   AccountVault vault(path);
-  QVERIFY(!vault.exists());
-  QVERIFY(vault.create("pass"));
+  QVERIFY(vault.open());
   QVERIFY(vault.save("first", "one"));
   QVERIFY(vault.save("second", "two"));
-  vault.lock();
-  QVERIFY(!vault.isUnlocked());
 
   AccountVault reopened(path);
-  QVERIFY(reopened.exists());
-  QVERIFY(!reopened.unlock("nope"));
-  QVERIFY(reopened.unlock("pass"));
+  QVERIFY(reopened.open());
   QCOMPARE(reopened.accounts().size(), 2);
   QCOMPARE(reopened.accounts().at(1).username, QString("second"));
   QCOMPARE(reopened.accounts().at(1).password, QString("two"));
+}
+
+void CoreTests::vaultConvertsPassphraseFile() {
+  QTemporaryDir directory;
+  const QString path = directory.filePath("accounts.vault");
+  QFile legacy(path);
+  QVERIFY(legacy.open(QIODevice::WriteOnly));
+  legacy.write(SecretBox::seal(R"({"accounts":[{"id":"1","username":"old","password":"pw"}]})", "pass"));
+  legacy.close();
+
+  AccountVault vault(path);
+  QVERIFY(!vault.open());
+  QVERIFY(!vault.unlock("nope"));
+  QVERIFY(vault.unlock("pass"));
+
+  AccountVault reopened(path);
+  QVERIFY(reopened.open());
+  QCOMPARE(reopened.accounts().size(), 1);
+  QCOMPARE(reopened.accounts().first().username, QString("old"));
 }
 
 void CoreTests::vaultFileHoldsNoPlainText() {
   QTemporaryDir directory;
   const QString path = directory.filePath("accounts.vault");
   AccountVault vault(path);
-  QVERIFY(vault.create("pass"));
+  QVERIFY(vault.open());
   QVERIFY(vault.save("visible-username", "visible-password"));
 
   QFile file(path);
@@ -143,7 +158,7 @@ void CoreTests::vaultFileHoldsNoPlainText() {
 void CoreTests::vaultUpdatesExistingUsername() {
   QTemporaryDir directory;
   AccountVault vault(directory.filePath("accounts.vault"));
-  QVERIFY(vault.create("pass"));
+  QVERIFY(vault.open());
   QVERIFY(vault.save("same", "old"));
   QVERIFY(vault.save("same", "new"));
   QCOMPARE(vault.accounts().size(), 1);
@@ -153,7 +168,7 @@ void CoreTests::vaultUpdatesExistingUsername() {
 void CoreTests::vaultRemovesAccount() {
   QTemporaryDir directory;
   AccountVault vault(directory.filePath("accounts.vault"));
-  QVERIFY(vault.create("pass"));
+  QVERIFY(vault.open());
   QVERIFY(vault.save("gone", "x"));
   QVERIFY(vault.remove(vault.accounts().first().id));
   QVERIFY(vault.accounts().isEmpty());

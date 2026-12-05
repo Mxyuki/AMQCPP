@@ -12,23 +12,18 @@ ColumnLayout {
   signal back
 
   readonly property bool vaultLocked: amq.accounts.vaultState === AccountsModel.VaultState.Locked
-  readonly property bool needsNewPassphrase:
-      remember.checked && amq.accounts.vaultState === AccountsModel.VaultState.Missing
 
   spacing: Theme.space4
 
   function submit() {
     usernameField.error = usernameField.text.trim().length === 0 ? qsTr("Enter your username.") : ""
     passwordField.error = passwordField.text.length === 0 ? qsTr("Enter your password.") : ""
-    passphraseField.error = needsNewPassphrase && passphraseField.text.length < 6
-        ? qsTr("Use at least 6 characters.") : ""
-    const firstInvalid = [usernameField, passwordField, passphraseField].find(field => field.hasError)
+    const firstInvalid = [usernameField, passwordField].find(field => field.hasError)
     if (firstInvalid) {
       firstInvalid.focusInput()
       return
     }
-    amq.signIn(usernameField.text.trim(), passwordField.text, remember.checked && !vaultLocked,
-               passphraseField.text)
+    amq.signIn(usernameField.text.trim(), passwordField.text, remember.checked && !vaultLocked)
   }
 
   RuPageHeader {
@@ -61,20 +56,9 @@ ColumnLayout {
   RuCheck {
     id: remember
     visible: !view.vaultLocked
-    checked: view.amq.accounts.vaultState === AccountsModel.VaultState.Unlocked
+    checked: true
     text: qsTr("Remember me")
     Layout.fillWidth: true
-  }
-  RuField {
-    id: passphraseField
-    visible: view.needsNewPassphrase
-    label: qsTr("Passphrase for saved accounts")
-    hint: qsTr("Can't be recovered.")
-    echoMode: TextInput.Password
-    revealable: true
-    Layout.fillWidth: true
-    onTextChanged: error = ""
-    onAccepted: view.submit()
   }
 
   RuButton {

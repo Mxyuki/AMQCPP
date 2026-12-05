@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Amq
 
-// Saved accounts exist but are locked behind the passphrase.
+// Accounts saved by an older version, locked behind its passphrase: unlocked once, they need it no more.
 ColumnLayout {
   id: view
 

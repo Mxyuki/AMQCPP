@@ -11,6 +11,7 @@ Item {
   property bool selected: false
   property bool stacked: false
   property string badge
+  property color badgeColor: Theme.strawberry
 
   signal clicked
 
@@ -82,7 +83,7 @@ Item {
     width: Math.max(height, badgeText.implicitWidth + Theme.space2)
     height: 20
     radius: height / 2
-    color: Theme.strawberry
+    color: tab.badgeColor
     border.width: Theme.outlineThin
     border.color: Theme.ink
 

@@ -26,6 +26,7 @@ public:
   explicit FriendsController(RoomListModel *rooms, QObject *parent = nullptr);
 
   FriendFilterModel *list() { return &m_filter; }
+  FriendListModel *model() { return &m_friends; }
   int onlineCount() const { return m_friends.onlineCount(); }
   int totalCount() const { return m_friends.rowCount(); }
   QVariantList invites() const { return m_invites; }

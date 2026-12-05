@@ -3,7 +3,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Amq
 
-// The friend list, reachable from every page: join a friend's game, or invite friends to the room you are in.
+// The friend list, reachable from every page: join a friend's game, invite friends to the room you are in, or
+// talk to one of them.
 Rectangle {
   id: panel
 
@@ -24,7 +25,19 @@ Rectangle {
     color: Theme.ink
   }
 
+  ConversationView {
+    visible: panel.amq.messages.partner.length > 0
+    amq: panel.amq
+    anchors.fill: parent
+    anchors.leftMargin: Theme.space4 + Theme.outline
+    anchors.rightMargin: Theme.space4
+    anchors.topMargin: Theme.space4
+    anchors.bottomMargin: Theme.space2
+    onProfileRequested: friendName => panel.profileRequested(friendName)
+  }
+
   ColumnLayout {
+    visible: panel.amq.messages.partner.length === 0
     anchors.fill: parent
     anchors.leftMargin: Theme.space4 + Theme.outline
     anchors.rightMargin: Theme.space4
@@ -92,6 +105,7 @@ Rectangle {
         onJoinRequested: panel.joinRequested(roomId, placeName, roomIsPrivate, false)
         onWatchRequested: panel.joinRequested(roomId, placeName, roomIsPrivate, true)
         onInviteRequested: panel.friends.invite(name)
+        onChatRequested: panel.amq.messages.open(name)
       }
 
       ColumnLayout {

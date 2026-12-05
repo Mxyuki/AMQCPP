@@ -24,6 +24,11 @@ ApplicationWindow {
   leftPadding: SystemInsets.left
   rightPadding: SystemInsets.right
   bottomPadding: Math.max(SystemInsets.bottom, SystemInsets.keyboard)
+  // The phone's back button closes the window unless the page has somewhere to go back to.
+  onClosing: close => {
+    if (Theme.touch && page.item && page.item.goBack && page.item.goBack())
+      close.accepted = false
+  }
 
   RuDotGrid {
     anchors.fill: parent
@@ -39,6 +44,7 @@ ApplicationWindow {
       Layout.fillWidth: true
     }
     Loader {
+      id: page
       sourceComponent: window.amq.connected ? appShell : signInPage
       Layout.fillWidth: true
       Layout.fillHeight: true

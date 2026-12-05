@@ -16,6 +16,7 @@ Item {
   required property string roomName
   required property bool roomIsPrivate
   required property bool roomIsOpen
+  required property int unread
 
   property bool canInvite: false
 
@@ -23,6 +24,7 @@ Item {
   signal joinRequested
   signal watchRequested
   signal inviteRequested
+  signal chatRequested
 
   readonly property var lobbyTexts: ({
     ranked: qsTr("In a ranked lobby"),
@@ -178,6 +180,23 @@ Item {
       variant: "ghost"
       implicitHeight: Theme.hitTarget - 6
       onClicked: row.inviteRequested()
+    }
+    RuButton {
+      visible: row.online || row.unread > 0
+      iconOnly: true
+      iconName: "chat"
+      variant: row.unread > 0 ? "secondary" : "ghost"
+      accessibleName: qsTr("Message %1").arg(row.name)
+      implicitHeight: Theme.hitTarget - 6
+      onClicked: row.chatRequested()
+
+      ChatPing {
+        visible: row.unread > 0
+        x: parent.width - width * 0.7
+        y: -height * 0.3
+        text: row.unread > 99 ? "99+" : String(row.unread)
+        Accessible.name: qsTr("%n unread message(s)", "", row.unread)
+      }
     }
   }
 
