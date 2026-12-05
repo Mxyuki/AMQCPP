@@ -1913,7 +1913,7 @@
    ]
   },
   {
-   "type": "quiz",
+   "type": "library",
    "command": "get all song names",
    "fields": []
   },
@@ -2057,7 +2057,7 @@
    "fields": []
   },
   {
-   "type": "quiz",
+   "type": "library",
    "command": "update all song names",
    "fields": [
     {

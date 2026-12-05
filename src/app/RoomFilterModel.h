@@ -38,7 +38,16 @@ protected:
   bool lessThan(const QModelIndex &left, const QModelIndex &right) const override;
 
 private:
-  void refilter();
+  // Changes one filter setting and filters the rooms again.
+  template <typename Value>
+  void changeFilter(Value &setting, const Value &value) {
+    if (setting == value)
+      return;
+    beginFilterChange();
+    setting = value;
+    endFilterChange(Direction::Rows);
+    emit filterChanged();
+  }
 
   QString m_searchText;
   bool m_hideFull = false;

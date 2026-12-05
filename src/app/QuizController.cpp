@@ -12,6 +12,7 @@
 namespace {
 
 constexpr auto QuizType = "quiz";
+constexpr auto LibraryType = "library";
 constexpr auto AllNames = "get all song names";
 constexpr auto NameUpdate = "update all song names";
 constexpr auto ReturnVoteStart = "return lobby vote start";
@@ -330,10 +331,11 @@ void QuizController::voteSkip() {
 }
 
 void QuizController::requestNames() {
+  const QString library = QString::fromLatin1(LibraryType);
   if (m_names.isEmpty())
-    request(QString::fromLatin1(AllNames));
+    emit commandRequested(library, QString::fromLatin1(AllNames), {});
   else
-    request(QString::fromLatin1(NameUpdate), {{"currentVersion", m_names.version()}});
+    emit commandRequested(library, QString::fromLatin1(NameUpdate), {{"currentVersion", m_names.version()}});
 }
 
 void QuizController::receiveNames(const QString &message, const QJsonObject &data) {

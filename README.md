@@ -42,14 +42,14 @@ The app checks for a new release at launch, then downloads and opens the install
 
 ## Build
 
-Qt 6.9 with `qtwebsockets`, `qtmultimedia` and `qtimageformats`, from the Qt online installer or
+Qt 6.10 with `qtwebsockets`, `qtmultimedia` and `qtimageformats`, from the Qt online installer or
 [aqtinstall](https://github.com/miurahr/aqtinstall). In the commands below, `<Qt>` is the Qt folder (for example
 `C:/Qt`).
 
 ### Windows (MinGW)
 
 ```sh
-cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH=<Qt>/6.9.3/mingw_64
+cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH=<Qt>/6.10.3/mingw_64
 cmake --build build
 ./build/amqclient.exe
 ```
@@ -62,11 +62,11 @@ cmake --build build
 ### Android
 
 Needs Qt for Android (`android_arm64_v8a`), JDK 17 and the Android SDK with `platforms;android-35`,
-`build-tools;35.0.0` and `ndk;26.1.10909125`.
+`build-tools;35.0.0` and `ndk;27.2.12479018`.
 
 ```sh
-<Qt>/6.9.3/android_arm64_v8a/bin/qt-cmake -S . -B build-android -G Ninja \
-  -DQT_HOST_PATH=<Qt>/6.9.3/mingw_64 -DANDROID_SDK_ROOT=<sdk> -DANDROID_NDK_ROOT=<sdk>/ndk/26.1.10909125 \
+<Qt>/6.10.3/android_arm64_v8a/bin/qt-cmake -S . -B build-android -G Ninja \
+  -DQT_HOST_PATH=<Qt>/6.10.3/mingw_64 -DANDROID_SDK_ROOT=<sdk> -DANDROID_NDK_ROOT=<sdk>/ndk/27.2.12479018 \
   -DCMAKE_BUILD_TYPE=Release
 cmake --build build-android --target apk
 ```

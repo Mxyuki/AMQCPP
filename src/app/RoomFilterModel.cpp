@@ -13,38 +13,23 @@ RoomFilterModel::RoomFilterModel(QAbstractItemModel *source, QObject *parent) : 
 }
 
 void RoomFilterModel::setSearchText(const QString &text) {
-  if (m_searchText == text)
-    return;
-  m_searchText = text;
-  refilter();
+  changeFilter(m_searchText, text);
 }
 
 void RoomFilterModel::setHideFull(bool hide) {
-  if (m_hideFull == hide)
-    return;
-  m_hideFull = hide;
-  refilter();
+  changeFilter(m_hideFull, hide);
 }
 
 void RoomFilterModel::setHidePlaying(bool hide) {
-  if (m_hidePlaying == hide)
-    return;
-  m_hidePlaying = hide;
-  refilter();
+  changeFilter(m_hidePlaying, hide);
 }
 
 void RoomFilterModel::setHidePrivate(bool hide) {
-  if (m_hidePrivate == hide)
-    return;
-  m_hidePrivate = hide;
-  refilter();
+  changeFilter(m_hidePrivate, hide);
 }
 
 void RoomFilterModel::setFriendsOnly(bool only) {
-  if (m_friendsOnly == only)
-    return;
-  m_friendsOnly = only;
-  refilter();
+  changeFilter(m_friendsOnly, only);
 }
 
 bool RoomFilterModel::filterAcceptsRow(int row, const QModelIndex &parent) const {
@@ -77,9 +62,4 @@ bool RoomFilterModel::lessThan(const QModelIndex &left, const QModelIndex &right
   if (leftFriends != rightFriends)
     return leftFriends < rightFriends;
   return left.data(RoomListModel::IdRole).toInt() < right.data(RoomListModel::IdRole).toInt();
-}
-
-void RoomFilterModel::refilter() {
-  invalidateFilter();
-  emit filterChanged();
 }

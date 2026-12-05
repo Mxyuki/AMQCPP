@@ -30,11 +30,11 @@ public class AmqActivity extends QtActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         s_instance = this;
-        View decor = getWindow().getDecorView();
-        decor.getViewTreeObserver().addOnGlobalLayoutListener(this::reportInsets);
+        getWindow().getDecorView().getViewTreeObserver().addOnGlobalLayoutListener(this::reportInsets);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
             return;
-        decor.setWindowInsetsAnimationCallback(
+        // On the content view: Qt sets and clears its own callback on the decor view while the keyboard opens.
+        findViewById(android.R.id.content).setWindowInsetsAnimationCallback(
             new WindowInsetsAnimation.Callback(WindowInsetsAnimation.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
                 @Override
                 public WindowInsets onProgress(WindowInsets insets, List<WindowInsetsAnimation> animations) {

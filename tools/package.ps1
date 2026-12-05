@@ -2,7 +2,7 @@
 # QtRoot holds the Qt version folder and Tools/ (MinGW, CMake), as installed by the Qt installer or aqtinstall.
 param(
   [string]$QtRoot = $(if ($env:QT_ROOT) { $env:QT_ROOT } else { "C:/Qt" }),
-  [string]$QtVersion = "6.9.3"
+  [string]$QtVersion = "6.10.3"
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
