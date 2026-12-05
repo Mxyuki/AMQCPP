@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(AmqClient VERSION 0.1.0 LANGUAGES CXX)
+project(AmqClient VERSION 0.1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -123,6 +123,7 @@ set(DESIGN_ASSETS ${RURUKA_ICONS} ${FONT_FILES}
   ${CMAKE_SOURCE_DIR}/assets/commands.json
   ${CMAKE_SOURCE_DIR}/assets/server-strings.json
   ${CMAKE_SOURCE_DIR}/assets/app/icon.png
+  ${CMAKE_SOURCE_DIR}/assets/app/logo.png
   ${CMAKE_SOURCE_DIR}/assets/notify.wav
   ${CMAKE_SOURCE_DIR}/Ruruka-UI/assets/kira.svg
   ${CMAKE_SOURCE_DIR}/Ruruka-UI/assets/stickers/loupe.png)
@@ -239,6 +240,16 @@ if(ANDROID)
     QT_ANDROID_TARGET_SDK_VERSION 35
     QT_ANDROID_VERSION_NAME ${PROJECT_VERSION}
     QT_ANDROID_VERSION_CODE ${ANDROID_VERSION_CODE})
+
+  # Android has no OpenSSL that Qt can use: without these libraries every HTTPS request fails ("TLS initialization
+  # failed"). Set FETCHCONTENT_SOURCE_DIR_ANDROID_OPENSSL to a local clone to skip the download.
+  include(FetchContent)
+  FetchContent_Declare(android_openssl
+    URL https://github.com/KDAB/android_openssl/archive/b71f1470962019bd89534a2919f5925f93bc5779.zip
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+  FetchContent_MakeAvailable(android_openssl)
+  include(${android_openssl_SOURCE_DIR}/android_openssl.cmake)
+  add_android_openssl_libraries(amqclient)
 else()
   enable_testing()
   add_subdirectory(tests)
