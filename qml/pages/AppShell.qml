@@ -24,6 +24,9 @@ Item {
                                          : amq.friends.onlineCount > 0 ? String(amq.friends.onlineCount) : ""
   readonly property color friendsBadgeColor: unreadMessages > 0 ? Theme.strawberry : Theme.scoopMint
 
+  // The keyboard covers the bottom bar rather than lifting it, so only the page and its field rise.
+  readonly property real keyboardShelter: bottomBarFrame.visible ? bottomBarFrame.height : 0
+
   property int currentIndex: homeIndex
   property bool friendsOpen: false
 
@@ -193,6 +196,7 @@ Item {
           amq: shell.amq
           onBrowseRooms: shell.show(shell.roomsIndex)
           onHostRequested: hostDialog.show("host")
+          onCustomQuizRequested: customQuizDialog.show()
           onOpenDeveloperTools: shell.openDeveloperTools()
           onHistoryRequested: shell.show(shell.historyIndex)
         }
@@ -201,6 +205,7 @@ Item {
           onJoinRequested: (roomId, roomName, isPrivate, watch) =>
               shell.requestJoin(roomId, roomName, isPrivate, watch)
           onHostRequested: hostDialog.show("host")
+          onCustomQuizRequested: customQuizDialog.show()
         }
         RoomPage {
           amq: shell.amq
@@ -217,8 +222,7 @@ Item {
       }
       Rectangle {
         id: bottomBarFrame
-        // While typing, only the field and its buttons rise with the keyboard; the tabs step aside.
-        visible: shell.compact && !(Theme.touch && Qt.inputMethod.visible)
+        visible: shell.compact
         color: Theme.sunken
         Layout.fillWidth: true
         implicitHeight: bottomBar.implicitHeight + 2 * Theme.space2 + Theme.outline
@@ -344,6 +348,11 @@ Item {
 
   RoomSettingsDialog {
     id: hostDialog
+    amq: shell.amq
+  }
+
+  CustomQuizDialog {
+    id: customQuizDialog
     amq: shell.amq
   }
 

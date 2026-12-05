@@ -13,6 +13,7 @@
 #include "AmqSession.h"
 #include "Avatar.h"
 #include "CommandCatalog.h"
+#include "CustomQuizController.h"
 #include "EventLogModel.h"
 #include "FriendsController.h"
 #include "HistoryController.h"
@@ -43,6 +44,7 @@ class AmqController : public QObject {
   Q_PROPERTY(MessagesController *messages READ messages CONSTANT)
   Q_PROPERTY(ProfileController *profile READ profile CONSTANT)
   Q_PROPERTY(LobbyController *lobby READ lobby CONSTANT)
+  Q_PROPERTY(CustomQuizController *customQuizzes READ customQuizzes CONSTANT)
   Q_PROPERTY(QuizController *quiz READ quiz CONSTANT)
   Q_PROPERTY(UserSettingsController *settings READ settings CONSTANT)
   Q_PROPERTY(HostPresetsController *presets READ presets CONSTANT)
@@ -70,6 +72,7 @@ public:
   MessagesController *messages() { return &m_messages; }
   ProfileController *profile() { return &m_profileController; }
   LobbyController *lobby() { return &m_lobbyController; }
+  CustomQuizController *customQuizzes() { return &m_customQuizzes; }
   QuizController *quiz() { return &m_quizController; }
   UserSettingsController *settings() { return &m_settingsController; }
   HostPresetsController *presets() { return &m_presets; }
@@ -129,6 +132,7 @@ private:
   MessagesController m_messages;
   ProfileController m_profileController;
   LobbyController m_lobbyController;
+  CustomQuizController m_customQuizzes;
   QuizController m_quizController;
   UserSettingsController m_settingsController;
   HostPresetsController m_presets;
@@ -140,7 +144,7 @@ private:
   QString m_username;
   QString m_noticeTitle;
   QString m_noticeText;
-  QString m_status = QStringLiteral("Not connected");
+  QString m_status = tr("Not connected");
   bool m_statusIsError = false;
   bool m_busy = false;
   bool m_askingTakeover = false;

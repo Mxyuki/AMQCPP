@@ -27,7 +27,11 @@ Item {
     }
   }
 
-  implicitWidth: row.implicitWidth + 2 * 18 + 2 * Theme.outline
+  readonly property real sidePadding: 18 + Theme.outline
+  readonly property real leadWidth: kira.visible || icon.visible ? icon.size + row.spacing : 0
+
+  // A round button for a lone icon; a label too long for the space it gets ends with an ellipsis.
+  implicitWidth: iconOnly ? implicitHeight : leadWidth + label.implicitWidth + 2 * sidePadding
   implicitHeight: Theme.hitTarget
   opacity: enabled ? 1 : 0.5
   activeFocusOnTab: true
@@ -87,19 +91,24 @@ Item {
       spacing: Theme.space2
 
       RuKira {
+        id: kira
         visible: button.busy
         spinning: button.busy
         anchors.verticalCenter: parent.verticalCenter
       }
       RuIcon {
+        id: icon
         visible: button.iconName.length > 0 && !button.busy
         name: button.iconName
         color: button.labelColor
         anchors.verticalCenter: parent.verticalCenter
       }
       RuText {
+        id: label
         visible: !button.iconOnly
+        width: Math.min(implicitWidth, Math.max(0, button.width - button.leadWidth - 2 * button.sidePadding))
         singleLine: true
+        elide: Text.ElideRight
         text: button.text
         color: button.labelColor
         wrapMode: Text.NoWrap

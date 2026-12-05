@@ -37,7 +37,7 @@ SocketIoClient::SocketIoClient(QObject *parent) : QObject(parent) {
   });
   connect(&m_socket, &QWebSocket::errorOccurred, this, [this] { emit errorOccurred(m_socket.errorString()); });
   connect(&m_pingWatchdog, &QTimer::timeout, this, [this] {
-    emit errorOccurred(QStringLiteral("Server stopped sending pings"));
+    emit errorOccurred(tr("Server stopped sending pings"));
     m_socket.close();
   });
 }
@@ -108,7 +108,7 @@ void SocketIoClient::handleSocketPacket(const QString &packet) {
       m_socket.close();
       break;
     case SocketConnectError:
-      emit errorOccurred(QStringLiteral("Socket refused: %1").arg(body));
+      emit errorOccurred(tr("Socket refused: %1").arg(body));
       m_socket.close();
       break;
     case SocketEvent: {

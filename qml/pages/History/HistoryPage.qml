@@ -25,7 +25,7 @@ Item {
 
       RuPageHeader {
         title: qsTr("History")
-        note: qsTr("Last %1 games.").arg(page.amq.history.games.length)
+        note: qsTr("Last %n game(s).", "", page.amq.history.games.length)
         Layout.fillWidth: true
       }
       RuButton {

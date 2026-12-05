@@ -3,6 +3,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonValue>
+#include <QObject>
 
 #include <optional>
 
@@ -38,7 +39,7 @@ QString kindToName(CommandCatalog::Kind kind) {
 }
 
 QString requiredMessage() {
-  return QStringLiteral("This field is required.");
+  return QObject::tr("This field is required.");
 }
 
 std::optional<QJsonValue> parseNumber(const QString &text) {
@@ -84,13 +85,13 @@ std::optional<QJsonValue> parseValue(const CommandCatalog::Field &field, const Q
     case CommandCatalog::Kind::Number: {
       const auto number = parseNumber(text.trimmed());
       if (!number)
-        error = QStringLiteral("Enter a number.");
+        error = QObject::tr("Enter a number.");
       return number;
     }
     case CommandCatalog::Kind::Json: {
       const auto json = parseJson(text);
       if (!json)
-        error = QStringLiteral("Enter valid JSON, such as {\"key\": 1} or [1, 2].");
+        error = QObject::tr("Enter valid JSON, such as {\"key\": 1} or [1, 2].");
       return json;
     }
     case CommandCatalog::Kind::Auto:

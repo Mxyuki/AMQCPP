@@ -1,10 +1,12 @@
 #pragma once
 
 #include <QByteArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QUrl>
+#include <QUrlQuery>
 
 #include <functional>
 
@@ -17,6 +19,9 @@ public:
 
   void signIn(const QUrl &baseUrl, const QString &username, const QString &password);
   void continueAlreadyOnline();
+  // A GET on the site with the signed-in session, for the few lists AMQ serves over HTTP.
+  void getJson(const QString &path, const QUrlQuery &query, std::function<void(const QJsonDocument &)> onSuccess,
+               std::function<void(const QString &)> onFailure);
 
 signals:
   void alreadyOnline();

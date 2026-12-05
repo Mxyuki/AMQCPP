@@ -2,6 +2,7 @@
 
 #include <QJsonArray>
 
+#include "CustomQuiz.h"
 #include "HostSettings.h"
 #include "RoomSettingsView.h"
 #include "ServerStrings.h"
@@ -11,6 +12,8 @@ namespace {
 constexpr auto RoomBrowserType = "roombrowser";
 constexpr auto JoinResponse = "Join Game";
 constexpr auto HostResponse = "Host Game";
+constexpr auto QuizCreatorType = "quizCreator";
+constexpr auto HostCustomResponse = "Host Custom Game";
 constexpr auto SpectateResponse = "Spectate Game";
 constexpr auto LoginMessage = "login complete";
 constexpr auto RoomsMessage = "New Rooms";
@@ -83,6 +86,19 @@ QVariantMap RoomBrowser::host(const QVariantMap &form) {
   return {};
 }
 
+QVariantMap RoomBrowser::hostCustomQuiz(const QVariantMap &form, const QString &quizName) {
+  if (joining())
+    return {};
+  const CustomQuizRoom room = CustomQuizRoom::fromVariant(form);
+  const QVariantMap errors = room.validate();
+  if (!errors.isEmpty())
+    return errors;
+  setError({});
+  setPending(PendingJoin{0, false, true, quizName});
+  emit commandRequested(QString::fromLatin1(QuizCreatorType), QStringLiteral("host custom quiz"), room.toJson());
+  return {};
+}
+
 void RoomBrowser::dismissError() {
   setError({});
 }
@@ -95,7 +111,7 @@ void RoomBrowser::handleCommand(const QString &name, const QJsonValue &data) {
   else if (name == QLatin1String(RoomChangeMessage))
     m_rooms.applyChange(data.toObject().value("roomId").toInt(), data.toObject());
   else if (name == QLatin1String(JoinResponse) || name == QLatin1String(SpectateResponse) ||
-           name == QLatin1String(HostResponse))
+           name == QLatin1String(HostResponse) || name == QLatin1String(HostCustomResponse))
     handleJoinResponse(data.toObject());
 }
 
@@ -133,7 +149,9 @@ void RoomBrowser::handleJoinResponse(const QJsonObject &response) {
     return;
   }
   const Room *room = joined.hosting ? nullptr : m_rooms.find(joined.roomId);
-  const QString name = room ? room->name : response.value("settings").toObject().value("roomName").toString();
+  QString name = room ? room->name : response.value("settings").toObject().value("roomName").toString();
+  if (name.isEmpty())
+    name = joined.fallbackName;
   setCurrent(CurrentRoom{name});
   emit this->joined(response, name);
 }

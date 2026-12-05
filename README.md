@@ -20,10 +20,14 @@ The app checks for a new release at launch, then downloads and opens the install
 - Live room browser: what each room plays, difficulty, teams, every setting
 - Room lobby: players, ready and start, chat, teams with their own colors and chat
 - Quiz: the song, downloaded ahead of its round (and the video at the reveal in 480p/720p), everyone's answers, anime name suggestions that forgive
-  symbols, skip, pause, vote back to lobby, scores, automatic skip votes
+  symbols, skip, pause, vote back to lobby, scores, automatic skip votes; in teams, a teammate's whole answer, and a
+  tap on it answers the same
 - Hosting with saved presets; the last settings played come back next time; solo rooms
+- Custom quizzes: browse the official, public, favorite, your own and your friends' quizzes, then host one, solo or
+  with others
 - History of your last games, with every song and your answers
 - Friend list on every page, invitations, profiles, direct messages with friends
+- English, French and Japanese, following the system language or picked in the settings
 - Settings: auto-skip, anime lists (MyAnimeList, AniList, Kitsu, AnimeOshi) and which watch statuses count
 - Developer tab: send any known socket command and watch every event
 
@@ -38,11 +42,12 @@ The app checks for a new release at launch, then downloads and opens the install
 | `Ruruka-UI/` | Design kit assets (icons, fonts, tokens). |
 | `android/` | Android manifest, activity (system insets, keyboard, update install) and launcher icons. |
 | `installer/` | Windows installer (Qt Installer Framework). |
+| `i18n/` | Translations: one file per language with every string of the app (see `i18n/README.md`). |
 | `tests/` | Core library tests. |
 
 ## Build
 
-Qt 6.10 with `qtwebsockets`, `qtmultimedia` and `qtimageformats`, from the Qt online installer or
+Qt 6.10 with `qtwebsockets`, `qtmultimedia`, `qtimageformats` and the Linguist tools (`lupdate`, `lrelease`), from the Qt online installer or
 [aqtinstall](https://github.com/miurahr/aqtinstall). In the commands below, `<Qt>` is the Qt folder (for example
 `C:/Qt`).
 

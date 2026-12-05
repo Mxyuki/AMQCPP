@@ -41,9 +41,12 @@ RowLayout {
     Layout.fillWidth: true
     onClicked: actions.lobby.toggleReady()
   }
+  // On a phone the row is shared with the team and chat buttons: Watch keeps only its icon.
   RuButton {
     visible: !actions.lobby.started && !actions.lobby.isSpectator
     text: qsTr("Watch")
+    iconName: actions.showChatButton ? "tv" : ""
+    iconOnly: actions.showChatButton
     variant: "ghost"
     onClicked: actions.lobby.watch()
   }

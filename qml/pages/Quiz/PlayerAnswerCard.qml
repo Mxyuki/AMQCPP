@@ -4,6 +4,7 @@ import Amq
 
 // One player's turn: avatar, name, and what they answered. While guessing it only says who has answered; once the
 // answers are in, it shows the answer itself, and at the reveal whether it was right (a mark, never just a color).
+// A teammate's card shows the whole answer, season included, and a tap answers with it.
 RuSurface {
   id: card
 
@@ -21,6 +22,11 @@ RuSurface {
   required property int team
   required property string teamColor
 
+  property bool fullAnswer: false
+  property bool pickable: false
+
+  signal picked
+
   readonly property color resultColor: !resultKnown ? Theme.ink : (correct ? Theme.success : Theme.danger)
   readonly property bool inTeam: team > 0
   readonly property color stateColor: inTeam ? teamColor : resultColor
@@ -32,18 +38,28 @@ RuSurface {
     return answered ? qsTr("Answered") : qsTr("Thinking…")
   }
 
-  // Room for the name and two lines of answer, so every card has the same height and nothing is cut.
-  implicitHeight: 76
+  // Room for the name and two lines of answer, so every card has the same height; a full answer makes it grow.
+  readonly property int cardHeight: 76
+  readonly property int fullAnswerLines: 8
+
+  implicitHeight: fullAnswer ? Math.max(cardHeight, body.implicitHeight + 2 * Theme.space2) : cardHeight
   shadowSize: Theme.shadowSmall
   outlineColor: stateColor
   shadowColor: stateColor
   fill: resultKnown ? Qt.tint(isSelf ? Theme.blond : Theme.paper, Qt.rgba(resultColor.r, resultColor.g, resultColor.b, 0.16))
                     : (isSelf ? Theme.blond : Theme.paper)
   opacity: inGame ? 1 : 0.6
-  Accessible.role: Accessible.ListItem
+  Accessible.role: pickable ? Accessible.Button : Accessible.ListItem
+  Accessible.onPressAction: if (pickable) picked()
   Accessible.name: qsTr("%1: %2%3").arg(name).arg(answerText)
       .arg(resultKnown ? (correct ? qsTr(", correct") : qsTr(", wrong")) : "")
 
+  MouseArea {
+    anchors.fill: parent
+    enabled: card.pickable
+    cursorShape: Qt.PointingHandCursor
+    onClicked: card.picked()
+  }
   RowLayout {
     id: body
     anchors.fill: parent
@@ -101,7 +117,7 @@ RuSurface {
         font.italic: !card.answerShown
         lineHeight: 1.1
         wrapMode: Text.Wrap
-        maximumLineCount: 2
+        maximumLineCount: card.fullAnswer ? card.fullAnswerLines : 2
         elide: Text.ElideRight
         Layout.fillWidth: true
       }

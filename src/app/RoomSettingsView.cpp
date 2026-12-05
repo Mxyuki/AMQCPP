@@ -5,10 +5,12 @@
 #include <QJsonObject>
 #include <QVariantMap>
 
+// Inside the namespace, so lupdate files its tr() calls under the context translate() looks them up in.
+namespace RoomSettingsView {
 namespace {
 
 QString tr(const char *text) {
-  return QCoreApplication::translate("RoomSettings", text);
+  return QCoreApplication::translate("RoomSettingsView", text);
 }
 
 struct Row {
@@ -166,7 +168,7 @@ QString vintageText(const QJsonObject &vintage) {
 
 }  // namespace
 
-QString RoomSettingsView::difficultyText(const Room::Difficulty &difficulty) {
+QString difficultyText(const Room::Difficulty &difficulty) {
   if (difficulty.isRange && difficulty.low <= 0 && difficulty.high >= 100)
     return tr("All difficulties");
   if (difficulty.isRange)
@@ -181,7 +183,7 @@ QString RoomSettingsView::difficultyText(const Room::Difficulty &difficulty) {
   return levels.join(QStringLiteral(", "));
 }
 
-QString RoomSettingsView::songKindsText(const Room::SongKinds &kinds) {
+QString songKindsText(const Room::SongKinds &kinds) {
   QStringList parts;
   if (kinds.openings)
     parts.append(QStringLiteral("OP"));
@@ -192,7 +194,7 @@ QString RoomSettingsView::songKindsText(const Room::SongKinds &kinds) {
   return parts.join(QStringLiteral(" · "));
 }
 
-QVariantList RoomSettingsView::sections(const Room &room) {
+QVariantList sections(const Room &room) {
   const QJsonObject &s = room.settings;
   const QJsonObject guess = s.value("guessMode").toObject();
 
@@ -243,3 +245,5 @@ QVariantList RoomSettingsView::sections(const Room &room) {
   return {sectionOf(tr("Room"), general), sectionOf(tr("Songs"), songs), sectionOf(tr("Timing"), timing),
           sectionOf(tr("Difficulty and filters"), filters), sectionOf(tr("Rules"), rules)};
 }
+
+}  // namespace RoomSettingsView

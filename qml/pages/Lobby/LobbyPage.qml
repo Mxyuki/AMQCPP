@@ -57,6 +57,25 @@ Item {
             Layout.fillWidth: true
           }
           RowLayout {
+            visible: page.lobby.communityMode
+            spacing: Theme.space1
+            Layout.fillWidth: true
+
+            RuIcon {
+              name: "book"
+              size: 12
+              color: Theme.textSoft
+            }
+            RuText {
+              text: page.lobby.customQuizName.length > 0 ? page.lobby.customQuizName : qsTr("No quiz picked")
+              kind: "meta"
+              font.weight: Font.ExtraBold
+              elide: Text.ElideRight
+              maximumLineCount: 1
+              Layout.fillWidth: true
+            }
+          }
+          RowLayout {
             visible: page.lobby.selfTeam > 0
             spacing: Theme.space1
             Layout.fillWidth: true
@@ -78,8 +97,9 @@ Item {
             }
           }
         }
+        // The settings form only knows standard rooms: saving it would turn a custom quiz room back into one.
         RuButton {
-          visible: page.lobby.isHost && !page.lobby.started
+          visible: page.lobby.isHost && !page.lobby.started && !page.lobby.communityMode
           iconOnly: true
           iconName: "settings"
           accessibleName: qsTr("Room settings")

@@ -1,12 +1,14 @@
 cmake_minimum_required(VERSION 3.21)
-project(AmqClient VERSION 0.3.0 LANGUAGES CXX)
+project(AmqClient VERSION 0.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 6.10 REQUIRED COMPONENTS Core Network WebSockets Multimedia Gui Qml Quick QuickControls2 Svg)
-qt_standard_project_setup(REQUIRES 6.5)
+find_package(Qt6 6.10 REQUIRED COMPONENTS
+  Core Network WebSockets Multimedia Gui Qml Quick QuickControls2 Svg LinguistTools)
+# Translated languages besides English; see i18n/README.md to add one.
+qt_standard_project_setup(REQUIRES 6.5 I18N_SOURCE_LANGUAGE en I18N_TRANSLATED_LANGUAGES fr ja)
 
 add_library(amqcore STATIC
   src/core/AccountVault.cpp
@@ -25,6 +27,8 @@ add_library(amqcore STATIC
   src/core/Avatar.h
   src/core/CommandCatalog.cpp
   src/core/CommandCatalog.h
+  src/core/CustomQuiz.cpp
+  src/core/CustomQuiz.h
   src/core/Friend.cpp
   src/core/GameHistory.cpp
   src/core/GameHistory.h
@@ -61,6 +65,8 @@ qt_add_executable(amqclient
   src/app/AccountsModel.h
   src/app/AmqController.cpp
   src/app/AmqController.h
+  src/app/AppLanguage.cpp
+  src/app/AppLanguage.h
   src/app/AppSettings.cpp
   src/app/AppSettings.h
   src/app/CachedNetworkAccessManager.cpp
@@ -69,6 +75,10 @@ qt_add_executable(amqclient
   src/app/EventLogModel.h
   src/app/ChatModel.cpp
   src/app/ChatModel.h
+  src/app/CustomQuizController.cpp
+  src/app/CustomQuizController.h
+  src/app/CustomQuizListModel.cpp
+  src/app/CustomQuizListModel.h
   src/app/FriendFilterModel.cpp
   src/app/FriendFilterModel.h
   src/app/FriendListModel.cpp
@@ -192,6 +202,9 @@ qt_add_qml_module(amqclient
     qml/pages/History/HistoryPage.qml
     qml/pages/History/HistorySongRow.qml
     qml/pages/Home/HomeCard.qml
+    qml/pages/Host/CustomQuizDialog.qml
+    qml/pages/Host/CustomQuizHostForm.qml
+    qml/pages/Host/CustomQuizRow.qml
     qml/pages/Host/PresetsPopup.qml
     qml/pages/Host/RoomSettingsDialog.qml
     qml/pages/Host/RoomSettingsForm.qml
@@ -223,6 +236,7 @@ qt_add_qml_module(amqclient
     qml/pages/Settings/AccountSettings.qml
     qml/pages/Settings/AnimeListSettings.qml
     qml/pages/Settings/GameSettings.qml
+    qml/pages/Settings/LanguageSettings.qml
     qml/pages/Settings/SettingsPage.qml
     qml/pages/SignIn/AccountCard.qml
     qml/pages/SignIn/AccountPickerView.qml
@@ -238,6 +252,10 @@ target_include_directories(amqclient PRIVATE src/app)
 target_compile_definitions(amqclient PRIVATE AMQ_VERSION="${PROJECT_VERSION}")
 target_link_libraries(amqclient PRIVATE amqcore Qt6::Multimedia Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg)
 set_target_properties(amqclient PROPERTIES WIN32_EXECUTABLE $<NOT:$<CONFIG:Debug>>)
+
+# Every string the user reads goes through qsTr() or tr(); lupdate gathers them into one i18n/amqclient_<lang>.ts per
+# language, compiled into the app under :/i18n. English only needs its plural forms ("1 song", "2 songs").
+qt_add_translations(amqclient TS_FILE_BASE amqclient TS_FILE_DIR i18n LUPDATE_OPTIONS -no-obsolete)
 
 if(ANDROID)
   # Each release needs a higher version code than the last: 0.2.1 becomes 201.

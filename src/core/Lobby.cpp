@@ -16,6 +16,7 @@ constexpr auto SpectatorLeft = "Spectator Left";
 constexpr auto SpectatorRenamed = "spectator name change";
 constexpr auto HostPromotion = "Host Promotion";
 constexpr auto SettingsChanged = "Room Settings Changed";
+constexpr auto CustomQuizSelected = "custom quiz selected";
 constexpr auto GameStarting = "Game Starting";
 constexpr auto GameClosed = "game closed";
 constexpr auto KickedFromGame = "Kicked From Game";
@@ -56,6 +57,8 @@ Lobby Lobby::fromJson(const QJsonObject &info, const QString &selfName) {
   lobby.isSolo = info.value("soloMode").toBool();
   lobby.teamCount = info.value("numberOfTeams").toInt();
   lobby.started = info.contains("inLobby") && !info.value("inLobby").toBool();
+  lobby.communityMode = info.value("communityMode").toBool();
+  lobby.customQuizName = info.value("customQuizDescription").toObject().value("name").toString();
   lobby.applySettings(info.value("settings").toObject());
   const QJsonValue running = info.value("quizState").toObject().value("players");
   for (const QJsonValue &player : (info.contains("players") ? info.value("players") : running).toArray())
@@ -120,8 +123,15 @@ Lobby::Result Lobby::apply(const QString &message, const QJsonObject &data) {
     applyTeam(data);
     return updated();
   }
+  if (message == QLatin1String(CustomQuizSelected)) {
+    customQuizName = data.value("quizDescription").toObject().value("name").toString();
+    return updated();
+  }
   if (message == QLatin1String(SettingsChanged)) {
     applySettings(data.value("changes").toObject());
+    communityMode = data.value("communityMode").toBool(communityMode);
+    if (!communityMode)
+      customQuizName.clear();
     // Any change of the rules asks everyone to confirm again.
     for (Participant &player : players)
       player.ready = false;

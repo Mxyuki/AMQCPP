@@ -38,6 +38,8 @@ class LobbyController : public QObject {
   Q_PROPERTY(QStringList teamColors READ teamColors NOTIFY changed)
   Q_PROPERTY(bool teamChat READ teamChat WRITE setTeamChat NOTIFY changed)
   Q_PROPERTY(bool pinged READ pinged NOTIFY changed)
+  Q_PROPERTY(bool communityMode READ communityMode NOTIFY changed)
+  Q_PROPERTY(QString customQuizName READ customQuizName NOTIFY changed)
   Q_PROPERTY(ParticipantModel *players READ players CONSTANT)
   Q_PROPERTY(ParticipantModel *spectators READ spectators CONSTANT)
   Q_PROPERTY(ChatModel *chat READ chat CONSTANT)
@@ -50,6 +52,8 @@ public:
 
   bool active() const { return m_lobby.has_value(); }
   QString roomName() const { return m_lobby ? m_lobby->roomName : QString(); }
+  bool communityMode() const { return m_lobby && m_lobby->communityMode; }
+  QString customQuizName() const { return m_lobby ? m_lobby->customQuizName : QString(); }
   QString hostName() const { return m_lobby ? m_lobby->hostName : QString(); }
   bool isHost() const { return m_lobby && m_lobby->isHost(); }
   bool isSpectator() const { return m_lobby && m_lobby->isSpectator(); }

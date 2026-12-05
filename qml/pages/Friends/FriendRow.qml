@@ -69,6 +69,7 @@ Item {
     default: return Theme.focus
     }
   }
+  readonly property int actionSize: Theme.hitTarget - 8
   readonly property string placeText: roomName.length > 0
       ? (roomIsPrivate ? qsTr("%1 (private)").arg(roomName) : roomName) : ""
 
@@ -84,7 +85,7 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     anchors.leftMargin: Theme.space2
     anchors.rightMargin: Theme.space2
-    spacing: Theme.space3
+    spacing: Theme.space2
 
     Item {
       implicitWidth: 44
@@ -162,23 +163,29 @@ Item {
     }
     RuButton {
       visible: row.canJoin && row.roomIsOpen
-      text: qsTr("Join")
+      iconOnly: true
+      iconName: "play"
       variant: "secondary"
-      implicitHeight: Theme.hitTarget - 6
+      accessibleName: qsTr("Join %1").arg(row.name)
+      implicitHeight: row.actionSize
       onClicked: row.joinRequested()
     }
     RuButton {
       visible: row.canJoin && !row.roomIsOpen
-      text: qsTr("Watch")
+      iconOnly: true
+      iconName: "tv"
       variant: "secondary"
-      implicitHeight: Theme.hitTarget - 6
+      accessibleName: qsTr("Watch %1").arg(row.name)
+      implicitHeight: row.actionSize
       onClicked: row.watchRequested()
     }
     RuButton {
       visible: row.canInvite && row.online
-      text: qsTr("Invite")
+      iconOnly: true
+      iconName: "plus"
       variant: "ghost"
-      implicitHeight: Theme.hitTarget - 6
+      accessibleName: qsTr("Invite %1").arg(row.name)
+      implicitHeight: row.actionSize
       onClicked: row.inviteRequested()
     }
     RuButton {
@@ -187,7 +194,7 @@ Item {
       iconName: "chat"
       variant: row.unread > 0 ? "secondary" : "ghost"
       accessibleName: qsTr("Message %1").arg(row.name)
-      implicitHeight: Theme.hitTarget - 6
+      implicitHeight: row.actionSize
       onClicked: row.chatRequested()
 
       ChatPing {

@@ -16,7 +16,7 @@ ColumnLayout {
   spacing: Theme.space2
 
   RuButton {
-    text: list.expanded ? qsTr("Hide spectators") : qsTr("%1 watching").arg(list.amq.lobby.spectatorCount)
+    text: list.expanded ? qsTr("Hide spectators") : qsTr("%n watching", "", list.amq.lobby.spectatorCount)
     variant: "ghost"
     iconName: list.expanded ? "chevron-down" : "chevron-right"
     onClicked: list.expanded = !list.expanded

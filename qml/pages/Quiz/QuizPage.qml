@@ -62,8 +62,11 @@ Item {
               model: page.quiz.players
 
               delegate: PlayerAnswerCard {
+                fullAnswer: inTeam && team === page.quiz.selfTeam && !isSelf
+                pickable: fullAnswer && answerShown && answer.length > 0 && page.quiz.canAnswer
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignTop
+                onPicked: answerBox.choose(answer)
               }
             }
           }
@@ -71,6 +74,7 @@ Item {
       }
 
       AnswerBox {
+        id: answerBox
         amq: page.amq
         Layout.fillWidth: true
         Layout.fillHeight: false

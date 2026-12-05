@@ -46,6 +46,9 @@ public:
   bool skipGuessing = true;
   bool skipReplay = true;
   bool quizJoin = false;
+  // A community room plays a custom quiz instead of picking songs from the settings.
+  bool communityMode = false;
+  QString customQuizName;
   QJsonObject settings;
   QList<Participant> players;
   QList<Participant> spectators;

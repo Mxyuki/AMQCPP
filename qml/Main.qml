@@ -10,6 +10,7 @@ ApplicationWindow {
   required property AmqController amq
 
   readonly property bool framed: !Theme.touch
+  readonly property real keyboardShelter: page.item && page.item.keyboardShelter ? page.item.keyboardShelter : 0
 
   width: 1100
   height: 740
@@ -18,12 +19,15 @@ ApplicationWindow {
   visible: true
   title: qsTr("AMQ Client")
   color: Theme.milk
-  flags: framed ? (Qt.Window | Qt.FramelessWindowHint) : Qt.Window
+  // On a phone the window spans the whole screen on every Android version, so the keyboard never resizes it: the
+  // paddings follow the keyboard frame by frame instead.
+  flags: framed ? (Qt.Window | Qt.FramelessWindowHint) : (Qt.Window | Qt.ExpandedClientAreaHint)
   // Measured by the app itself: Qt's own keyboard padding misbehaves on some phones (Samsung).
   topPadding: SystemInsets.top
   leftPadding: SystemInsets.left
   rightPadding: SystemInsets.right
-  bottomPadding: Math.max(SystemInsets.bottom, SystemInsets.keyboard)
+  // The keyboard slides over the page's bottom bar before it pushes the content up.
+  bottomPadding: Math.max(SystemInsets.bottom, SystemInsets.keyboard - keyboardShelter)
   // The phone's back button closes the window unless the page has somewhere to go back to.
   onClosing: close => {
     if (Theme.touch && page.item && page.item.goBack && page.item.goBack())

@@ -20,6 +20,7 @@ Item {
 
   signal joinRequested(int roomId, string roomName, bool isPrivate, bool watch)
   signal hostRequested
+  signal customQuizRequested
 
   function clearFilters() {
     searchField.text = ""
@@ -65,6 +66,12 @@ Item {
         text: qsTr("Host")
         iconName: "plus"
         onClicked: page.hostRequested()
+      }
+      RuButton {
+        iconOnly: true
+        iconName: "book"
+        accessibleName: qsTr("Custom quiz")
+        onClicked: page.customQuizRequested()
       }
       RuButton {
         text: filters.activeCount > 0 ? qsTr("Filters · %1").arg(filters.activeCount) : qsTr("Filters")

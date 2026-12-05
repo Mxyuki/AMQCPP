@@ -14,6 +14,7 @@ Item {
 
   signal browseRooms
   signal hostRequested
+  signal customQuizRequested
   signal openDeveloperTools
   signal historyRequested
 
@@ -101,6 +102,11 @@ Item {
               text: qsTr("Host a room")
               iconName: "plus"
               onClicked: page.hostRequested()
+            }
+            RuButton {
+              text: qsTr("Custom quiz")
+              iconName: "book"
+              onClicked: page.customQuizRequested()
             }
             RuButton {
               text: qsTr("History")

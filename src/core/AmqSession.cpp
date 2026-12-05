@@ -16,9 +16,9 @@ constexpr int HttpRateLimited = 429;
 QString describeFailure(QNetworkReply *reply) {
   switch (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()) {
     case HttpUnauthorized:
-      return QStringLiteral("Wrong username or password");
+      return QObject::tr("Wrong username or password");
     case HttpRateLimited:
-      return QStringLiteral("Too many attempts, wait a minute and retry");
+      return QObject::tr("Too many attempts, wait a minute and retry");
     default:
       return reply->errorString();
   }
@@ -37,7 +37,7 @@ void AmqSession::signIn(const QUrl &baseUrl, const QString &username, const QStr
   postJson(QStringLiteral("signIn"), credentials, [this](const QByteArray &response) {
     const QJsonObject result = QJsonDocument::fromJson(response).object();
     if (!result.value("verified").toBool()) {
-      emit failed(QStringLiteral("Email not verified: %1").arg(result.value("email").toString()));
+      emit failed(tr("Email not verified: %1").arg(result.value("email").toString()));
       return;
     }
     if (result.value("alreadyOnline").toBool()) {
@@ -51,6 +51,23 @@ void AmqSession::signIn(const QUrl &baseUrl, const QString &username, const QStr
 void AmqSession::continueAlreadyOnline() {
   postJson(QStringLiteral("alreadyOnlineLogin"), {{"continueLogin", true}},
            [this](const QByteArray &) { fetchSocketEndpoint(); });
+}
+
+void AmqSession::getJson(const QString &path, const QUrlQuery &query,
+                         std::function<void(const QJsonDocument &)> onSuccess,
+                         std::function<void(const QString &)> onFailure) {
+  QUrl url = endpoint(path);
+  url.setQuery(query);
+  QNetworkReply *reply = m_network.get(QNetworkRequest(url));
+  connect(reply, &QNetworkReply::finished, this,
+          [reply, onSuccess = std::move(onSuccess), onFailure = std::move(onFailure)] {
+            reply->deleteLater();
+            if (reply->error() != QNetworkReply::NoError) {
+              onFailure(describeFailure(reply));
+              return;
+            }
+            onSuccess(QJsonDocument::fromJson(reply->readAll()));
+          });
 }
 
 void AmqSession::postJson(const QString &path, const QJsonObject &body,
@@ -87,7 +104,7 @@ void AmqSession::fetchSocketEndpoint() {
     }
     const QJsonObject package = document.object();
     if (!package.contains("token")) {
-      emit failed(QStringLiteral("Unexpected /socketToken response"));
+      emit failed(tr("Unexpected /socketToken response"));
       return;
     }
 

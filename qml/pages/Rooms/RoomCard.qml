@@ -105,7 +105,7 @@ RuSurface {
       }
       RuChip {
         visible: card.spectatorCount > 0
-        text: qsTr("%1 watching").arg(card.spectatorCount)
+        text: qsTr("%n watching", "", card.spectatorCount)
       }
       RuChip {
         text: qsTr("%1 songs, %2 s").arg(card.songCount).arg(card.guessTime)

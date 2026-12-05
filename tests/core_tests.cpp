@@ -8,6 +8,7 @@
 #include "Aes256.h"
 #include "AppRelease.h"
 #include "CommandCatalog.h"
+#include "CustomQuiz.h"
 #include "AnswerSuggestions.h"
 #include "Avatar.h"
 #include "Friend.h"
@@ -79,6 +80,9 @@ private slots:
   void hostPresetsReplaceByNameAndDropPasswords();
   void appReleaseFindsThePlatformDownload();
   void appReleaseComparesVersionsNumerically();
+  void customQuizReadsTheBrowserEntry();
+  void customQuizRoomNeedsANameOnlyWithOthers();
+  void lobbyFollowsTheCustomQuiz();
 };
 
 void CoreTests::aesMatchesFipsVector() {
@@ -847,6 +851,54 @@ void CoreTests::appReleaseComparesVersionsNumerically() {
   QVERIFY(AppRelease::isNewer("0.1.0.1", "0.1.0"));
   QVERIFY(!AppRelease::isNewer("0.1.0", "0.1.0"));
   QVERIFY(!AppRelease::isNewer("0.0.9", "0.1.0"));
+}
+
+void CoreTests::customQuizReadsTheBrowserEntry() {
+  const CustomQuiz quiz = CustomQuiz::fromJson(QJsonDocument::fromJson(R"({"customQuizId": 42, "name": "Mecha",
+    "creatorName": "Ren", "songCount": 30, "likes": 7, "difficulty": 61, "opIncluded": 1,
+    "edIncluded": 0, "inIncluded": 1})").object());
+  QCOMPARE(quiz.id, 42);
+  QCOMPARE(quiz.name, QStringLiteral("Mecha"));
+  QCOMPARE(quiz.creator, QStringLiteral("Ren"));
+  QCOMPARE(quiz.songCount, 30);
+  QVERIFY(quiz.openings && !quiz.endings && quiz.inserts);
+  QCOMPARE(quiz.difficultyLevel(), CustomQuiz::Difficulty::Easy);
+  QCOMPARE(CustomQuiz{.difficulty = 60}.difficultyLevel(), CustomQuiz::Difficulty::Medium);
+  QCOMPARE(CustomQuiz{.difficulty = 24}.difficultyLevel(), CustomQuiz::Difficulty::Hard);
+}
+
+void CoreTests::customQuizRoomNeedsANameOnlyWithOthers() {
+  CustomQuizRoom room = CustomQuizRoom::fromVariant({{"quizId", 42}, {"solo", true}, {"roomName", "ignored"}});
+  QVERIFY(room.validate().isEmpty());
+  const QJsonObject solo = room.toJson();
+  QCOMPARE(solo.value("quizId").toInt(), 42);
+  QVERIFY(solo.value("soloRoom").toBool());
+  QVERIFY(solo.value("roomName").toString().isEmpty());
+
+  room = CustomQuizRoom::fromVariant({{"quizId", 42}, {"solo", false}, {"roomName", "  "}, {"scoreType", 3}});
+  QVERIFY(room.validate().contains("roomName"));
+  room.roomName = QStringLiteral("Mecha night");
+  room.password = QStringLiteral("pw");
+  QVERIFY(room.validate().isEmpty());
+  const QJsonObject shared = room.toJson();
+  QCOMPARE(shared.value("roomName").toString(), QStringLiteral("Mecha night"));
+  QCOMPARE(shared.value("roomPassword").toString(), QStringLiteral("pw"));
+  QCOMPARE(shared.value("scoreType").toInt(), 3);
+  QCOMPARE(shared.value("answerType").toInt(), 1);
+}
+
+void CoreTests::lobbyFollowsTheCustomQuiz() {
+  QJsonObject info = sampleLobby();
+  info.insert("communityMode", true);
+  info.insert("customQuizDescription", QJsonObject{{"name", "Mecha"}});
+  Lobby lobby = Lobby::fromJson(info, "Aki");
+  QVERIFY(lobby.communityMode);
+  QCOMPARE(lobby.customQuizName, QStringLiteral("Mecha"));
+  lobby.apply("custom quiz selected", {{"quizDescription", QJsonObject{{"name", "Idols"}}}});
+  QCOMPARE(lobby.customQuizName, QStringLiteral("Idols"));
+  lobby.apply("Room Settings Changed", {{"changes", QJsonObject{}}, {"communityMode", false}});
+  QVERIFY(!lobby.communityMode);
+  QVERIFY(lobby.customQuizName.isEmpty());
 }
 
 QTEST_APPLESS_MAIN(CoreTests)

@@ -44,10 +44,22 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
 
-      Item {
-        AccountSettings {
-          amq: page.amq
+      RuFlickable {
+        contentWidth: width
+        contentHeight: deviceSettings.implicitHeight + Theme.shadow
+
+        ColumnLayout {
+          id: deviceSettings
           width: Math.min(parent.width - Theme.shadow, page.maxAccountWidth)
+          spacing: Theme.space4
+
+          AccountSettings {
+            amq: page.amq
+            Layout.fillWidth: true
+          }
+          LanguageSettings {
+            Layout.fillWidth: true
+          }
         }
       }
       RuFlickable {

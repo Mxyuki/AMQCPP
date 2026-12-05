@@ -33,6 +33,7 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
     : QObject(parent),
       m_friendsController(m_roomBrowser.model()),
       m_messages(m_friendsController.model()),
+      m_customQuizzes(&m_session),
       m_accounts(vaultPath) {
   loadCommandCatalog();
   connect(&m_roomBrowser, &RoomBrowser::commandRequested, this, &AmqController::transmit);
@@ -40,6 +41,7 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
   connect(&m_messages, &MessagesController::commandRequested, this, &AmqController::transmit);
   connect(&m_profileController, &ProfileController::commandRequested, this, &AmqController::transmit);
   connect(&m_lobbyController, &LobbyController::commandRequested, this, &AmqController::transmit);
+  connect(&m_customQuizzes, &CustomQuizController::commandRequested, this, &AmqController::transmit);
   connect(&m_quizController, &QuizController::commandRequested, this, &AmqController::transmit);
   connect(&m_settingsController, &UserSettingsController::commandRequested, this, &AmqController::transmit);
   connect(&m_roomBrowser, &RoomBrowser::hostRequested, &m_presets, &HostPresetsController::rememberLast);
@@ -66,10 +68,10 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
   connect(&m_session, &AmqSession::alreadyOnline, this, [this] {
     m_askingTakeover = true;
     emit askingTakeoverChanged();
-    setStatus(QStringLiteral("This account is already online"), false);
+    setStatus(tr("This account is already online"), false);
   });
   connect(&m_session, &AmqSession::socketEndpointReady, this, [this](const QUrl &url, const QByteArray &cookies) {
-    setStatus(QStringLiteral("Opening socket"), true);
+    setStatus(tr("Opening socket"), true);
     m_socket.open(url, cookies);
   });
   connect(&m_session, &AmqSession::failed, this, [this](const QString &message) {
@@ -79,9 +81,9 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
 
   connect(&m_socket, &SocketIoClient::connected, this, [this] {
     if (rememberPendingAccount())
-      setStatus(QStringLiteral("Connected"), false);
+      setStatus(tr("Connected"), false);
     else
-      setStatus(QStringLiteral("Connected, but the account could not be saved"), false, true);
+      setStatus(tr("Connected, but the account could not be saved"), false, true);
     emit connectedChanged();
   });
   connect(&m_socket, &SocketIoClient::disconnected, this, [this] {
@@ -90,10 +92,11 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
     m_friendsController.reset();
     m_profileController.reset();
     m_lobbyController.reset();
+    m_customQuizzes.reset();
     m_quizController.reset();
     m_settingsController.reset();
     dismissNotice();
-    setStatus(QStringLiteral("Disconnected"), false);
+    setStatus(tr("Disconnected"), false);
     emit connectedChanged();
   });
   connect(&m_socket, &SocketIoClient::errorOccurred, this, [this](const QString &message) {
@@ -112,7 +115,7 @@ void AmqController::signIn(const QString &username, const QString &password, boo
   if (m_busy)
     return;
   if (remember && m_accounts.vaultState() == AccountsModel::VaultState::Locked) {
-    setStatus(QStringLiteral("Unlock your saved accounts before saving another one"), false, true);
+    setStatus(tr("Unlock your saved accounts before saving another one"), false, true);
     return;
   }
   m_pendingAccount = remember ? std::optional<PendingAccount>({username, password}) : std::nullopt;
@@ -124,7 +127,7 @@ void AmqController::signInSaved(const QString &accountId) {
     return;
   const auto account = m_accounts.credentials(accountId);
   if (!account) {
-    setStatus(QStringLiteral("This saved account is no longer available"), false, true);
+    setStatus(tr("This saved account is no longer available"), false, true);
     return;
   }
   m_pendingAccount.reset();
@@ -135,14 +138,14 @@ void AmqController::signInWithServer(const QString &baseUrl, const QString &user
   if (m_busy)
     return;
   setUsername(username);
-  setStatus(QStringLiteral("Signing in"), true);
+  setStatus(tr("Signing in"), true);
   m_session.signIn(QUrl::fromUserInput(baseUrl), username, password);
 }
 
 void AmqController::takeOverSession() {
   m_askingTakeover = false;
   emit askingTakeoverChanged();
-  setStatus(QStringLiteral("Taking over session"), true);
+  setStatus(tr("Taking over session"), true);
   m_session.continueAlreadyOnline();
 }
 
@@ -153,8 +156,8 @@ void AmqController::disconnectFromServer() {
 QVariantMap AmqController::sendCommand(const QString &type, const QString &command, const QVariantMap &values) {
   const CommandCatalog::Command *known = m_catalog.find(type, command);
   if (!known) {
-    setStatus(QStringLiteral("Unknown command: %1").arg(command), false, true);
-    return {{"command", QStringLiteral("This command is not in the list.")}};
+    setStatus(tr("Unknown command: %1").arg(command), false, true);
+    return {{"command", tr("This command is not in the list.")}};
   }
 
   const CommandCatalog::Payload payload = CommandCatalog::buildPayload(*known, values);
@@ -179,7 +182,7 @@ void AmqController::transmit(const QString &type, const QString &command, const 
 void AmqController::replay(const QString &eventsFile) {
   QFile file(eventsFile);
   if (!file.open(QIODevice::ReadOnly)) {
-    setStatus(QStringLiteral("Couldn't read %1").arg(eventsFile), false, true);
+    setStatus(tr("Couldn't read %1").arg(eventsFile), false, true);
     return;
   }
   m_replaying = true;
@@ -278,6 +281,7 @@ void AmqController::handleEvent(const QString &name, const QJsonArray &arguments
     m_messages.handleCommand(command, data);
     m_profileController.handleCommand(command, data);
     m_lobbyController.handleCommand(command, data);
+    m_customQuizzes.handleCommand(command, data);
     m_quizController.handleCommand(command, data);
     m_settingsController.handleCommand(command, data);
     const QJsonObject fields = data.toObject();

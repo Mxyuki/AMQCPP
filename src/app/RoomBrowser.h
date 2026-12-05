@@ -40,6 +40,8 @@ public:
   Q_INVOKABLE void dismissError();
   // Opens a room with these settings. Returns what is wrong with them, or nothing when the request was sent.
   Q_INVOKABLE QVariantMap host(const QVariantMap &form);
+  // Opens a room playing a custom quiz, named after the quiz when solo. Same return as host().
+  Q_INVOKABLE QVariantMap hostCustomQuiz(const QVariantMap &form, const QString &quizName);
   Q_INVOKABLE QVariantList describe(int roomId) const;
 
   void handleCommand(const QString &name, const QJsonValue &data);
@@ -62,6 +64,7 @@ private:
     int roomId = 0;
     bool spectating = false;
     bool hosting = false;
+    QString fallbackName;
   };
   struct CurrentRoom {
     QString name;

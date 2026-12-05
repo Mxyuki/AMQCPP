@@ -13,6 +13,7 @@
 #include <QTimer>
 
 #include "AmqController.h"
+#include "AppLanguage.h"
 #include "CachedNetworkAccessManager.h"
 #include "SystemInsets.h"
 
@@ -66,16 +67,20 @@ int main(int argc, char *argv[]) {
   QCommandLineOption vaultOption("vault-file", "Where saved accounts are stored.", "file", defaultVaultPath());
   QCommandLineOption replayOption("replay", "Show the signed-in app from recorded server events in this JSON file, without connecting.", "file");
   QCommandLineOption sizeOption("size", "Initial window size, for example 390x844.", "WxH");
-  parser.addOptions({configOption, quitAfterOption, screenshotOption, vaultOption, sizeOption, replayOption});
+  QCommandLineOption languageOption("language", "Speak this language for this run (en, fr, ja).", "code");
+  parser.addOptions({configOption, quitAfterOption, screenshotOption, vaultOption, sizeOption, replayOption,
+                     languageOption});
   parser.process(app);
 
   if (parser.isSet(replayOption))
     QStandardPaths::setTestModeEnabled(true);
+  AppLanguage::instance()->load(parser.value(languageOption));
 
   AmqController controller(parser.value(vaultOption));
   SystemInsets::attach();
   CachedNetworkAccessManagerFactory networkFactory;
   QQmlApplicationEngine engine;
+  AppLanguage::instance()->attach(&engine);
   engine.setNetworkAccessManagerFactory(&networkFactory);
   engine.setInitialProperties({{"amq", QVariant::fromValue(&controller)}});
   engine.loadFromModule("Amq", "Main");
