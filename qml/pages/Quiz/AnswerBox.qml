@@ -24,17 +24,18 @@ ColumnLayout {
     if (highlighted >= 0 && highlighted < suggestions.length)
       choose(suggestions[highlighted])
     else
-      quiz.submitAnswer(field.text)
+      quiz.submitAnswer(field.displayText)
   }
 
   function choose(name) {
+    Qt.inputMethod.reset()
     field.text = name
     suggestions = []
     quiz.submitAnswer(name)
   }
 
   function updateSuggestions() {
-    suggestions = quiz.suggest(field.text)
+    suggestions = quiz.suggest(field.displayText)
     highlighted = -1
     list.positionViewAtBeginning()
   }
@@ -89,8 +90,9 @@ ColumnLayout {
         label: qsTr("Your answer")
         labelVisible: false
         placeholderText: qsTr("Type the anime name")
+        inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
         Layout.fillWidth: true
-        onTextChanged: box.updateSuggestions()
+        onDisplayTextChanged: box.updateSuggestions()
         onAccepted: box.send()
 
         Keys.onDownPressed: box.moveHighlight(1)
@@ -100,7 +102,7 @@ ColumnLayout {
         text: qsTr("Answer")
         variant: "primary"
         iconName: "check"
-        enabled: field.text.trim().length > 0
+        enabled: field.displayText.trim().length > 0
         onClicked: box.send()
       }
     }

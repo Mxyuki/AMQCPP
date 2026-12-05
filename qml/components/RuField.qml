@@ -16,6 +16,8 @@ ColumnLayout {
   property string leadingIcon
   property bool revealable: false
   property alias text: input.text
+  // Includes the word the keyboard is still composing, which text only gets once the word is done.
+  readonly property alias displayText: input.displayText
   property alias echoMode: input.echoMode
   property alias maximumLength: input.maximumLength
   property alias inputItem: input

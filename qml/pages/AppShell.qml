@@ -191,7 +191,8 @@ Item {
       }
       Rectangle {
         id: bottomBarFrame
-        visible: shell.compact
+        // While typing, only the field and its buttons rise with the keyboard; the tabs step aside.
+        visible: shell.compact && !(Theme.touch && Qt.inputMethod.visible)
         color: Theme.sunken
         Layout.fillWidth: true
         implicitHeight: bottomBar.implicitHeight + 2 * Theme.space2 + Theme.outline
@@ -269,7 +270,7 @@ Item {
     width: shell.friendsWidth
     anchors.top: parent.top
     anchors.bottom: parent.bottom
-    anchors.bottomMargin: shell.compact ? bottomBarFrame.height : 0
+    anchors.bottomMargin: bottomBarFrame.visible ? bottomBarFrame.height : 0
     x: shell.friendsOpen ? shell.width - width : shell.width
     visible: x < shell.width
     onCloseRequested: shell.friendsOpen = false
@@ -283,7 +284,7 @@ Item {
     amq: shell.amq
     width: Math.min(380, shell.width - 2 * Theme.space4)
     x: shell.width - width - Theme.space4 - (shell.friendsOpen && !shell.compact ? shell.friendsWidth : 0)
-    y: shell.height - height - Theme.space4 - (shell.compact ? bottomBarFrame.height : 0)
+    y: shell.height - height - Theme.space4 - (bottomBarFrame.visible ? bottomBarFrame.height : 0)
   }
 
   RuNotice {
