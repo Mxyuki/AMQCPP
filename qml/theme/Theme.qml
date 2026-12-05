@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import Amq
 
 // Ruruka-UI tokens (Ruruka-UI/tokens/tokens.json). Components read values from here and never hard-code them.
 QtObject {
@@ -91,6 +92,9 @@ QtObject {
   readonly property url assets: Qt.resolvedUrl("../../assets/")
 
   readonly property bool touch: Qt.platform.os === "android" || Qt.platform.os === "ios"
+  // What the phone's bars and keyboard cover: popups, drawn over the whole window, keep clear of it.
+  readonly property real safeTop: SystemInsets.top
+  readonly property real safeBottom: Math.max(SystemInsets.bottom, SystemInsets.keyboard)
   readonly property int hitTarget: touch ? 48 : 36
   readonly property int compactWidth: 720
   readonly property int titleBarHeight: 38

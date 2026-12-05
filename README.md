@@ -12,7 +12,7 @@ Get the latest build from [Releases](https://github.com/Mxyuki/AMQCPP/releases/l
 - **Windows**: `AMQClient-<version>-windows-setup.exe`
 - **Android**: `AMQClient-<version>-android.apk` (allow installs from unknown sources)
 
-The app checks for a new release at launch and offers to update.
+The app checks for a new release at launch, then downloads and opens the installer for you.
 
 ## Features
 
@@ -36,7 +36,7 @@ The app checks for a new release at launch and offers to update.
 | `qml/` | User interface, shared by desktop and Android. |
 | `assets/` | Socket command catalog, AMQ's English strings, fonts, app icon. |
 | `Ruruka-UI/` | Design kit assets (icons, fonts, tokens). |
-| `android/` | Android manifest and launcher icons. |
+| `android/` | Android manifest, activity (system insets, keyboard, update install) and launcher icons. |
 | `installer/` | Windows installer (Qt Installer Framework). |
 | `tests/` | Core library tests. |
 

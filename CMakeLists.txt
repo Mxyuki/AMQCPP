@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(AmqClient VERSION 0.1.2 LANGUAGES CXX)
+project(AmqClient VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -79,6 +79,8 @@ qt_add_executable(amqclient
   src/app/HistoryController.h
   src/app/HostPresetsController.cpp
   src/app/HostPresetsController.h
+  src/app/IconPaths.cpp
+  src/app/IconPaths.h
   src/app/LobbyController.cpp
   src/app/LobbyController.h
   src/app/ParticipantModel.cpp
@@ -101,6 +103,8 @@ qt_add_executable(amqclient
   src/app/RoomListModel.h
   src/app/ServerStrings.cpp
   src/app/ServerStrings.h
+  src/app/SystemInsets.cpp
+  src/app/SystemInsets.h
   src/app/UpdateChecker.cpp
   src/app/UpdateChecker.h
   src/app/UserSettingsController.cpp
@@ -117,7 +121,7 @@ set_source_files_properties(qml/theme/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE
 # Design assets come straight from the Ruruka-UI kit (icons, kira, stickers); fonts are its woff2 converted to ttf.
 # commands.json is the catalog of socket commands, generated from the AMQ client source; server-strings.json is AMQ's
 # English text (amq-client/locales/en.json), used to read the alerts the server sends as keys.
-file(GLOB RURUKA_ICONS ${CMAKE_SOURCE_DIR}/Ruruka-UI/assets/icons/*.svg)
+set(RURUKA_ICONS ${CMAKE_SOURCE_DIR}/Ruruka-UI/assets/icons/icons.json)
 file(GLOB FONT_FILES ${CMAKE_SOURCE_DIR}/assets/fonts/*.ttf)
 set(DESIGN_ASSETS ${RURUKA_ICONS} ${FONT_FILES}
   ${CMAKE_SOURCE_DIR}/assets/commands.json
@@ -157,6 +161,7 @@ qt_add_qml_module(amqclient
     qml/components/RuPageHeader.qml
     qml/components/RuSurface.qml
     qml/components/RuPopup.qml
+    qml/components/RuProgress.qml
     qml/components/RuSelect.qml
     qml/components/RuSlider.qml
     qml/components/RuStepper.qml

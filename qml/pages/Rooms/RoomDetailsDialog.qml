@@ -20,10 +20,12 @@ Popup {
 
   modal: true
   focus: true
-  anchors.centerIn: Overlay.overlay
+  parent: Overlay.overlay
+  x: Math.round((parent.width - width) / 2)
+  y: Math.round(Theme.safeTop + (parent.height - Theme.safeTop - Theme.safeBottom - height) / 2)
   width: Math.min(460, Overlay.overlay ? Overlay.overlay.width - 2 * Theme.space4 : 460)
   height: Math.min(content.implicitHeight + 2 * Theme.space5 + footer.implicitHeight,
-                   Overlay.overlay ? Overlay.overlay.height - 2 * Theme.space4 : 640)
+                   Overlay.overlay ? (Overlay.overlay.height - Theme.safeTop - Theme.safeBottom) - 2 * Theme.space4 : 640)
   padding: 0
   closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 

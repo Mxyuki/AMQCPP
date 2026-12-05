@@ -208,6 +208,7 @@ void QuizController::handleCommand(const QString &name, const QJsonValue &data) 
       break;
     case Quiz::Outcome::JoinedGame:
       m_spectator = false;
+      requestNames();
       break;
     case Quiz::Outcome::Resuming:
       m_resumeCountdown.start(static_cast<int>(m_quiz->resumeSeconds * MillisecondsPerSecond));

@@ -14,6 +14,7 @@
 
 #include "AmqController.h"
 #include "CachedNetworkAccessManager.h"
+#include "SystemInsets.h"
 
 namespace {
 
@@ -72,6 +73,7 @@ int main(int argc, char *argv[]) {
     QStandardPaths::setTestModeEnabled(true);
 
   AmqController controller(parser.value(vaultOption));
+  SystemInsets::attach();
   CachedNetworkAccessManagerFactory networkFactory;
   QQmlApplicationEngine engine;
   engine.setNetworkAccessManagerFactory(&networkFactory);

@@ -1,29 +1,37 @@
 import QtQuick
-import QtQuick.Effects
+import QtQuick.Shapes
 import Amq
 
-// A kit line icon (assets/icons) tinted with any color.
+// A kit line icon in any color, drawn from its path data on a 24-unit grid.
 Item {
   id: icon
 
   property string name
   property color color: Theme.textMain
   property int size: 16
+  readonly property real gridSize: 24
+  readonly property real strokeWidth: 2
 
   implicitWidth: size
   implicitHeight: size
 
-  Image {
-    id: glyph
-    anchors.fill: parent
-    source: icon.name.length > 0 ? Theme.assets + "icons/" + icon.name + ".svg" : ""
-    sourceSize: Qt.size(icon.size * 2, icon.size * 2)
-    visible: false
-  }
-  MultiEffect {
-    anchors.fill: parent
-    source: glyph
-    colorization: 1
-    colorizationColor: icon.color
+  Shape {
+    width: icon.gridSize
+    height: icon.gridSize
+    scale: icon.size / icon.gridSize
+    transformOrigin: Item.TopLeft
+    preferredRendererType: Shape.CurveRenderer
+
+    ShapePath {
+      strokeColor: icon.color
+      strokeWidth: icon.strokeWidth
+      fillColor: "transparent"
+      capStyle: ShapePath.RoundCap
+      joinStyle: ShapePath.RoundJoin
+
+      PathSvg {
+        path: IconPaths.path(icon.name)
+      }
+    }
   }
 }

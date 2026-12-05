@@ -103,6 +103,8 @@ public:
   void resume(const QJsonObject &joined, bool host, bool skipGuessing, bool skipReplay, const TeamPalette &palette);
   void handleCommand(const QString &name, const QJsonValue &data);
   void reset();
+  // Fetches the anime names for the answer suggestions, or only what changed since the cached list.
+  void requestNames();
 
 signals:
   void commandRequested(const QString &type, const QString &command, const QJsonObject &data);
@@ -120,7 +122,6 @@ private:
   void voteSkip();
   void startRecord();
   void recordSong();
-  void requestNames();
   void startCountdown(qreal elapsedSeconds);
   void onMediaReady(int songId);
   void receiveNames(const QString &message, const QJsonObject &data);

@@ -23,6 +23,7 @@ ColumnLayout {
   property alias inputItem: input
   property alias inputMethodHints: input.inputMethodHints
   readonly property bool hasError: error.length > 0
+  readonly property int keyboardCheckMs: 350
 
   signal accepted
 
@@ -79,6 +80,20 @@ ColumnLayout {
         Accessible.name: field.label
         Accessible.description: field.hasError ? field.error : field.hint
         onAccepted: field.accepted()
+        onActiveFocusChanged: {
+          if (activeFocus && Theme.touch)
+            keyboardCheck.restart()
+        }
+
+        // Some phones ignore the first request for the keyboard: ask once more if it has not appeared.
+        Timer {
+          id: keyboardCheck
+          interval: field.keyboardCheckMs
+          onTriggered: {
+            if (input.activeFocus && SystemInsets.keyboard <= 0)
+              SystemInsets.showKeyboard()
+          }
+        }
       }
       RuButton {
         visible: field.revealable

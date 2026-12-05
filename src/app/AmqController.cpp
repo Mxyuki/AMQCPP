@@ -216,6 +216,7 @@ void AmqController::handleLogin(const QJsonObject &login) {
     m_quizController.setSelfName(self);
   }
   setAvatar(Avatar::fromJson(login.value("avatar").toObject().value("avatar").toObject()));
+  m_quizController.requestNames();
 }
 
 void AmqController::setAvatar(const Avatar &avatar) {

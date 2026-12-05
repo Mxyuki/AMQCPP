@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Effects
+import QtQuick.Shapes
 import Amq
 
 // A round badge for a person. With a source it shows their AMQ avatar; until it arrives (or without one) it shows
@@ -48,18 +48,23 @@ Rectangle {
     asynchronous: true
     visible: false
   }
-  Rectangle {
-    id: round
-    anchors.fill: picture
-    radius: width / 2
-    layer.enabled: true
-    visible: false
-  }
-  MultiEffect {
+  // A shape filled with the picture keeps it round without a shader effect, which some phones render black.
+  Shape {
     anchors.fill: picture
     visible: avatar.pictured
-    source: picture
-    maskEnabled: true
-    maskSource: round
+    preferredRendererType: Shape.CurveRenderer
+
+    ShapePath {
+      strokeColor: "transparent"
+      fillItem: picture
+
+      PathAngleArc {
+        centerX: picture.width / 2
+        centerY: picture.height / 2
+        radiusX: picture.width / 2
+        radiusY: picture.height / 2
+        sweepAngle: 360
+      }
+    }
   }
 }

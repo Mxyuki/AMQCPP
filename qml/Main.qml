@@ -19,13 +19,16 @@ ApplicationWindow {
   title: qsTr("AMQ Client")
   color: Theme.milk
   flags: framed ? (Qt.Window | Qt.FramelessWindowHint) : Qt.Window
+  // Measured by the app itself: Qt's own keyboard padding misbehaves on some phones (Samsung).
+  topPadding: SystemInsets.top
+  leftPadding: SystemInsets.left
+  rightPadding: SystemInsets.right
+  bottomPadding: Math.max(SystemInsets.bottom, SystemInsets.keyboard)
 
   RuDotGrid {
     anchors.fill: parent
   }
 
-  // On Android, ApplicationWindow already keeps its content clear of the status bar, the navigation bar and the
-  // keyboard.
   ColumnLayout {
     anchors.fill: parent
     spacing: 0
