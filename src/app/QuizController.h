@@ -1,0 +1,154 @@
+#pragma once
+
+#include <QObject>
+#include <QSortFilterProxyModel>
+#include <QTimer>
+#include <QtQml/qqmlregistration.h>
+
+#include <QElapsedTimer>
+#include <QJsonObject>
+#include <QJsonValue>
+#include <QStringList>
+
+#include <optional>
+
+#include "AnswerSuggestions.h"
+#include "GameHistory.h"
+#include "Quiz.h"
+#include "QuizPlayback.h"
+#include "QuizPlayerModel.h"
+#include "TeamPalette.h"
+
+// The quiz screen's brain: round state, the countdown, answers and scores, the skip and return-to-lobby votes, the
+// pause, the answer suggestions, and the song playing in the background.
+class QuizController : public QObject {
+  Q_OBJECT
+  QML_ELEMENT
+  QML_UNCREATABLE("Created in C++")
+  Q_PROPERTY(bool active READ active NOTIFY changed)
+  Q_PROPERTY(QString phase READ phase NOTIFY changed)
+  Q_PROPERTY(int songNumber READ songNumber NOTIFY changed)
+  Q_PROPERTY(int songTotal READ songTotal NOTIFY changed)
+  Q_PROPERTY(qreal secondsLeft READ secondsLeft NOTIFY countdownChanged)
+  Q_PROPERTY(qreal guessSeconds READ guessSeconds NOTIFY changed)
+  Q_PROPERTY(bool isSpectator READ isSpectator NOTIFY changed)
+  Q_PROPERTY(bool isHost READ isHost NOTIFY changed)
+  Q_PROPERTY(bool canAnswer READ canAnswer NOTIFY changed)
+  Q_PROPERTY(QString myAnswer READ myAnswer NOTIFY changed)
+  Q_PROPERTY(bool showVideo READ showVideo NOTIFY changed)
+  Q_PROPERTY(bool canSkip READ canSkip NOTIFY changed)
+  Q_PROPERTY(bool canJoinGame READ canJoinGame NOTIFY changed)
+  Q_PROPERTY(bool joiningGame READ joiningGame NOTIFY changed)
+  Q_PROPERTY(bool skipVoted READ skipVoted NOTIFY changed)
+  Q_PROPERTY(bool returnVoteActive READ returnVoteActive NOTIFY changed)
+  Q_PROPERTY(bool returnVotePending READ returnVotePending NOTIFY changed)
+  Q_PROPERTY(qreal returnVoteSeconds READ returnVoteSeconds NOTIFY changed)
+  Q_PROPERTY(bool canAskToReturn READ canAskToReturn NOTIFY changed)
+  Q_PROPERTY(bool paused READ paused NOTIFY changed)
+  Q_PROPERTY(bool canPause READ canPause NOTIFY changed)
+  Q_PROPERTY(bool canResume READ canResume NOTIFY changed)
+  Q_PROPERTY(bool resuming READ resuming NOTIFY changed)
+  Q_PROPERTY(int selfTeam READ selfTeam NOTIFY changed)
+  Q_PROPERTY(QVariantMap song READ song NOTIFY changed)
+  Q_PROPERTY(QuizPlayerModel *players READ players CONSTANT)
+  Q_PROPERTY(QSortFilterProxyModel *scoreboard READ scoreboard CONSTANT)
+  Q_PROPERTY(QuizPlayback *playback READ playback CONSTANT)
+
+public:
+  explicit QuizController(QObject *parent = nullptr);
+
+  bool active() const { return m_quiz.has_value(); }
+  QString phase() const;
+  int songNumber() const { return m_quiz ? m_quiz->songNumber : 0; }
+  int songTotal() const { return m_quiz ? m_quiz->songTotal : 0; }
+  qreal secondsLeft() const { return m_secondsLeft; }
+  qreal guessSeconds() const { return m_quiz ? m_quiz->guessSeconds : 0; }
+  bool isSpectator() const { return m_spectator; }
+  bool isHost() const { return m_host; }
+  bool canAnswer() const;
+  QString myAnswer() const { return m_myAnswer; }
+  bool showVideo() const;
+  bool canSkip() const;
+  bool skipVoted() const { return m_skipVoted; }
+  bool canJoinGame() const { return m_quiz && m_spectator && m_quiz->quizJoin && !m_quiz->joiningGame; }
+  bool joiningGame() const { return m_quiz && m_quiz->joiningGame; }
+  bool returnVoteActive() const { return m_quiz && m_quiz->returnVoteActive; }
+  bool returnVotePending() const { return returnVoteActive() && !m_spectator && !m_returnVoted; }
+  qreal returnVoteSeconds() const { return m_quiz ? m_quiz->returnVoteSeconds : 0; }
+  bool canAskToReturn() const { return m_host && m_quiz && !m_quiz->returnVoteActive; }
+  bool paused() const { return m_quiz && m_quiz->paused; }
+  bool canPause() const { return m_host && !m_spectator && m_quiz && !m_quiz->paused && !resuming(); }
+  bool canResume() const { return paused() && !m_spectator; }
+  bool resuming() const { return m_resumeCountdown.isActive(); }
+  int selfTeam() const { return m_quiz ? m_quiz->teamOf(m_selfName) : 0; }
+  QVariantMap song() const;
+  QuizPlayerModel *players() { return &m_players; }
+  QSortFilterProxyModel *scoreboard() { return &m_scoreboard; }
+  QuizPlayback *playback() { return &m_playback; }
+
+  Q_INVOKABLE void submitAnswer(const QString &text);
+  Q_INVOKABLE QStringList suggest(const QString &query) const;
+  Q_INVOKABLE void toggleSkip();
+  Q_INVOKABLE void joinGame();
+  Q_INVOKABLE void voteReturn(bool accept);
+  Q_INVOKABLE void askToReturn();
+  Q_INVOKABLE void pause();
+  Q_INVOKABLE void resume();
+
+  void setSelfName(const QString &name) { m_selfName = name; }
+  void setAutoSkip(bool afterAnswer, bool duringReveal);
+  void setRoomName(const QString &name) { m_roomName = name; }
+  void begin(const QJsonObject &starting, bool spectator, bool host, bool skipGuessing, bool skipReplay,
+             const TeamPalette &palette);
+  void resume(const QJsonObject &joined, bool host, bool skipGuessing, bool skipReplay, const TeamPalette &palette);
+  void handleCommand(const QString &name, const QJsonValue &data);
+  void reset();
+
+signals:
+  void commandRequested(const QString &type, const QString &command, const QJsonObject &data);
+  void finished(const QJsonObject &lobbyInfo);
+  void changed();
+  void countdownChanged();
+  // A game ended (finished or left) with at least one song revealed.
+  void gameRecorded(const GameHistory::Game &game);
+
+private:
+  void request(const QString &command, const QJsonObject &data = {});
+  void refresh();
+  void tick();
+  void onReveal();
+  void voteSkip();
+  void startRecord();
+  void recordSong();
+  void requestNames();
+  void startCountdown(qreal elapsedSeconds);
+  void onMediaReady(int songId);
+  void receiveNames(const QString &message, const QJsonObject &data);
+  void loadNameCache();
+  void saveNameCache() const;
+
+  std::optional<Quiz> m_quiz;
+  QuizPlayerModel m_players;
+  QSortFilterProxyModel m_scoreboard;
+  QuizPlayback m_playback;
+  AnswerSuggestions m_names;
+  TeamPalette m_palette;
+  QTimer m_countdown;
+  QTimer m_autoSkipDelay;
+  QTimer m_resumeCountdown;
+  QElapsedTimer m_roundClock;
+  QString m_selfName;
+  QString m_myAnswer;
+  std::optional<Quiz::Media> m_queuedNext;
+  std::optional<GameHistory::Game> m_record;
+  QString m_roomName;
+  qreal m_secondsLeft = 0;
+  qreal m_elapsedOffset = 0;
+  bool m_resumePlayback = false;
+  bool m_spectator = false;
+  bool m_host = false;
+  bool m_skipVoted = false;
+  bool m_returnVoted = false;
+  bool m_autoSkipAfterAnswer = false;
+  bool m_autoSkipDuringReveal = false;
+};

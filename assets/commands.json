@@ -1,0 +1,3357 @@
+{
+ "commands": [
+  {
+   "type": "avatar",
+   "command": "new favorite avatar",
+   "raw": true,
+   "fields": [
+    {
+     "name": "data",
+     "kind": "json",
+     "required": false
+    }
+   ]
+  },
+  {
+   "type": "avatar",
+   "command": "redeem ticket code",
+   "fields": [
+    {
+     "name": "code",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "avatar",
+   "command": "remove favorite avatar",
+   "fields": [
+    {
+     "name": "favoriteId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "avatar",
+   "command": "set resonance target",
+   "fields": [
+    {
+     "name": "avatarId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "colorId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "avatar",
+   "command": "ticket roll",
+   "fields": [
+    {
+     "name": "amount",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "rollTarget",
+     "kind": "auto",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "avatar",
+   "command": "unlock avatar",
+   "fields": [
+    {
+     "name": "avatarId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "colorId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "avatar",
+   "command": "unlock background",
+   "fields": [
+    {
+     "name": "backgroundId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "avatar",
+   "command": "unlock decoration",
+   "fields": [
+    {
+     "name": "decorationId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "avatar",
+   "command": "unlock emote",
+   "fields": [
+    {
+     "name": "emoteId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "avatar",
+   "command": "use avatar",
+   "raw": true,
+   "fields": [
+    {
+     "name": "data",
+     "kind": "json",
+     "required": false
+    }
+   ]
+  },
+  {
+   "type": "avatardrive",
+   "command": "free avatar donation",
+   "raw": true,
+   "fields": [
+    {
+     "name": "data",
+     "kind": "json",
+     "required": false
+    }
+   ]
+  },
+  {
+   "type": "avatardrive",
+   "command": "get avatar drive standings",
+   "fields": []
+  },
+  {
+   "type": "cheatTest",
+   "command": "chat message",
+   "fields": [
+    {
+     "name": "message",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "invite target player",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "issue ban",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "issue no ban",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "join game",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "mark correct",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "songId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "mark unset",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "songId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "mark wrong",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "songId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "message view update",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "viewIndex",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "play song",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "songId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "reject invite",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "reset answer",
+   "fields": []
+  },
+  {
+   "type": "cheatTest",
+   "command": "setup cheat test",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "cheatTest",
+   "command": "update note",
+   "fields": [
+    {
+     "name": "challengeId",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "songId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "note",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "add anime to list",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "annId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "add song to list",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "annSongId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "create list",
+   "fields": [
+    {
+     "name": "name",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "animeOnly",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "delete list",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "generate share code",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "import list",
+   "fields": [
+    {
+     "name": "shareCode",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "remove anime from list",
+   "fields": [
+    {
+     "name": "annId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "remove song from list",
+   "fields": [
+    {
+     "name": "annSongId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "rename list",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "newName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "set active anime list",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "set list mode",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "onlyAnime",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "customList",
+   "command": "update anime list mode",
+   "fields": [
+    {
+     "name": "mode",
+     "kind": "auto",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "command": "artist hover information",
+   "fields": [
+    {
+     "name": "artistId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "groupId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "command": "get anime extended info",
+   "fields": [
+    {
+     "name": "annId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "command": "get anime status list",
+   "fields": []
+  },
+  {
+   "type": "library",
+   "command": "get current master list id",
+   "fields": []
+  },
+  {
+   "type": "library",
+   "command": "get player status list",
+   "fields": []
+  },
+  {
+   "type": "library",
+   "command": "get recent wrong songs",
+   "fields": []
+  },
+  {
+   "type": "library",
+   "command": "get song extended info",
+   "fields": [
+    {
+     "name": "annSongId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "includeFileNames",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "command": "get upload statusId",
+   "fields": []
+  },
+  {
+   "type": "library",
+   "command": "set song like status",
+   "fields": [
+    {
+     "name": "annSongId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "stateId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "command": "submit link",
+   "fields": [
+    {
+     "name": "annSongId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "url",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "resolution",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "command": "update anime list",
+   "fields": [
+    {
+     "name": "newUsername",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "listType",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "annivesary type selection",
+   "fields": [
+    {
+     "name": "selectionMap",
+     "kind": "json",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "change game settings",
+   "fields": [
+    {
+     "name": "settingChanges",
+     "kind": "json",
+     "required": true
+    },
+    {
+     "name": "communityMode",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "change input mode",
+   "fields": [
+    {
+     "name": "typing",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "change player to spectator",
+   "fields": [
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "change themed team public state",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "change to player",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "create themed team",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "game chat clear message ban",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "game chat message",
+   "fields": [
+    {
+     "name": "msg",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "teamMessage",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "game chat message ban",
+   "fields": [
+    {
+     "name": "msg",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "teamMessage",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "host afk",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "instant mod flag",
+   "fields": [
+    {
+     "name": "type",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "targetName",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "messageId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "jam mod kick",
+   "fields": [
+    {
+     "name": "reason",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "jam mod timeout",
+   "fields": [
+    {
+     "name": "time",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "reason",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "jam mod warning",
+   "fields": [
+    {
+     "name": "messageId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "reason",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "join game queue",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "join public themed team",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "join team",
+   "fields": [
+    {
+     "name": "teamNumber",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "join themed team",
+   "fields": [
+    {
+     "name": "teamCode",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "kick player",
+   "fields": [
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "kick themed team",
+   "fields": [
+    {
+     "name": "name",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "leave game",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "leave game queue",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "leave team",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "leave themed team",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "lock in emote",
+   "fields": [
+    {
+     "name": "emote",
+     "kind": "auto",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "message flag ban",
+   "fields": [
+    {
+     "name": "messageId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "reason",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "message flag warning",
+   "fields": [
+    {
+     "name": "messageId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "warning",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "mod message flag",
+   "fields": [
+    {
+     "name": "messageId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "pin message",
+   "fields": [
+    {
+     "name": "messageId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "ping ready",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "promote host",
+   "fields": [
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "remove pinned message",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "remove song pool custom list",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "remove song pool player list",
+   "fields": [
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "select custom list song pool",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "select custom quiz",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "select song pool player",
+   "fields": [
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "set ready",
+   "fields": [
+    {
+     "name": "ready",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "shuffle teams",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "start game",
+   "fields": []
+  },
+  {
+   "type": "lobby",
+   "command": "suggest custom list song pool",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "update song pool custom list include state",
+   "fields": [
+    {
+     "name": "customListId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "include",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "lobby",
+   "command": "update song pool player list include state",
+   "fields": [
+    {
+     "name": "playerName",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "include",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "abandon run",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "abandon run vote",
+   "fields": [
+    {
+     "name": "accept",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "buy shop item",
+   "fields": [
+    {
+     "name": "shopId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "avatarName",
+     "kind": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "change lobby public state",
+   "fields": [
+    {
+     "name": "public",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "clear team avatar",
+   "fields": [
+    {
+     "name": "teamId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "slotId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "clear team badge",
+   "fields": [
+    {
+     "name": "teamId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "slotId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "close artifact reward",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "coop chat message",
+   "fields": [
+    {
+     "name": "message",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "delete team",
+   "fields": [
+    {
+     "name": "teamId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "dungeon lobby clear avatar",
+   "fields": [
+    {
+     "name": "slot",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "dungeon lobby clear badge",
+   "fields": [
+    {
+     "name": "slot",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "dungeon lobby select avatar",
+   "fields": [
+    {
+     "name": "avatarId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "slot",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "dungeon lobby select badge",
+   "fields": [
+    {
+     "name": "avatarId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "slot",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "dungeon lobby select team",
+   "fields": [
+    {
+     "name": "teamId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "dungeon player claim slot",
+   "fields": [
+    {
+     "name": "slotId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "end shop session",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "event option select",
+   "fields": [
+    {
+     "name": "optionId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "event video ready",
+   "fields": [
+    {
+     "name": "videoId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "exit run",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "finish dungeon",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "get nexus map state",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "get public nexus lobbies",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "highlight artifact reward",
+   "fields": [
+    {
+     "name": "avatarName",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "artifactName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "join dungeon lobby",
+   "fields": [
+    {
+     "name": "lobbyId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "join public nexus lobby",
+   "fields": [
+    {
+     "name": "publicId",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "leave dungeon lobby",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "load coop saves",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "map select tile",
+   "fields": [
+    {
+     "name": "row",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "col",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "new team avatar",
+   "fields": [
+    {
+     "name": "teamId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "slotId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "avatarId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "colorId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "backgroundAvatarId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "backgroundColorId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "backgroundUniqueId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "optionActive",
+     "kind": "boolean",
+     "required": true
+    },
+    {
+     "name": "frontDecorationId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "backDecorationId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "new team badge",
+   "fields": [
+    {
+     "name": "teamId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "slotId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "avatarId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "nexus close",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "nexus continue next floor",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "nexus create team",
+   "fields": [
+    {
+     "name": "name",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "nexus end floor artifact lock",
+   "fields": [
+    {
+     "name": "targetName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "nexus end floor heal",
+   "fields": [
+    {
+     "name": "targetName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "nexus kick player",
+   "fields": [
+    {
+     "name": "name",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "nexus load coop save",
+   "fields": [
+    {
+     "name": "coopSaveId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "nexus map ready",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "nexus next floor artifact select",
+   "fields": [
+    {
+     "name": "avatarName",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "artifactName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "nexus open",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "nexus open dungeon window",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "nexus open inn",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "nexus open workshop",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "nexus promote host",
+   "fields": [
+    {
+     "name": "name",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "nexus reformat rune",
+   "fields": [
+    {
+     "name": "sacRunes",
+     "kind": "json",
+     "required": true
+    },
+    {
+     "name": "targetRune",
+     "kind": "json",
+     "required": true
+    },
+    {
+     "name": "upgrade",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "nexus save runes",
+   "fields": [
+    {
+     "name": "runes",
+     "kind": "json",
+     "required": true
+    },
+    {
+     "name": "avatarId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "nexus update lobby settings",
+   "raw": true,
+   "fields": [
+    {
+     "name": "data",
+     "kind": "json",
+     "required": false
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "rejoin nexus game",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "rename team",
+   "fields": [
+    {
+     "name": "teamId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "name",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "resume tutorial",
+   "fields": [
+    {
+     "name": "tutorialId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "select artifact reward",
+   "fields": [
+    {
+     "name": "artifacts",
+     "kind": "json",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "set default avatar skin",
+   "raw": true,
+   "fields": [
+    {
+     "name": "data",
+     "kind": "json",
+     "required": false
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "setup dungeon lobby",
+   "fields": [
+    {
+     "name": "typeId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "coop",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "start dungeon lobby",
+   "raw": true,
+   "fields": [
+    {
+     "name": "data",
+     "kind": "json",
+     "required": false
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "stop listening public nexus lobbies",
+   "fields": []
+  },
+  {
+   "type": "nexus",
+   "command": "target enemy",
+   "fields": [
+    {
+     "name": "enemyPosition",
+     "kind": "auto",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "target swap",
+   "fields": [
+    {
+     "name": "slot",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "tutorial completed",
+   "fields": [
+    {
+     "name": "tutorialId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "tutorial reset",
+   "fields": [
+    {
+     "name": "tutorialId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "unequip all runes",
+   "fields": [
+    {
+     "name": "avatarId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "use avatar ability",
+   "fields": [
+    {
+     "name": "slot",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "targetInfo",
+     "kind": "json",
+     "required": false
+    }
+   ]
+  },
+  {
+   "type": "nexus",
+   "command": "use nexus shop item",
+   "fields": [
+    {
+     "name": "shopId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "storeAvatarSlot",
+     "kind": "auto",
+     "required": true
+    },
+    {
+     "name": "targetInfo",
+     "kind": "json",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "patreon",
+   "command": "delete emoji",
+   "fields": [
+    {
+     "name": "emojiId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "patreon",
+   "command": "request update",
+   "fields": []
+  },
+  {
+   "type": "patreon",
+   "command": "unlink patreon",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "battle royal position",
+   "fields": [
+    {
+     "name": "x",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "y",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "deltaTime",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "battle royal return map",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "change team view",
+   "fields": [
+    {
+     "name": "display",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "change themed team public state",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "change tile",
+   "fields": [
+    {
+     "name": "direction",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "container entry selected",
+   "fields": [
+    {
+     "name": "x",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "y",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "id",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "drop entry",
+   "fields": [
+    {
+     "name": "id",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "get all song names",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "jam vote",
+   "fields": [
+    {
+     "name": "voteId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "late join game",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "late join themed game",
+   "fields": [
+    {
+     "name": "teamCode",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "object selected",
+   "fields": [
+    {
+     "name": "x",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "y",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "quiz answer",
+   "fields": [
+    {
+     "name": "answer",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "quiz pause",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "quiz unpause",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "return lobby vote",
+   "fields": [
+    {
+     "name": "accept",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "setup themed team",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "skip vote",
+   "fields": [
+    {
+     "name": "skipVote",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "song feedback",
+   "raw": true,
+   "fields": [
+    {
+     "name": "data",
+     "kind": "json",
+     "required": false
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "start return lobby vote",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "tile selected",
+   "fields": [
+    {
+     "name": "x",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "y",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "tutorial continue to reveal",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "tutorial continue to round two",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "tutorial start game",
+   "fields": []
+  },
+  {
+   "type": "quiz",
+   "command": "update all song names",
+   "fields": [
+    {
+     "name": "currentVersion",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "update song state",
+   "fields": [
+    {
+     "name": "songId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "state",
+     "kind": "auto",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "use boss ability",
+   "fields": [
+    {
+     "name": "abilityId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "use hint",
+   "fields": [
+    {
+     "name": "hintId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "video error",
+   "fields": [
+    {
+     "name": "songId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "host",
+     "kind": "auto",
+     "required": true
+    },
+    {
+     "name": "resolution",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "video hidden feedback",
+   "fields": [
+    {
+     "name": "hidden",
+     "kind": "boolean",
+     "required": true
+    },
+    {
+     "name": "autoHidden",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "command": "video ready",
+   "fields": [
+    {
+     "name": "songId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "buy quiz slot",
+   "fields": []
+  },
+  {
+   "type": "quizCreator",
+   "command": "clone quiz",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "name",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "create new quiz version",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "delete quiz",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "get algorithm songs",
+   "fields": [
+    {
+     "name": "settings",
+     "kind": "json",
+     "required": true
+    },
+    {
+     "name": "blockId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "get public quizzes list id",
+   "fields": [
+    {
+     "name": "loadId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "get quiz highscores",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "host custom quiz",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "soloRoom",
+     "kind": "boolean",
+     "required": true
+    },
+    {
+     "name": "answerType",
+     "kind": "auto",
+     "required": true
+    },
+    {
+     "name": "scoreType",
+     "kind": "auto",
+     "required": true
+    },
+    {
+     "name": "roomName",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "roomPassword",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "load builder quizzes",
+   "fields": []
+  },
+  {
+   "type": "quizCreator",
+   "command": "load custom quiz",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "load favorite quizzes",
+   "fields": [
+    {
+     "name": "loadId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "load friend quizzes",
+   "fields": [
+    {
+     "name": "loadId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "load official quizzes",
+   "fields": [
+    {
+     "name": "loadId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "load player quizzes",
+   "fields": [
+    {
+     "name": "loadId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "load tile profile images",
+   "fields": [
+    {
+     "name": "quizIds",
+     "kind": "json",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "publish quiz",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "publish quiz version",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "report custom quiz",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "reason",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "save quiz",
+   "fields": [
+    {
+     "name": "quizSave",
+     "kind": "json",
+     "required": true
+    },
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "set share quiz",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "shared",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "update custom quiz favorite",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "favorite",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "quizCreator",
+   "command": "update custom quiz like state",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "likeState",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "roombrowser",
+   "command": "get rooms",
+   "fields": []
+  },
+  {
+   "type": "roombrowser",
+   "command": "host room",
+   "fields": [
+    {
+     "name": "settings",
+     "kind": "json",
+     "required": true
+    },
+    {
+     "name": "communityMode",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "roombrowser",
+   "command": "host solo room",
+   "fields": [
+    {
+     "name": "settings",
+     "kind": "json",
+     "required": true
+    },
+    {
+     "name": "communityMode",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "roombrowser",
+   "command": "join amq awards",
+   "fields": []
+  },
+  {
+   "type": "roombrowser",
+   "command": "join game",
+   "fields": [
+    {
+     "name": "gameId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "password",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "roombrowser",
+   "command": "join jam game",
+   "fields": []
+  },
+  {
+   "type": "roombrowser",
+   "command": "join ranked game",
+   "fields": [
+    {
+     "name": "rankedTypeId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "roombrowser",
+   "command": "load quiz of the day schedule",
+   "fields": [
+    {
+     "name": "week",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "year",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "roombrowser",
+   "command": "rejoin game",
+   "fields": []
+  },
+  {
+   "type": "roombrowser",
+   "command": "remove roombrowser listners",
+   "fields": []
+  },
+  {
+   "type": "roombrowser",
+   "command": "spectate game",
+   "fields": [
+    {
+     "name": "gameId",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "password",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "gameInvite",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "acknowledge nickname claimed alert",
+   "fields": []
+  },
+  {
+   "type": "settings",
+   "command": "acknowledge reserved nickname removed alert",
+   "fields": []
+  },
+  {
+   "type": "settings",
+   "command": "change nickname",
+   "fields": [
+    {
+     "name": "nickname",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "delete quiz settings",
+   "fields": [
+    {
+     "name": "id",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "guest registration",
+   "fields": [
+    {
+     "name": "username",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "password",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "email",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "country",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "nickname available",
+   "fields": [
+    {
+     "name": "nickname",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "remove reserved nickname",
+   "fields": []
+  },
+  {
+   "type": "settings",
+   "command": "reserve nickname",
+   "fields": [
+    {
+     "name": "nickname",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "save quiz settings",
+   "fields": [
+    {
+     "name": "name",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "settingString",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "song history anime list change",
+   "fields": [
+    {
+     "name": "value",
+     "kind": "auto",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "song history column change",
+   "fields": [
+    {
+     "name": "column",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "active",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "song history show name change",
+   "fields": [
+    {
+     "name": "value",
+     "kind": "auto",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update anime list link",
+   "fields": [
+    {
+     "name": "listId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update anon status",
+   "fields": [
+    {
+     "name": "anonStatus",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update auto hide",
+   "fields": [
+    {
+     "name": "field",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "newValue",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update auto submit",
+   "fields": [
+    {
+     "name": "autoSubmit",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update auto switch avatars",
+   "fields": [
+    {
+     "name": "switchState",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update auto vote skip guess",
+   "fields": [
+    {
+     "name": "autoVote",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update auto vote skip replay",
+   "fields": [
+    {
+     "name": "autoVote",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update block friend requests",
+   "fields": [
+    {
+     "name": "block",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update block non friend dms",
+   "fields": [
+    {
+     "name": "block",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update block non friend game invites",
+   "fields": [
+    {
+     "name": "block",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update disable emojis",
+   "fields": [
+    {
+     "name": "disable",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update equalize sound",
+   "fields": [
+    {
+     "name": "equalizeSound",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update name effect in friend list",
+   "fields": [
+    {
+     "name": "active",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update share mal",
+   "fields": [
+    {
+     "name": "shareMal",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update share score",
+   "fields": [
+    {
+     "name": "shareScore",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update show answer time",
+   "fields": [
+    {
+     "name": "showAnswerTime",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update show list number",
+   "fields": [
+    {
+     "name": "showListNumber",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update show team answers state",
+   "fields": [
+    {
+     "name": "state",
+     "kind": "auto",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update use list entry completed",
+   "fields": [
+    {
+     "name": "on",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update use list entry dropped",
+   "fields": [
+    {
+     "name": "on",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update use list entry on hold",
+   "fields": [
+    {
+     "name": "on",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update use list entry planning",
+   "fields": [
+    {
+     "name": "on",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update use list entry watching",
+   "fields": [
+    {
+     "name": "on",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "update use romaji names",
+   "fields": [
+    {
+     "name": "use",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "settings",
+   "command": "video host change",
+   "fields": [
+    {
+     "name": "host",
+     "kind": "auto",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "afk disconnect",
+   "fields": []
+  },
+  {
+   "type": "social",
+   "command": "block player",
+   "fields": [
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "change social status",
+   "fields": [
+    {
+     "name": "socialStatus",
+     "kind": "auto",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "chat message",
+   "fields": [
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "message",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "claim patreon reward",
+   "fields": []
+  },
+  {
+   "type": "social",
+   "command": "closed chat",
+   "fields": [
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "friend request",
+   "fields": [
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "friend request response",
+   "fields": [
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "accept",
+     "kind": "boolean",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "get leaderboard level entries",
+   "fields": []
+  },
+  {
+   "type": "social",
+   "command": "get online users",
+   "fields": []
+  },
+  {
+   "type": "social",
+   "command": "inspect game",
+   "fields": [
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "invite to game",
+   "fields": [
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "mod strike",
+   "fields": [
+    {
+     "name": "strikeType",
+     "kind": "auto",
+     "required": true
+    },
+    {
+     "name": "reason",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "opened chat",
+   "fields": [
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "player profile",
+   "fields": [
+    {
+     "name": "name",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "player profile clear badge",
+   "fields": [
+    {
+     "name": "slotNumber",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "player profile clear chat badge",
+   "fields": [
+    {
+     "name": "badgeId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "player profile set chat badge",
+   "fields": [
+    {
+     "name": "badgeId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "player profile set image",
+   "fields": [
+    {
+     "name": "avatarImage",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "emoteId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "player profile set list",
+   "fields": [
+    {
+     "name": "listId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "player profile show badge",
+   "fields": [
+    {
+     "name": "slotNumber",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "badgeId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "player profile toggle hide",
+   "fields": [
+    {
+     "name": "fieldName",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "remove friend",
+   "fields": [
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "report player",
+   "fields": [
+    {
+     "name": "reportType",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "reportReason",
+     "kind": "text",
+     "required": true
+    },
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "stop leaderboard listning",
+   "fields": []
+  },
+  {
+   "type": "social",
+   "command": "stop tracking online users",
+   "fields": []
+  },
+  {
+   "type": "social",
+   "command": "unblock player",
+   "fields": [
+    {
+     "name": "target",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "update chat glow color",
+   "fields": [
+    {
+     "name": "id",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "social",
+   "command": "update chat name color",
+   "fields": [
+    {
+     "name": "id",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "songhistory",
+   "command": "load history songs",
+   "fields": [
+    {
+     "name": "quizId",
+     "kind": "number",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "stripe",
+   "command": "create payment",
+   "fields": [
+    {
+     "name": "package",
+     "kind": "json",
+     "required": true
+    },
+    {
+     "name": "type",
+     "kind": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "type": "tutorial",
+   "command": "tutorial avatar completed",
+   "fields": []
+  },
+  {
+   "type": "tutorial",
+   "command": "tutorial first game completed",
+   "fields": []
+  },
+  {
+   "type": "tutorial",
+   "command": "tutorial skip",
+   "fields": []
+  },
+  {
+   "type": "tutorial",
+   "command": "tutorial social completed",
+   "fields": []
+  }
+ ]
+}

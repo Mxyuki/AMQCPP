@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Installer>
+    <Name>AMQ Client</Name>
+    <Version>@VERSION@</Version>
+    <Title>AMQ Client @VERSION@</Title>
+    <Publisher>AMQ Client</Publisher>
+    <StartMenuDir>AMQ Client</StartMenuDir>
+    <TargetDir>@ApplicationsDirUser@/AMQ Client</TargetDir>
+    <InstallerApplicationIcon>icon</InstallerApplicationIcon>
+    <InstallerWindowIcon>icon.png</InstallerWindowIcon>
+    <MaintenanceToolName>uninstall</MaintenanceToolName>
+    <AllowNonAsciiCharacters>true</AllowNonAsciiCharacters>
+    <WizardStyle>Modern</WizardStyle>
+    <ControlScript>controller.qs</ControlScript>
+    <RunProgram>@TargetDir@/amqclient.exe</RunProgram>
+    <RunProgramDescription>Launch AMQ Client</RunProgramDescription>
+</Installer>

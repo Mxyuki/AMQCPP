@@ -1,0 +1,148 @@
+#pragma once
+
+#include <QMultiHash>
+#include <QObject>
+#include <QUrl>
+#include <QVariantList>
+#include <QVariantMap>
+#include <QtQml/qqmlregistration.h>
+
+#include <optional>
+
+#include "AccountsModel.h"
+#include "AmqSession.h"
+#include "Avatar.h"
+#include "CommandCatalog.h"
+#include "EventLogModel.h"
+#include "FriendsController.h"
+#include "HistoryController.h"
+#include "HostPresetsController.h"
+#include "LobbyController.h"
+#include "ProfileController.h"
+#include "QuizController.h"
+#include "RoomBrowser.h"
+#include "SocketIoClient.h"
+#include "UpdateChecker.h"
+#include "UserSettingsController.h"
+
+class AmqController : public QObject {
+  Q_OBJECT
+  QML_ELEMENT
+  QML_UNCREATABLE("Created in C++")
+  Q_PROPERTY(QString status READ status NOTIFY statusChanged)
+  Q_PROPERTY(bool statusIsError READ statusIsError NOTIFY statusChanged)
+  Q_PROPERTY(QString username READ username NOTIFY usernameChanged)
+  Q_PROPERTY(QVariantList commands READ commands CONSTANT)
+  Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+  Q_PROPERTY(bool connected READ connected NOTIFY connectedChanged)
+  Q_PROPERTY(bool askingTakeover READ askingTakeover NOTIFY askingTakeoverChanged)
+  Q_PROPERTY(EventLogModel *log READ log CONSTANT)
+  Q_PROPERTY(RoomBrowser *rooms READ rooms CONSTANT)
+  Q_PROPERTY(FriendsController *friends READ friends CONSTANT)
+  Q_PROPERTY(ProfileController *profile READ profile CONSTANT)
+  Q_PROPERTY(LobbyController *lobby READ lobby CONSTANT)
+  Q_PROPERTY(QuizController *quiz READ quiz CONSTANT)
+  Q_PROPERTY(UserSettingsController *settings READ settings CONSTANT)
+  Q_PROPERTY(HostPresetsController *presets READ presets CONSTANT)
+  Q_PROPERTY(HistoryController *history READ history CONSTANT)
+  Q_PROPERTY(UpdateChecker *updates READ updates CONSTANT)
+  Q_PROPERTY(QString noticeTitle READ noticeTitle NOTIFY noticeChanged)
+  Q_PROPERTY(QString noticeText READ noticeText NOTIFY noticeChanged)
+  Q_PROPERTY(QUrl avatarUrl READ avatarUrl NOTIFY avatarUrlChanged)
+  Q_PROPERTY(AccountsModel *accounts READ accounts CONSTANT)
+
+public:
+  explicit AmqController(const QString &vaultPath, QObject *parent = nullptr);
+  ~AmqController() override;
+
+  QString status() const { return m_status; }
+  bool statusIsError() const { return m_statusIsError; }
+  QString username() const { return m_username; }
+  QVariantList commands() const { return m_commandList; }
+  bool busy() const { return m_busy; }
+  bool connected() const { return m_socket.isConnected() || m_replaying; }
+  bool askingTakeover() const { return m_askingTakeover; }
+  EventLogModel *log() { return &m_log; }
+  RoomBrowser *rooms() { return &m_roomBrowser; }
+  FriendsController *friends() { return &m_friendsController; }
+  ProfileController *profile() { return &m_profileController; }
+  LobbyController *lobby() { return &m_lobbyController; }
+  QuizController *quiz() { return &m_quizController; }
+  UserSettingsController *settings() { return &m_settingsController; }
+  HostPresetsController *presets() { return &m_presets; }
+  HistoryController *history() { return &m_history; }
+  UpdateChecker *updates() { return &m_updates; }
+  QString noticeTitle() const { return m_noticeTitle; }
+  QString noticeText() const { return m_noticeText; }
+  QUrl avatarUrl() const { return m_avatar.headUrl(); }
+  AccountsModel *accounts() { return &m_accounts; }
+
+  void setEchoToConsole(bool enabled) { m_echoToConsole = enabled; }
+  void replay(const QString &eventsFile);
+  void signInWithServer(const QString &baseUrl, const QString &username, const QString &password);
+
+  Q_INVOKABLE void signIn(const QString &username, const QString &password, bool remember,
+                          const QString &vaultPassphrase);
+  Q_INVOKABLE void signInSaved(const QString &accountId);
+  Q_INVOKABLE void takeOverSession();
+  Q_INVOKABLE void disconnectFromServer();
+  Q_INVOKABLE QVariantMap sendCommand(const QString &type, const QString &command, const QVariantMap &values);
+  Q_INVOKABLE void clearLog() { m_log.clear(); }
+  Q_INVOKABLE void dismissNotice();
+
+signals:
+  void statusChanged();
+  void usernameChanged();
+  void avatarUrlChanged();
+  void busyChanged();
+  void connectedChanged();
+  void askingTakeoverChanged();
+  void noticeChanged();
+
+private:
+  struct PendingAccount {
+    QString username;
+    QString password;
+  };
+
+  void transmit(const QString &type, const QString &command, const QJsonObject &data);
+  void loadCommandCatalog();
+  void setUsername(const QString &username);
+  void scheduleReplayEvent(const QJsonObject &event, int delayMs);
+  void handleLogin(const QJsonObject &login);
+  void setAvatar(const Avatar &avatar);
+  bool ensureVaultReady(const QString &passphrase);
+  bool rememberPendingAccount();
+  void setStatus(const QString &status, bool busy, bool isError = false);
+  void record(const QString &name, const QString &payload);
+  void handleEvent(const QString &name, const QJsonArray &arguments);
+  void showServerAlert(const QString &title, const QString &text);
+
+  AmqSession m_session;
+  SocketIoClient m_socket;
+  CommandCatalog m_catalog;
+  QVariantList m_commandList;
+  EventLogModel m_log;
+  RoomBrowser m_roomBrowser;
+  FriendsController m_friendsController;
+  ProfileController m_profileController;
+  LobbyController m_lobbyController;
+  QuizController m_quizController;
+  UserSettingsController m_settingsController;
+  HostPresetsController m_presets;
+  HistoryController m_history;
+  UpdateChecker m_updates;
+  Avatar m_avatar;
+  AccountsModel m_accounts;
+  std::optional<PendingAccount> m_pendingAccount;
+  QString m_username;
+  QString m_noticeTitle;
+  QString m_noticeText;
+  QString m_status = QStringLiteral("Not connected");
+  bool m_statusIsError = false;
+  bool m_busy = false;
+  bool m_askingTakeover = false;
+  bool m_echoToConsole = false;
+  bool m_replaying = false;
+  QMultiHash<QString, QJsonObject> m_replayReplies;
+};

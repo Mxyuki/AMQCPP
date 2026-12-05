@@ -1,0 +1,245 @@
+cmake_minimum_required(VERSION 3.21)
+project(AmqClient VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Network WebSockets Multimedia Gui Qml Quick QuickControls2 Svg)
+qt_standard_project_setup(REQUIRES 6.5)
+
+add_library(amqcore STATIC
+  src/core/AccountVault.cpp
+  src/core/AccountVault.h
+  src/core/Aes256.cpp
+  src/core/Aes256.h
+  src/core/AppRelease.cpp
+  src/core/AppRelease.h
+  src/core/SecretBox.cpp
+  src/core/SecretBox.h
+  src/core/ServerText.cpp
+  src/core/ServerText.h
+  src/core/AnswerSuggestions.cpp
+  src/core/AnswerSuggestions.h
+  src/core/Avatar.cpp
+  src/core/Avatar.h
+  src/core/CommandCatalog.cpp
+  src/core/CommandCatalog.h
+  src/core/Friend.cpp
+  src/core/GameHistory.cpp
+  src/core/GameHistory.h
+  src/core/HostPresets.cpp
+  src/core/HostPresets.h
+  src/core/HostSettings.cpp
+  src/core/HostSettings.h
+  src/core/Friend.h
+  src/core/Lobby.cpp
+  src/core/Lobby.h
+  src/core/PlayerProfile.cpp
+  src/core/PlayerProfile.h
+  src/core/Quiz.cpp
+  src/core/Quiz.h
+  src/core/QuizSchedule.cpp
+  src/core/QuizSchedule.h
+  src/core/Room.cpp
+  src/core/TeamPalette.cpp
+  src/core/TeamPalette.h
+  src/core/UserSettings.cpp
+  src/core/UserSettings.h
+  src/core/Room.h
+  src/core/AmqSession.cpp
+  src/core/AmqSession.h
+  src/core/SocketIoClient.cpp
+  src/core/SocketIoClient.h
+)
+target_include_directories(amqcore PUBLIC src/core)
+target_link_libraries(amqcore PUBLIC Qt6::Core Qt6::Network Qt6::WebSockets)
+
+qt_add_executable(amqclient
+  src/app/main.cpp
+  src/app/AccountsModel.cpp
+  src/app/AccountsModel.h
+  src/app/AmqController.cpp
+  src/app/AmqController.h
+  src/app/AppSettings.cpp
+  src/app/AppSettings.h
+  src/app/CachedNetworkAccessManager.cpp
+  src/app/CachedNetworkAccessManager.h
+  src/app/EventLogModel.cpp
+  src/app/EventLogModel.h
+  src/app/ChatModel.cpp
+  src/app/ChatModel.h
+  src/app/FriendFilterModel.cpp
+  src/app/FriendFilterModel.h
+  src/app/FriendListModel.cpp
+  src/app/FriendListModel.h
+  src/app/FriendsController.cpp
+  src/app/FriendsController.h
+  src/app/HistoryController.cpp
+  src/app/HistoryController.h
+  src/app/HostPresetsController.cpp
+  src/app/HostPresetsController.h
+  src/app/LobbyController.cpp
+  src/app/LobbyController.h
+  src/app/ParticipantModel.cpp
+  src/app/ParticipantModel.h
+  src/app/ProfileController.cpp
+  src/app/ProfileController.h
+  src/app/QuizController.cpp
+  src/app/QuizController.h
+  src/app/QuizPlayback.cpp
+  src/app/QuizPlayback.h
+  src/app/QuizPlayerModel.cpp
+  src/app/QuizPlayerModel.h
+  src/app/RoomBrowser.cpp
+  src/app/RoomBrowser.h
+  src/app/RoomFilterModel.cpp
+  src/app/RoomFilterModel.h
+  src/app/RoomListModel.cpp
+  src/app/RoomSettingsView.cpp
+  src/app/RoomSettingsView.h
+  src/app/RoomListModel.h
+  src/app/ServerStrings.cpp
+  src/app/ServerStrings.h
+  src/app/UpdateChecker.cpp
+  src/app/UpdateChecker.h
+  src/app/UserSettingsController.cpp
+  src/app/UserSettingsController.h
+)
+
+# The exe's own icon in Explorer and the taskbar; the window icon comes from assets/app/icon.png at run time.
+if(WIN32)
+  target_sources(amqclient PRIVATE assets/app/icon.rc)
+endif()
+
+set_source_files_properties(qml/theme/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+# Design assets come straight from the Ruruka-UI kit (icons, kira, stickers); fonts are its woff2 converted to ttf.
+# commands.json is the catalog of socket commands, generated from the AMQ client source; server-strings.json is AMQ's
+# English text (amq-client/locales/en.json), used to read the alerts the server sends as keys.
+file(GLOB RURUKA_ICONS ${CMAKE_SOURCE_DIR}/Ruruka-UI/assets/icons/*.svg)
+file(GLOB FONT_FILES ${CMAKE_SOURCE_DIR}/assets/fonts/*.ttf)
+set(DESIGN_ASSETS ${RURUKA_ICONS} ${FONT_FILES}
+  ${CMAKE_SOURCE_DIR}/assets/commands.json
+  ${CMAKE_SOURCE_DIR}/assets/server-strings.json
+  ${CMAKE_SOURCE_DIR}/assets/app/icon.png
+  ${CMAKE_SOURCE_DIR}/assets/notify.wav
+  ${CMAKE_SOURCE_DIR}/Ruruka-UI/assets/kira.svg
+  ${CMAKE_SOURCE_DIR}/Ruruka-UI/assets/stickers/loupe.png)
+foreach(asset IN LISTS DESIGN_ASSETS)
+  cmake_path(RELATIVE_PATH asset BASE_DIRECTORY ${CMAKE_SOURCE_DIR} OUTPUT_VARIABLE relative)
+  string(REPLACE "Ruruka-UI/" "" alias ${relative})
+  set_source_files_properties(${asset} PROPERTIES QT_RESOURCE_ALIAS ${alias})
+endforeach()
+
+qt_add_qml_module(amqclient
+  URI Amq
+  VERSION 1.0
+  QML_FILES
+    qml/Main.qml
+    qml/UpdateDialog.qml
+    qml/theme/Theme.qml
+    qml/components/AppLogo.qml
+    qml/components/RuAvatar.qml
+    qml/components/RuButton.qml
+    qml/components/RuCheck.qml
+    qml/components/RuChip.qml
+    qml/components/RuConfirm.qml
+    qml/components/RuDialog.qml
+    qml/components/RuDotGrid.qml
+    qml/components/RuField.qml
+    qml/components/RuFlickable.qml
+    qml/components/RuIcon.qml
+    qml/components/RuKira.qml
+    qml/components/RuNotebookPage.qml
+    qml/components/RuNotice.qml
+    qml/components/RuPageHeader.qml
+    qml/components/RuSurface.qml
+    qml/components/RuPopup.qml
+    qml/components/RuSelect.qml
+    qml/components/RuSlider.qml
+    qml/components/RuStepper.qml
+    qml/components/RuSpineTab.qml
+    qml/components/RuTabs.qml
+    qml/components/RuTape.qml
+    qml/components/RuText.qml
+    qml/components/RuTitleBar.qml
+    qml/components/RuWindowButton.qml
+    qml/components/RuWindowEdges.qml
+    qml/pages/AppShell.qml
+    qml/pages/RoomPage.qml
+    qml/pages/Developer/CommandFieldInput.qml
+    qml/pages/Developer/CommandForm.qml
+    qml/pages/Developer/CommandSender.qml
+    qml/pages/Developer/DeveloperPage.qml
+    qml/pages/Developer/EventLog.qml
+    qml/pages/Friends/FriendRow.qml
+    qml/pages/Friends/FriendsPanel.qml
+    qml/pages/Friends/InviteStack.qml
+    qml/pages/Friends/ProfileDialog.qml
+    qml/pages/Friends/ProfileStat.qml
+    qml/pages/History/HistoryGameCard.qml
+    qml/pages/History/HistoryPage.qml
+    qml/pages/History/HistorySongRow.qml
+    qml/pages/Home/HomeCard.qml
+    qml/pages/Host/PresetsPopup.qml
+    qml/pages/Host/RoomSettingsDialog.qml
+    qml/pages/Host/RoomSettingsForm.qml
+    qml/pages/Lobby/ChatButton.qml
+    qml/pages/Lobby/ChatPing.qml
+    qml/pages/Lobby/ChatSheet.qml
+    qml/pages/Lobby/ChatView.qml
+    qml/pages/Lobby/LobbyActions.qml
+    qml/pages/Lobby/LobbyPage.qml
+    qml/pages/Lobby/PlayerActions.qml
+    qml/pages/Lobby/PlayerTile.qml
+    qml/pages/Lobby/SpectatorList.qml
+    qml/pages/Lobby/TeamPicker.qml
+    qml/pages/Home/HomePage.qml
+    qml/pages/Quiz/AnswerBox.qml
+    qml/pages/Quiz/PlaybackPopup.qml
+    qml/pages/Quiz/QuizActions.qml
+    qml/pages/Quiz/PlayerAnswerCard.qml
+    qml/pages/Quiz/QuizHeader.qml
+    qml/pages/Quiz/QuizPage.qml
+    qml/pages/Quiz/QuizStage.qml
+    qml/pages/Quiz/ReturnVoteDialog.qml
+    qml/pages/Quiz/ScoreboardPopup.qml
+    qml/pages/Rooms/RoomCard.qml
+    qml/pages/Rooms/RoomDetailsDialog.qml
+    qml/pages/Rooms/RoomFilters.qml
+    qml/pages/Rooms/RoomPasswordDialog.qml
+    qml/pages/Rooms/RoomsPage.qml
+    qml/pages/Settings/AccountSettings.qml
+    qml/pages/Settings/AnimeListSettings.qml
+    qml/pages/Settings/GameSettings.qml
+    qml/pages/Settings/SettingsPage.qml
+    qml/pages/SignIn/AccountCard.qml
+    qml/pages/SignIn/AccountPickerView.qml
+    qml/pages/SignIn/CredentialsView.qml
+    qml/pages/SignIn/SignInBrand.qml
+    qml/pages/SignIn/SignInPage.qml
+    qml/pages/SignIn/SignInPanel.qml
+    qml/pages/SignIn/SignInStatus.qml
+    qml/pages/SignIn/UnlockView.qml
+  RESOURCES ${DESIGN_ASSETS}
+)
+target_include_directories(amqclient PRIVATE src/app)
+target_compile_definitions(amqclient PRIVATE AMQ_VERSION="${PROJECT_VERSION}")
+target_link_libraries(amqclient PRIVATE amqcore Qt6::Multimedia Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg)
+set_target_properties(amqclient PROPERTIES WIN32_EXECUTABLE $<NOT:$<CONFIG:Debug>>)
+
+if(ANDROID)
+  # Each release needs a higher version code than the last: 0.2.1 becomes 201.
+  math(EXPR ANDROID_VERSION_CODE
+       "${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
+  set_target_properties(amqclient PROPERTIES
+    QT_ANDROID_PACKAGE_SOURCE_DIR ${CMAKE_SOURCE_DIR}/android
+    QT_ANDROID_PACKAGE_NAME io.github.mxyuki.amqclient
+    QT_ANDROID_TARGET_SDK_VERSION 35
+    QT_ANDROID_VERSION_NAME ${PROJECT_VERSION}
+    QT_ANDROID_VERSION_CODE ${ANDROID_VERSION_CODE})
+else()
+  enable_testing()
+  add_subdirectory(tests)
+endif()

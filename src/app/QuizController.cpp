@@ -1,0 +1,358 @@
+#include "QuizController.h"
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QStandardPaths>
+#include <QVariantMap>
+
+#include <algorithm>
+
+namespace {
+
+constexpr auto QuizType = "quiz";
+constexpr auto AllNames = "get all song names";
+constexpr auto NameUpdate = "update all song names";
+constexpr auto ReturnVoteStart = "return lobby vote start";
+constexpr auto NameCacheFile = "song-names.json";
+constexpr int CountdownIntervalMs = 100;
+constexpr int MaxSuggestions = 40;
+// AMQ's own client waits this long into the reveal before its automatic skip vote, so the answer can be seen.
+constexpr int RevealAutoSkipDelayMs = 2000;
+constexpr qreal MillisecondsPerSecond = 1000.0;
+
+QString nameCachePath() {
+  return QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation))
+      .filePath(QString::fromLatin1(NameCacheFile));
+}
+
+QStringList stringsOf(const QJsonValue &values) {
+  QStringList strings;
+  for (const QJsonValue &value : values.toArray())
+    strings.append(value.toString());
+  return strings;
+}
+
+}  // namespace
+
+QuizController::QuizController(QObject *parent) : QObject(parent) {
+  m_scoreboard.setSourceModel(&m_players);
+  m_scoreboard.setSortRole(QuizPlayerModel::ScoreRole);
+  m_scoreboard.setDynamicSortFilter(true);
+  m_scoreboard.sort(0, Qt::DescendingOrder);
+
+  m_countdown.setInterval(CountdownIntervalMs);
+  connect(&m_countdown, &QTimer::timeout, this, &QuizController::tick);
+  m_autoSkipDelay.setSingleShot(true);
+  m_autoSkipDelay.setInterval(RevealAutoSkipDelayMs);
+  connect(&m_autoSkipDelay, &QTimer::timeout, this, &QuizController::voteSkip);
+  m_resumeCountdown.setSingleShot(true);
+  connect(&m_resumeCountdown, &QTimer::timeout, this, &QuizController::changed);
+  connect(&m_playback, &QuizPlayback::ready, this, &QuizController::onMediaReady);
+  connect(&m_playback, &QuizPlayback::hasVideoChanged, this, &QuizController::changed);
+  connect(&m_playback, &QuizPlayback::qualityChanged, this, &QuizController::changed);
+  loadNameCache();
+}
+
+QString QuizController::phase() const {
+  if (!m_quiz)
+    return QStringLiteral("none");
+  switch (m_quiz->phase) {
+    case Quiz::Phase::Loading: return QStringLiteral("loading");
+    case Quiz::Phase::Guessing: return QStringLiteral("guessing");
+    case Quiz::Phase::Answers: return QStringLiteral("answers");
+    case Quiz::Phase::Reveal: return QStringLiteral("reveal");
+    case Quiz::Phase::Over: return QStringLiteral("over");
+  }
+  return {};
+}
+
+bool QuizController::canAnswer() const {
+  return m_quiz && !m_spectator && m_quiz->phase == Quiz::Phase::Guessing;
+}
+
+bool QuizController::showVideo() const {
+  return m_quiz && m_quiz->phase == Quiz::Phase::Reveal && m_playback.quality() > 0 && m_playback.hasVideo();
+}
+
+bool QuizController::canSkip() const {
+  if (!m_quiz || m_spectator)
+    return false;
+  return (m_quiz->phase == Quiz::Phase::Guessing && m_quiz->skipGuessing) ||
+         (m_quiz->phase == Quiz::Phase::Reveal && m_quiz->skipReplay);
+}
+
+QVariantMap QuizController::song() const {
+  const Quiz::Song song = m_quiz ? m_quiz->song : Quiz::Song();
+  return {{"animeEnglish", song.animeEnglish}, {"animeRomaji", song.animeRomaji}, {"name", song.name},
+          {"artist", song.artist},             {"kind", song.kind},               {"number", song.number}};
+}
+
+void QuizController::submitAnswer(const QString &text) {
+  const QString answer = text.trimmed();
+  if (!canAnswer() || answer.isEmpty())
+    return;
+  m_myAnswer = answer;
+  request(QStringLiteral("quiz answer"), {{"answer", answer}});
+  if (m_autoSkipAfterAnswer)
+    voteSkip();
+  emit changed();
+}
+
+QStringList QuizController::suggest(const QString &query) const {
+  return m_names.suggest(query, MaxSuggestions);
+}
+
+void QuizController::toggleSkip() {
+  if (!canSkip())
+    return;
+  m_skipVoted = !m_skipVoted;
+  request(QStringLiteral("skip vote"), {{"skipVote", m_skipVoted}});
+  emit changed();
+}
+
+void QuizController::joinGame() {
+  if (canJoinGame())
+    request(QStringLiteral("late join game"));
+}
+
+void QuizController::voteReturn(bool accept) {
+  if (!returnVotePending())
+    return;
+  m_returnVoted = true;
+  request(QStringLiteral("return lobby vote"), {{"accept", accept}});
+  emit changed();
+}
+
+void QuizController::askToReturn() {
+  if (canAskToReturn())
+    request(QStringLiteral("start return lobby vote"));
+}
+
+void QuizController::pause() {
+  if (canPause())
+    request(QStringLiteral("quiz pause"));
+}
+
+void QuizController::resume() {
+  if (canResume())
+    request(QStringLiteral("quiz unpause"));
+}
+
+void QuizController::setAutoSkip(bool afterAnswer, bool duringReveal) {
+  m_autoSkipAfterAnswer = afterAnswer;
+  m_autoSkipDuringReveal = duringReveal;
+}
+
+void QuizController::begin(const QJsonObject &starting, bool spectator, bool host, bool skipGuessing,
+                           bool skipReplay, const TeamPalette &palette) {
+  m_quiz = Quiz::fromJson(starting, m_selfName);
+  m_quiz->skipGuessing = skipGuessing;
+  m_quiz->skipReplay = skipReplay;
+  m_spectator = spectator;
+  m_host = host;
+  m_palette = palette;
+  m_myAnswer.clear();
+  m_skipVoted = false;
+  m_returnVoted = false;
+  startRecord();
+  if (!spectator)
+    requestNames();
+  refresh();
+}
+
+void QuizController::resume(const QJsonObject &joined, bool host, bool skipGuessing, bool skipReplay,
+                            const TeamPalette &palette) {
+  m_quiz = Quiz::fromRunning(joined, m_selfName);
+  m_quiz->skipGuessing = skipGuessing;
+  m_quiz->skipReplay = skipReplay;
+  m_spectator = true;
+  m_host = host;
+  m_palette = palette;
+  m_myAnswer.clear();
+  m_skipVoted = false;
+  m_returnVoted = false;
+  m_queuedNext = m_quiz->upcoming;
+  startRecord();
+  if (m_quiz->phase == Quiz::Phase::Guessing)
+    startCountdown(m_quiz->elapsedSeconds);
+  if (m_quiz->media.songId >= 0) {
+    m_resumePlayback = m_quiz->phase != Quiz::Phase::Loading;
+    m_playback.load(m_quiz->media);
+  } else if (m_queuedNext) {
+    m_playback.load(*m_queuedNext);
+    m_queuedNext.reset();
+  }
+  refresh();
+}
+
+void QuizController::handleCommand(const QString &name, const QJsonValue &data) {
+  if (name == QLatin1String(AllNames) || name == QLatin1String(NameUpdate)) {
+    receiveNames(name, data.toObject());
+    return;
+  }
+  if (!m_quiz)
+    return;
+  const Quiz::Phase before = m_quiz->phase;
+  const Quiz::Result result = m_quiz->apply(name, data);
+  switch (result.outcome) {
+    case Quiz::Outcome::Ignored: return;
+    case Quiz::Outcome::MediaReady: m_playback.load(m_quiz->media); break;
+    case Quiz::Outcome::SongStarted:
+      m_myAnswer.clear();
+      m_skipVoted = false;
+      m_autoSkipDelay.stop();
+      startCountdown(0);
+      m_playback.playLoaded();
+      break;
+    case Quiz::Outcome::JoinedGame:
+      m_spectator = false;
+      break;
+    case Quiz::Outcome::Resuming:
+      m_resumeCountdown.start(static_cast<int>(m_quiz->resumeSeconds * MillisecondsPerSecond));
+      break;
+    case Quiz::Outcome::Finished: {
+      const QJsonObject lobbyInfo = result.lobbyInfo;
+      reset();
+      emit finished(lobbyInfo);
+      return;
+    }
+    case Quiz::Outcome::Updated: break;
+  }
+  if (name == QLatin1String(ReturnVoteStart)) {
+    // The host who asked has already voted yes.
+    m_returnVoted = data.toObject().value("invokingHost").toString() == m_selfName;
+  }
+  if (before != m_quiz->phase && m_quiz->phase == Quiz::Phase::Reveal) {
+    m_skipVoted = false;
+    onReveal();
+  }
+  if (m_quiz->phase != Quiz::Phase::Guessing)
+    m_countdown.stop();
+  refresh();
+}
+
+void QuizController::reset() {
+  if (m_record && !m_record->songs.isEmpty())
+    emit gameRecorded(*m_record);
+  m_record.reset();
+  m_countdown.stop();
+  m_autoSkipDelay.stop();
+  m_resumeCountdown.stop();
+  m_playback.stop();
+  m_quiz.reset();
+  m_myAnswer.clear();
+  m_secondsLeft = 0;
+  m_skipVoted = false;
+  m_returnVoted = false;
+  m_resumePlayback = false;
+  m_queuedNext.reset();
+  m_players.setPlayers({}, m_selfName, m_palette);
+  emit changed();
+  emit countdownChanged();
+}
+
+void QuizController::request(const QString &command, const QJsonObject &data) {
+  emit commandRequested(QString::fromLatin1(QuizType), command, data);
+}
+
+void QuizController::refresh() {
+  m_players.setPlayers(m_quiz ? m_quiz->players : QList<Quiz::Player>(), m_selfName, m_palette);
+  emit changed();
+}
+
+void QuizController::tick() {
+  if (!m_quiz)
+    return;
+  const qreal elapsed = m_elapsedOffset + static_cast<qreal>(m_roundClock.elapsed()) / MillisecondsPerSecond;
+  m_secondsLeft = std::max<qreal>(0, m_quiz->guessSeconds - elapsed);
+  emit countdownChanged();
+  if (m_secondsLeft <= 0)
+    m_countdown.stop();
+}
+
+void QuizController::startCountdown(qreal elapsedSeconds) {
+  m_elapsedOffset = elapsedSeconds;
+  m_secondsLeft = std::max<qreal>(0, m_quiz->guessSeconds - elapsedSeconds);
+  m_roundClock.start();
+  m_countdown.start();
+}
+
+// Spectators never tell the server a video is ready; players do. A game joined midway plays its current song as soon
+// as it is loaded, then loads the next one behind it.
+void QuizController::onMediaReady(int songId) {
+  if (m_resumePlayback) {
+    m_resumePlayback = false;
+    m_playback.playLoaded();
+    if (m_quiz && m_quiz->phase == Quiz::Phase::Reveal)
+      m_playback.replay();
+    if (m_queuedNext) {
+      m_playback.load(*m_queuedNext);
+      m_queuedNext.reset();
+    }
+    return;
+  }
+  if (!m_spectator)
+    request(QStringLiteral("video ready"), {{"songId", songId}});
+}
+
+void QuizController::onReveal() {
+  m_playback.replay();
+  recordSong();
+  if (m_autoSkipDuringReveal && !m_spectator)
+    m_autoSkipDelay.start();
+}
+
+void QuizController::startRecord() {
+  m_record = GameHistory::Game{QDateTime::currentDateTime(), m_roomName, {}};
+}
+
+void QuizController::recordSong() {
+  if (!m_record || !m_quiz)
+    return;
+  const Quiz::Song &song = m_quiz->song;
+  GameHistory::Song entry{song.animeEnglish, song.animeRomaji, song.name, song.artist, song.kind, song.number, {},
+                          false};
+  for (const Quiz::Player &player : m_quiz->players) {
+    if (player.name != m_selfName)
+      continue;
+    entry.answer = player.answer.isEmpty() ? m_myAnswer : player.answer;
+    entry.correct = player.correct;
+  }
+  m_record->songs.append(entry);
+}
+
+void QuizController::voteSkip() {
+  if (canSkip() && !m_skipVoted)
+    toggleSkip();
+}
+
+void QuizController::requestNames() {
+  if (m_names.isEmpty())
+    request(QString::fromLatin1(AllNames));
+  else
+    request(QString::fromLatin1(NameUpdate), {{"currentVersion", m_names.version()}});
+}
+
+void QuizController::receiveNames(const QString &message, const QJsonObject &data) {
+  const int version = data.value("version").toInt();
+  if (message == QLatin1String(AllNames))
+    m_names.setNames(stringsOf(data.value("names")), version);
+  else
+    m_names.applyUpdate(stringsOf(data.value("deleted")), stringsOf(data.value("new")), version);
+  saveNameCache();
+}
+
+void QuizController::loadNameCache() {
+  QFile file(nameCachePath());
+  if (file.open(QIODevice::ReadOnly))
+    m_names = AnswerSuggestions::fromJson(file.readAll());
+}
+
+void QuizController::saveNameCache() const {
+  QDir().mkpath(QFileInfo(nameCachePath()).absolutePath());
+  QFile file(nameCachePath());
+  if (file.open(QIODevice::WriteOnly))
+    file.write(m_names.toJson());
+}

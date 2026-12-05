@@ -1,0 +1,1627 @@
+/* <-- Ruruka-UI components: plain CSS classes, usable from any framework. Requires tokens.css (and fonts.css) first --> */
+
+/* <-- Reset --> */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 62.5%;
+}
+
+body {
+  margin: 0;
+  background: var(--notebookDots), var(--colorMilk);
+  color: var(--textMain);
+  font-family: var(--fontText);
+  font-size: var(--fontSizeMd);
+  font-weight: 600;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--fontTitle);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+h3,
+h4 {
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--colorBlond);
+}
+
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: var(--radiusPill);
+  background: var(--colorMauve);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--colorLilac);
+}
+
+/* <-- Focus is always visible for keyboard users, never removed --> */
+:focus-visible {
+  outline: 3px solid var(--colorFocus);
+  outline-offset: 2px;
+  border-radius: var(--radiusSmall);
+}
+
+/* <-- Text helpers --> */
+.muted {
+  color: var(--textSoft);
+}
+
+.faint {
+  color: var(--textFaint);
+}
+
+.note {
+  color: var(--textSoft);
+  font-family: var(--fontHand);
+  font-size: var(--fontSizeHand);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.file-number {
+  font-family: var(--fontFile);
+  font-size: var(--fontSizeSm);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.text-link {
+  color: var(--textSoft);
+  text-decoration: underline;
+  text-decoration-color: var(--colorStar);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 2px;
+}
+
+.text-link:hover {
+  background: var(--colorBlond);
+}
+
+.kbd {
+  display: inline-block;
+  padding: 0 6px;
+  border: var(--outlineThin);
+  border-radius: 5px;
+  background: var(--colorPaper);
+  box-shadow: 0 2px 0 var(--colorInk);
+  font-family: var(--fontFile);
+  font-size: var(--fontSizeXs);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.divider {
+  border: 0;
+  border-top: var(--outlineDashed);
+  margin: var(--space5) 0;
+}
+
+/* <-- Page layout --> */
+.page {
+  counter-reset: section;
+  max-width: var(--contentMaxWidth);
+  margin: 0 auto;
+  padding: var(--space6) clamp(24px, 3vw, 56px) var(--space7);
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebarWidth) minmax(0, 1fr);
+  height: 100vh;
+}
+
+.app-shell > main {
+  overflow-y: auto;
+}
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: var(--space6) var(--space5);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space2);
+}
+
+/* <-- Page header: one title per screen, highlighted with a yellow marker --> */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space4);
+  margin-bottom: var(--space6);
+}
+
+.page-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.page-header h1 {
+  position: relative;
+  z-index: 0;
+  align-self: flex-start;
+  font-size: var(--fontSize2xl);
+}
+
+.page-header h1::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  bottom: 6px;
+  left: -6px;
+  z-index: -1;
+  height: 0.42em;
+  border-radius: 4px;
+  background: var(--colorStar);
+  transform: rotate(-1deg);
+}
+
+.page-header p {
+  color: var(--textSoft);
+  font-family: var(--fontHand);
+  font-size: 2rem;
+  font-weight: 400;
+}
+
+.page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space2);
+}
+
+/* <-- Section: roman numeral in a star pill, title, dashed rule, optional action on the right --> */
+.section {
+  counter-increment: section;
+  margin-bottom: var(--space7);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space3);
+  margin-bottom: var(--space4);
+}
+
+.section-header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space3);
+  font-size: var(--fontSizeXl);
+}
+
+.section-header h2::before {
+  content: counter(section, upper-roman);
+  display: grid;
+  min-width: 38px;
+  height: 32px;
+  padding: 0 8px;
+  place-items: center;
+  border: var(--outline);
+  border-radius: var(--radiusPill);
+  background: var(--colorStar);
+  box-shadow: var(--stickerShadowSmall);
+  font-size: 1.3rem;
+}
+
+.section-header::after {
+  content: '';
+  flex: 1;
+  order: 1;
+  border-top: var(--outlineDashed);
+}
+
+.section-header > :not(h2) {
+  order: 2;
+}
+
+/* <-- Buttons: ink-ringed pills with a sticker shadow that presses in --> */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space2);
+  min-height: var(--hitTarget);
+  padding: 6px 18px;
+  border: var(--outline);
+  border-radius: var(--radiusPill);
+  background: var(--colorPaper);
+  box-shadow: var(--stickerShadowSmall);
+  color: var(--textMain);
+  cursor: pointer;
+  font-family: var(--fontText);
+  font-size: var(--fontSizeSm);
+  font-weight: 800;
+  white-space: nowrap;
+  transition: transform 0.2s var(--easeSpring), box-shadow var(--transitionFast), background var(--transitionFast);
+}
+
+.btn:hover:not(:disabled, [aria-disabled='true']) {
+  box-shadow: var(--stickerShadow);
+  transform: translate(-1px, -1px) rotate(-1deg);
+}
+
+.btn:active:not(:disabled, [aria-disabled='true']) {
+  box-shadow: 0 0 0 var(--colorInk);
+  transform: translate(2px, 2px);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--colorStar);
+  font-family: var(--fontTitle);
+  font-weight: 400;
+}
+
+.btn-secondary {
+  background: var(--colorSky);
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--textSoft);
+}
+
+.btn-ghost:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--colorMauveSoft);
+  box-shadow: none;
+  color: var(--textMain);
+  transform: none;
+}
+
+.btn-danger {
+  border-color: var(--colorDanger);
+  box-shadow: 2px 2px 0 var(--colorDanger);
+  color: var(--colorDanger);
+}
+
+.btn-danger:hover:not(:disabled, [aria-disabled='true']) {
+  box-shadow: 3px 3px 0 var(--colorDanger);
+}
+
+.btn-danger.is-confirm {
+  background: var(--colorDanger);
+  color: var(--colorPaper);
+}
+
+.btn-sm {
+  min-height: 28px;
+  padding: 3px 12px;
+  font-size: var(--fontSizeXs);
+}
+
+.btn-icon {
+  min-width: var(--hitTarget);
+  padding: 7px;
+}
+
+.btn-sm.btn-icon {
+  min-width: 28px;
+  padding: 5px;
+}
+
+/* <-- Busy button: keeps its width and label, a kira spins in front --> */
+.btn.is-busy {
+  cursor: progress;
+}
+
+.btn.is-busy::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* <-- Form fields: handwritten label, ink input, sky focus shadow, plain-language hint and error --> */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space1);
+}
+
+.field-label {
+  color: var(--textSoft);
+  font-family: var(--fontHand);
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.field-label .is-required {
+  color: var(--colorDanger);
+}
+
+.field-hint {
+  color: var(--textFaint);
+  font-size: var(--fontSizeXs);
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space1);
+  color: var(--colorDanger);
+  font-size: var(--fontSizeXs);
+  font-weight: 800;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: var(--hitTarget);
+  padding: 6px 14px;
+  border: var(--outlineThin);
+  border-radius: var(--radiusSmall);
+  background: var(--colorPaper);
+  font-weight: 600;
+  transition: box-shadow var(--transitionFast);
+}
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.select {
+  appearance: none;
+  padding-right: 36px;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--textMain) 50%) calc(100% - 18px) 50% / 6px 6px no-repeat,
+    linear-gradient(135deg, var(--textMain) 50%, transparent 50%) calc(100% - 12px) 50% / 6px 6px no-repeat,
+    var(--colorPaper);
+  cursor: pointer;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  box-shadow: 3px 3px 0 var(--colorFocus);
+  outline: none;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--textFaint);
+}
+
+.input[aria-invalid='true'],
+.select[aria-invalid='true'],
+.textarea[aria-invalid='true'] {
+  border-color: var(--colorDanger);
+  box-shadow: 3px 3px 0 var(--colorDanger);
+}
+
+.input:disabled,
+.select:disabled,
+.textarea:disabled {
+  background: var(--colorSunken);
+  color: var(--textFaint);
+  cursor: not-allowed;
+}
+
+/* <-- Checkbox and radio: ink box, star-yellow fill when chosen --> */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space2);
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.check input {
+  display: grid;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  place-items: center;
+  border: var(--outline);
+  border-radius: 5px;
+  background: var(--colorPaper);
+  cursor: pointer;
+  appearance: none;
+  transition: background var(--transitionFast), transform 0.2s var(--easeSpring);
+}
+
+.check input[type='radio'] {
+  border-radius: 50%;
+}
+
+.check input:checked {
+  background: var(--colorStar);
+  transform: rotate(-6deg);
+}
+
+.check input[type='checkbox']:checked::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border-bottom: 2.5px solid var(--colorInk);
+  border-left: 2.5px solid var(--colorInk);
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.check input[type='radio']:checked::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--colorInk);
+}
+
+.check input:disabled {
+  background: var(--colorSunken);
+  cursor: not-allowed;
+}
+
+/* <-- Switch: an ice-cream scoop that slides; vanilla off, strawberry on. Always paired with a visible label --> */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space3);
+  color: var(--textSoft);
+  font-size: var(--fontSizeSm);
+  cursor: pointer;
+}
+
+.switch-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 54px;
+  height: 30px;
+  padding: 0;
+  border: var(--outline);
+  border-radius: var(--radiusPill);
+  background: var(--colorSunken);
+  cursor: pointer;
+  transition: background var(--transitionFast);
+}
+
+.switch-track[aria-checked='true'] {
+  background: var(--scoopMint);
+}
+
+.switch-scoop {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border: var(--outlineThin);
+  border-radius: 50% 50% 45% 45%;
+  background:
+    radial-gradient(circle at 30% 30%, var(--scoopMint) 1.5px, transparent 2px),
+    radial-gradient(circle at 62% 24%, var(--scoopStrawberry) 1.5px, transparent 2px),
+    radial-gradient(circle at 48% 48%, var(--scoopLavender) 1.5px, transparent 2px),
+    var(--scoopVanilla);
+  transition: transform 0.4s var(--easeSpring);
+}
+
+.switch-track[aria-checked='true'] .switch-scoop {
+  background:
+    radial-gradient(circle at 30% 30%, var(--scoopMint) 1.5px, transparent 2px),
+    radial-gradient(circle at 62% 24%, var(--scoopVanilla) 1.5px, transparent 2px),
+    radial-gradient(circle at 48% 48%, var(--scoopLavender) 1.5px, transparent 2px),
+    var(--scoopStrawberry);
+  transform: translateX(22px) rotate(12deg);
+}
+
+/* <-- Chips: filters and single choices; the chosen one turns star-yellow and lifts --> */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 3px 14px;
+  border: var(--outlineThin);
+  border-radius: var(--radiusPill);
+  background: var(--colorPaper);
+  color: var(--textMain);
+  cursor: pointer;
+  font-size: var(--fontSizeSm);
+  font-weight: 800;
+  transition: background var(--transitionFast), transform 0.2s var(--easeSpring);
+}
+
+.chip:hover {
+  background: var(--colorBlond);
+  transform: rotate(-2deg);
+}
+
+.chip.is-active,
+.chip[aria-pressed='true'],
+.chip[aria-checked='true'] {
+  background: var(--colorStar);
+  box-shadow: var(--stickerShadowSmall);
+}
+
+span.chip {
+  cursor: default;
+}
+
+span.chip:hover {
+  background: var(--colorPaper);
+  transform: none;
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space2);
+}
+
+/* <-- Count badge and status markers: color plus shape plus text, never color alone --> */
+.badge {
+  display: inline-grid;
+  min-width: 22px;
+  padding: 0 6px;
+  place-items: center;
+  border: var(--outlineThin);
+  border-radius: var(--radiusPill);
+  background: var(--colorStrawberry);
+  color: var(--textMain);
+  font-family: var(--fontTitle);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.status-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border: var(--outlineThin);
+  border-radius: 50%;
+  background: var(--status, var(--colorMauve));
+}
+
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 10px 1px 6px;
+  border: var(--outlineThin);
+  border-radius: var(--radiusPill);
+  background: var(--colorPaper);
+  font-size: var(--fontSizeXs);
+  font-weight: 800;
+}
+
+.status-label::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: var(--outlineThin);
+  border-radius: 50%;
+  background: var(--status, var(--colorMauve));
+}
+
+/* <-- Cards: white paper, ink outline, offset shadow --> */
+.card {
+  position: relative;
+  padding: var(--space5);
+  border: var(--outline);
+  border-radius: var(--radiusSticker);
+  background: var(--colorPaper);
+  box-shadow: var(--stickerShadow);
+}
+
+.card-interactive {
+  cursor: pointer;
+  transition: transform 0.25s var(--easeSpring), box-shadow var(--transitionFast);
+}
+
+.card-interactive:hover {
+  box-shadow: var(--stickerShadowLarge);
+  transform: translate(-2px, -2px);
+}
+
+.card-title {
+  margin-bottom: var(--space3);
+  color: var(--textSoft);
+  font-family: var(--fontHand);
+  font-size: 1.9rem;
+  font-weight: 400;
+}
+
+/* <-- Notebook page: ruled lines and a pink margin, for reading and forms --> */
+.notebook-page {
+  position: relative;
+  padding: var(--space5) var(--space5) var(--space5) 48px;
+  border: var(--outline);
+  border-radius: var(--radiusPage);
+  background: var(--ruledLines), var(--colorPaper);
+  background-position: 0 10px;
+  box-shadow: var(--stickerShadow);
+  line-height: 28px;
+}
+
+.notebook-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 28px;
+  width: 1.5px;
+  background: var(--marginLine);
+  pointer-events: none;
+}
+
+/* <-- Washi tape on a corner (decoration only) --> */
+.tape {
+  position: absolute;
+  z-index: var(--layerSticker);
+  width: 74px;
+  height: 20px;
+  background: var(--tapeStrawberry);
+  transform: rotate(-5deg);
+  pointer-events: none;
+}
+
+.tape.is-sky {
+  background: var(--tapeSky);
+}
+
+.tape.is-star {
+  background: var(--tapeStar);
+}
+
+/* <-- Decorative sticker image on a corner, never blocks clicks --> */
+.sticker {
+  position: absolute;
+  z-index: var(--layerSticker);
+  height: auto;
+  filter: drop-shadow(2px 3px 0 rgb(43 30 48 / 0.25));
+  pointer-events: none;
+  transform: rotate(var(--rotate, 0deg));
+}
+
+/* <-- Kira star: four-pointed sparkle, inline SVG with this class --> */
+.kira {
+  flex-shrink: 0;
+  fill: var(--colorStar);
+  stroke: var(--colorInk);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+/* <-- Collectible card: the cover of an item, framed like a trading card, with a constant hand-placed tilt --> */
+.collect-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.collect-card-cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  padding: 5px;
+  border: var(--outline);
+  border-radius: var(--radiusSticker);
+  background: var(--colorCollar);
+  box-shadow: var(--stickerShadow);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.3s var(--easeSpring), box-shadow var(--transitionFast);
+}
+
+.collect-card-cover img,
+.collect-card-cover .image-fallback {
+  width: 100%;
+  height: 100%;
+  border: var(--outlineThin);
+  border-radius: var(--radiusSmall);
+  background: var(--imageFallback);
+  object-fit: cover;
+}
+
+.collect-card:hover .collect-card-cover {
+  box-shadow: var(--stickerShadowLarge);
+  transform: rotate(0deg) translate(-2px, -4px) scale(1.03);
+}
+
+.collect-card-score {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: flex;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  border: var(--outline);
+  border-radius: 50%;
+  background: var(--colorStar);
+  box-shadow: var(--stickerShadowSmall);
+  font-family: var(--fontTitle);
+  font-size: 1.2rem;
+  transform: rotate(8deg);
+}
+
+.collect-card-status {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+}
+
+.collect-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fontSizeSm);
+  font-weight: 800;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.collect-card:hover .collect-card-title {
+  text-decoration: underline;
+  text-decoration-color: var(--colorStar);
+  text-decoration-thickness: 3px;
+}
+
+.collect-card-subtitle {
+  margin-top: -6px;
+  color: var(--textFaint);
+  font-family: var(--fontHand);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+/* <-- List row: a strip of paper; columns are set by the screen via --rowColumns --> */
+.row-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space2);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--rowColumns, 16px 40px minmax(0, 1fr) auto);
+  align-items: center;
+  gap: var(--space3);
+  min-height: 56px;
+  padding: 6px var(--space3);
+  border: var(--outline);
+  border-radius: var(--radiusSticker);
+  background: var(--colorPaper);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
+  transition: transform 0.2s var(--easeSpring), box-shadow var(--transitionFast);
+}
+
+.row:hover {
+  box-shadow: var(--stickerShadow);
+  transform: translate(-1px, -1px);
+}
+
+.row-thumb {
+  width: 40px;
+  height: 56px;
+  border: var(--outlineThin);
+  border-radius: 6px;
+  background: var(--imageFallback);
+  object-fit: cover;
+}
+
+.row-title {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space1);
+}
+
+/* <-- Ledger table: for dense data the user compares column by column --> */
+.ledger {
+  width: 100%;
+  border: var(--outline);
+  border-radius: var(--radiusSticker);
+  border-spacing: 0;
+  background: var(--colorPaper);
+  box-shadow: var(--stickerShadow);
+  overflow: hidden;
+}
+
+.ledger th {
+  padding: var(--space2) var(--space3);
+  border-bottom: var(--outline);
+  background: var(--colorMauve);
+  color: var(--textMain);
+  font-family: var(--fontHand);
+  font-size: 1.7rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.ledger td {
+  padding: var(--space2) var(--space3);
+  border-bottom: 1.5px dashed var(--colorLine);
+}
+
+.ledger tr:last-child td {
+  border-bottom: 0;
+}
+
+.ledger tbody tr:hover {
+  background: var(--colorSunken);
+}
+
+.ledger .is-number {
+  font-family: var(--fontFile);
+  text-align: right;
+}
+
+/* <-- Polaroids on red yarn: how related items are shown --> */
+.yarn-board {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: var(--space6) var(--space5);
+  padding-top: var(--space3);
+}
+
+.yarn-board::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  right: 60px;
+  left: 60px;
+  height: 30px;
+  border-top: 2.5px solid var(--colorThread);
+  border-radius: 50%;
+}
+
+.polaroid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 150px;
+  padding: 8px 8px 12px;
+  border: var(--outline);
+  background: var(--colorPaper);
+  box-shadow: var(--stickerShadow);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.3s var(--easeSpring), box-shadow var(--transitionFast);
+}
+
+.polaroid:hover {
+  z-index: 1;
+  box-shadow: var(--stickerShadowLarge);
+  transform: rotate(0deg) scale(1.06);
+}
+
+.polaroid-image {
+  width: 100%;
+  height: 130px;
+  margin-bottom: 4px;
+  border: var(--outlineThin);
+  background: var(--imageFallback);
+  object-fit: cover;
+}
+
+.polaroid-pin {
+  position: absolute;
+  top: -12px;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 20px;
+  fill: var(--colorStrawberry);
+  stroke: var(--colorInk);
+  stroke-width: 2;
+}
+
+.polaroid-type {
+  color: var(--textSoft);
+  font-family: var(--fontHand);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.polaroid-title {
+  font-size: var(--fontSizeSm);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* <-- Hero banner: the one thing to do next, image under a screentone --> */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 240px;
+  padding: var(--space5);
+  border: var(--outline);
+  border-radius: var(--radiusLarge);
+  background: var(--screentone), var(--heroImage, var(--colorSky)) center / cover;
+  box-shadow: var(--stickerShadowLarge);
+  transform: rotate(-0.6deg);
+}
+
+.hero-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space3);
+}
+
+.hero-title {
+  max-width: 640px;
+  padding: 4px 16px;
+  border: var(--outline);
+  border-radius: var(--radiusSticker);
+  background: var(--colorPaper);
+  box-shadow: var(--stickerShadow);
+  font-family: var(--fontTitle);
+  font-size: clamp(2.2rem, 2vw, 3rem);
+  line-height: 1.2;
+}
+
+.hero-pill {
+  padding: 4px 12px;
+  border: var(--outline);
+  border-radius: var(--radiusPill);
+  background: var(--colorPaper);
+  font-family: var(--fontFile);
+  font-size: var(--fontSizeXs);
+}
+
+/* <-- Sidebar spine: one tab per page; the active tab hooks onto the page --> */
+.spine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+  width: var(--sidebarWidth);
+  height: 100%;
+  padding: var(--space5) 0 var(--space4) var(--space3);
+  border-right: var(--outline);
+  background: var(--colorMauve);
+}
+
+.spine-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space2);
+  padding: 0 var(--space2) var(--space2);
+  font-family: var(--fontTitle);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.spine-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spine-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space3);
+  min-height: var(--hitTarget);
+  padding: 6px var(--space3);
+  border: 2px solid transparent;
+  border-right: 0;
+  border-radius: var(--radiusSticker) 0 0 var(--radiusSticker);
+  color: var(--textSoft);
+  font-weight: 800;
+  transition: background var(--transitionFast), transform 0.2s var(--easeSpring);
+}
+
+.spine-tab:hover {
+  background: var(--colorMauveSoft);
+  color: var(--textMain);
+  transform: translateX(3px);
+}
+
+.spine-tab[aria-current='page'] {
+  z-index: 1;
+  margin-right: -2px;
+  border-color: var(--colorInk);
+  background: var(--colorMilk);
+  color: var(--textMain);
+  transform: none;
+}
+
+.spine-tab[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  width: 13px;
+  height: 13px;
+  border: var(--outline);
+  border-radius: 50%;
+  background: var(--colorStrawberry);
+}
+
+.spine-tab .badge {
+  margin-left: auto;
+  margin-right: var(--space2);
+}
+
+.spine-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space2);
+  margin-top: auto;
+  padding-right: var(--space3);
+}
+
+/* <-- In-page tabs: paper tabs sitting on a dashed baseline --> */
+.tabs {
+  display: flex;
+  gap: var(--space1);
+  margin-bottom: var(--space4);
+  border-bottom: var(--outline);
+}
+
+.tab {
+  position: relative;
+  bottom: -2px;
+  min-height: var(--hitTarget);
+  padding: 6px var(--space4);
+  border: 2px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radiusSticker) var(--radiusSticker) 0 0;
+  background: transparent;
+  color: var(--textSoft);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.tab:hover {
+  background: var(--colorMauveSoft);
+  color: var(--textMain);
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--colorInk);
+  background: var(--colorMilk);
+  color: var(--textMain);
+}
+
+/* <-- Speech bubble from the mascot: empty states, toasts, tips. Always signed --> */
+.bubble {
+  position: relative;
+  max-width: 440px;
+  padding: var(--space4) var(--space5);
+  border: var(--outline);
+  border-radius: var(--radiusLarge);
+  background: var(--colorPaper);
+  box-shadow: var(--stickerShadow);
+  transform: rotate(-1deg);
+}
+
+.bubble::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: inherit;
+}
+
+.bubble.tail-left::before {
+  top: 50%;
+  left: -11px;
+  border-bottom: var(--outline);
+  border-left: var(--outline);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.bubble.tail-bottom::before {
+  bottom: -11px;
+  left: 34px;
+  border-right: var(--outline);
+  border-bottom: var(--outline);
+  transform: rotate(45deg);
+}
+
+.bubble-title {
+  font-family: var(--fontTitle);
+  font-size: var(--fontSizeLg);
+  font-weight: 400;
+}
+
+.bubble-text {
+  margin-top: 4px;
+  color: var(--textSoft);
+}
+
+.bubble-sign {
+  display: block;
+  margin-top: var(--space2);
+  color: var(--textSoft);
+  font-family: var(--fontHand);
+  font-size: 1.6rem;
+  font-weight: 400;
+  text-align: right;
+}
+
+/* <-- Empty state: mascot art beside a bubble that says what happened and what to do --> */
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space5);
+  padding: var(--space7) var(--space4);
+}
+
+.empty-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space2);
+  margin-top: var(--space3);
+}
+
+/* <-- Art slot: where the project's own illustration goes; a dashed frame until it exists --> */
+.art-slot {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border: 2px dashed var(--colorLilac);
+  border-radius: var(--radiusLarge);
+  background: var(--screentone), var(--colorSunken);
+  color: var(--textFaint);
+  font-family: var(--fontHand);
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+/* <-- Toasts: short mascot messages, bottom right; errors stay until closed --> */
+.toast-stack {
+  position: fixed;
+  right: var(--space5);
+  bottom: var(--space5);
+  z-index: var(--layerToast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+  width: 360px;
+  max-width: calc(100vw - 48px);
+}
+
+.toast {
+  position: relative;
+  padding: var(--space3) var(--space4) var(--space2);
+  border: var(--outline);
+  border-radius: var(--radiusLarge);
+  background: var(--colorPaper);
+  box-shadow: var(--stickerShadow);
+  transform: rotate(-1.5deg);
+  animation: pop-in var(--durationPop) var(--easeSpring);
+}
+
+.toast::after {
+  content: '';
+  position: absolute;
+  bottom: -11px;
+  left: 34px;
+  width: 18px;
+  height: 18px;
+  border-right: var(--outline);
+  border-bottom: var(--outline);
+  background: var(--colorPaper);
+  transform: rotate(45deg);
+}
+
+.toast.is-success {
+  background: var(--speedLines);
+}
+
+.toast.is-error {
+  border-color: var(--colorDanger);
+  box-shadow: 3px 3px 0 var(--colorDanger);
+}
+
+.toast.is-error::after {
+  border-color: var(--colorDanger);
+}
+
+.toast-message {
+  font-family: var(--fontHand);
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.toast.is-success .toast-message {
+  display: inline;
+  padding: 0 4px;
+  background: var(--colorPaper);
+  box-decoration-break: clone;
+}
+
+.toast-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space2);
+  margin-top: var(--space2);
+}
+
+.toast-footer .bubble-sign {
+  flex: 1;
+  margin: 0;
+  text-align: left;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: rotate(-1.5deg) scale(0.7);
+  }
+}
+
+/* <-- Inline notice: a margin note inside the page, for warnings the user must read before acting --> */
+.notice {
+  display: flex;
+  gap: var(--space3);
+  padding: var(--space3) var(--space4);
+  border: var(--outlineThin);
+  border-left: 6px solid var(--noticeColor, var(--colorSky));
+  border-radius: var(--radiusSmall);
+  background: var(--colorPaper);
+}
+
+.notice.is-info {
+  --noticeColor: var(--colorSky);
+}
+
+.notice.is-success {
+  --noticeColor: var(--colorSuccess);
+}
+
+.notice.is-warning {
+  --noticeColor: var(--colorWarning);
+}
+
+.notice.is-danger {
+  --noticeColor: var(--colorDanger);
+}
+
+.notice-title {
+  font-weight: 800;
+}
+
+.notice-text {
+  color: var(--textSoft);
+  font-size: var(--fontSizeSm);
+}
+
+/* <-- Dialog: a notebook sheet taped above the page; use on a native <dialog> --> */
+.dialog {
+  width: 540px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  overflow: visible;
+  border: var(--outline);
+  border-radius: var(--radiusLarge);
+  background: var(--colorPaper);
+  box-shadow: var(--stickerShadowLarge);
+  color: var(--textMain);
+}
+
+.dialog[open] {
+  animation: drop-in var(--durationPop) var(--easeSpring);
+}
+
+.dialog::backdrop {
+  background: var(--colorOverlay);
+}
+
+.dialog > .tape {
+  top: -11px;
+  left: calc(50% - 37px);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space3);
+  padding: var(--space5) var(--space5) var(--space3);
+}
+
+.dialog-header h2 {
+  font-size: var(--fontSizeLg);
+}
+
+.dialog-body {
+  max-height: calc(100vh - 220px);
+  padding: var(--space2) var(--space5) var(--space5);
+  overflow-y: auto;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space2);
+  padding: var(--space4) var(--space5);
+  border-top: var(--outlineDashed);
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) rotate(-2deg);
+  }
+}
+
+/* <-- Meter: how far along something is; always shown with its numbers next to it --> */
+.meter {
+  height: 14px;
+  border: var(--outlineThin);
+  border-radius: var(--radiusPill);
+  background: var(--colorSunken);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  width: var(--value, 0%);
+  border-right: var(--outlineThin);
+  background: var(--colorStar);
+  transition: width 0.4s var(--easeSpring);
+}
+
+/* <-- Score ring: a sticker filled up to the score --> */
+.score-ring {
+  display: flex;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  border: var(--outline);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--colorPaper) 72%, transparent 74%),
+    conic-gradient(var(--colorStar) var(--value, 0%), var(--colorMauve) 0);
+  box-shadow: var(--stickerShadow);
+  font-family: var(--fontTitle);
+  font-size: 1.8rem;
+  transform: rotate(-6deg);
+}
+
+.score-ring small {
+  font-size: 0.6em;
+}
+
+/* <-- Stamp: a big red ink stamp for a finished state (done, solved, paid) --> */
+.stamp {
+  display: inline-block;
+  padding: 2px 14px;
+  border: 3px solid var(--colorThread);
+  border-radius: var(--radiusSmall);
+  box-shadow: inset 0 0 0 2px var(--colorPaper), inset 0 0 0 4px var(--colorThread);
+  color: var(--colorThread);
+  font-family: var(--fontTitle);
+  font-size: var(--fontSizeLg);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: rotate(-10deg);
+}
+
+.stamp-small {
+  color: var(--colorDanger);
+  font-family: var(--fontHand);
+  font-size: 1.6rem;
+  line-height: 1;
+  transform: rotate(-12deg);
+}
+
+/* <-- Avatar: round photo ringed in ink --> */
+.avatar {
+  flex-shrink: 0;
+  width: var(--size, 32px);
+  height: var(--size, 32px);
+  border: var(--outlineThin);
+  border-radius: 50%;
+  background: var(--imageFallback);
+  object-fit: cover;
+}
+
+/* <-- Loading: a magnifying glass going from clue to clue (markup in examples/components.html) --> */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space2);
+  padding: var(--space7) 0;
+  color: var(--textSoft);
+  font-family: var(--fontHand);
+  font-size: 2rem;
+}
+
+.loading-clue {
+  fill: var(--colorMauve);
+  stroke: var(--colorInk);
+  stroke-width: 2;
+  animation: clue-found 2.4s ease-in-out infinite;
+}
+
+.loading-clue:nth-child(2) {
+  animation-delay: 0.8s;
+}
+
+.loading-clue:nth-child(3) {
+  animation-delay: 1.6s;
+}
+
+.loading-lens circle {
+  fill: rgb(143 203 230 / 0.5);
+  stroke: var(--colorInk);
+  stroke-width: 3;
+}
+
+.loading-lens path {
+  stroke: var(--colorInk);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.loading-lens {
+  animation: lens-sweep 2.4s ease-in-out infinite;
+}
+
+@keyframes lens-sweep {
+  0%,
+  100% {
+    transform: translate(28px, 38px);
+  }
+  33% {
+    transform: translate(70px, 24px);
+  }
+  66% {
+    transform: translate(112px, 40px);
+  }
+}
+
+@keyframes clue-found {
+  0%,
+  100% {
+    fill: var(--colorMauve);
+  }
+  12% {
+    fill: var(--colorStar);
+  }
+}
+
+/* <-- Skeleton: screentone placeholder with the shape of the content to come --> */
+.skeleton {
+  border-radius: var(--radiusSmall);
+  background: var(--screentone), var(--colorSunken);
+  animation: skeleton-breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* <-- Kira sparkles bursting from a click (spawned by script, see examples) --> */
+.sparkle-particle {
+  position: fixed;
+  z-index: var(--layerSparkle);
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: sparkle-burst 0.6s ease-out forwards;
+}
+
+@keyframes sparkle-burst {
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3) rotate(120deg);
+  }
+}
+
+/* <-- Less motion when the system asks for it --> */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

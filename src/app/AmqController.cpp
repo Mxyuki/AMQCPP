@@ -1,0 +1,320 @@
+#include "AmqController.h"
+
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QTimer>
+#include <QTextStream>
+
+#include "ServerStrings.h"
+
+namespace {
+
+constexpr auto CommandEvent = "command";
+constexpr auto DefaultServer = "https://animemusicquiz.com";
+constexpr auto CommandCatalogResource = ":/qt/qml/Amq/assets/commands.json";
+constexpr auto AlertMessage = "alert";
+constexpr auto PopoutMessage = "popout message";
+
+QString toCompactJson(const QJsonValue &value) {
+  if (value.isString())
+    return value.toString();
+  if (value.isObject())
+    return QString::fromUtf8(QJsonDocument(value.toObject()).toJson(QJsonDocument::Compact));
+  if (value.isArray())
+    return QString::fromUtf8(QJsonDocument(value.toArray()).toJson(QJsonDocument::Compact));
+  return value.toVariant().toString();
+}
+
+}  // namespace
+
+AmqController::AmqController(const QString &vaultPath, QObject *parent)
+    : QObject(parent), m_friendsController(m_roomBrowser.model()), m_accounts(vaultPath) {
+  loadCommandCatalog();
+  connect(&m_roomBrowser, &RoomBrowser::commandRequested, this, &AmqController::transmit);
+  connect(&m_friendsController, &FriendsController::commandRequested, this, &AmqController::transmit);
+  connect(&m_profileController, &ProfileController::commandRequested, this, &AmqController::transmit);
+  connect(&m_lobbyController, &LobbyController::commandRequested, this, &AmqController::transmit);
+  connect(&m_quizController, &QuizController::commandRequested, this, &AmqController::transmit);
+  connect(&m_settingsController, &UserSettingsController::commandRequested, this, &AmqController::transmit);
+  connect(&m_roomBrowser, &RoomBrowser::hostRequested, &m_presets, &HostPresetsController::rememberLast);
+  connect(&m_lobbyController, &LobbyController::settingsRequested, &m_presets, &HostPresetsController::rememberLast);
+  connect(&m_settingsController, &UserSettingsController::changed, this, [this] {
+    m_quizController.setAutoSkip(m_settingsController.autoSkipGuess(), m_settingsController.autoSkipReplay());
+  });
+  connect(&m_quizController, &QuizController::gameRecorded, &m_history, &HistoryController::add);
+  connect(&m_lobbyController, &LobbyController::gameStarting, this, [this](const QJsonObject &starting) {
+    m_quizController.setRoomName(m_lobbyController.roomName());
+    m_quizController.begin(starting, m_lobbyController.isSpectator(), m_lobbyController.isHost(),
+                           m_lobbyController.skipGuessing(), m_lobbyController.skipReplay(),
+                           m_lobbyController.palette());
+  });
+  connect(&m_lobbyController, &LobbyController::gameRunning, this, [this](const QJsonObject &joined) {
+    m_quizController.setRoomName(m_lobbyController.roomName());
+    m_quizController.resume(joined, m_lobbyController.isHost(), m_lobbyController.skipGuessing(),
+                            m_lobbyController.skipReplay(), m_lobbyController.palette());
+  });
+  connect(&m_quizController, &QuizController::finished, &m_lobbyController, &LobbyController::returnFromGame);
+  connect(&m_roomBrowser, &RoomBrowser::joined, &m_lobbyController, &LobbyController::enter);
+  connect(&m_lobbyController, &LobbyController::ended, &m_roomBrowser, &RoomBrowser::forgetRoom);
+  connect(&m_lobbyController, &LobbyController::ended, &m_quizController, &QuizController::reset);
+  connect(&m_session, &AmqSession::alreadyOnline, this, [this] {
+    m_askingTakeover = true;
+    emit askingTakeoverChanged();
+    setStatus(QStringLiteral("This account is already online"), false);
+  });
+  connect(&m_session, &AmqSession::socketEndpointReady, this, [this](const QUrl &url, const QByteArray &cookies) {
+    setStatus(QStringLiteral("Opening socket"), true);
+    m_socket.open(url, cookies);
+  });
+  connect(&m_session, &AmqSession::failed, this, [this](const QString &message) {
+    m_pendingAccount.reset();
+    setStatus(message, false, true);
+  });
+
+  connect(&m_socket, &SocketIoClient::connected, this, [this] {
+    if (rememberPendingAccount())
+      setStatus(QStringLiteral("Connected"), false);
+    else
+      setStatus(QStringLiteral("Connected, but the account could not be saved"), false, true);
+    emit connectedChanged();
+  });
+  connect(&m_socket, &SocketIoClient::disconnected, this, [this] {
+    m_roomBrowser.reset();
+    m_friendsController.reset();
+    m_profileController.reset();
+    m_lobbyController.reset();
+    m_quizController.reset();
+    m_settingsController.reset();
+    dismissNotice();
+    setStatus(QStringLiteral("Disconnected"), false);
+    emit connectedChanged();
+  });
+  connect(&m_socket, &SocketIoClient::errorOccurred, this, [this](const QString &message) {
+    m_pendingAccount.reset();
+    setStatus(message, false, true);
+  });
+  connect(&m_socket, &SocketIoClient::eventReceived, this, &AmqController::handleEvent);
+}
+
+// The socket closes while members are destroyed, and its signals reach the other members: stop listening first.
+AmqController::~AmqController() {
+  m_socket.disconnect(this);
+}
+
+void AmqController::signIn(const QString &username, const QString &password, bool remember,
+                           const QString &vaultPassphrase) {
+  if (m_busy)
+    return;
+  if (remember && !ensureVaultReady(vaultPassphrase))
+    return;
+  m_pendingAccount = remember ? std::optional<PendingAccount>({username, password}) : std::nullopt;
+  signInWithServer(QString::fromLatin1(DefaultServer), username, password);
+}
+
+void AmqController::signInSaved(const QString &accountId) {
+  if (m_busy)
+    return;
+  const auto account = m_accounts.credentials(accountId);
+  if (!account) {
+    setStatus(QStringLiteral("This saved account is no longer available"), false, true);
+    return;
+  }
+  m_pendingAccount.reset();
+  signInWithServer(QString::fromLatin1(DefaultServer), account->username, account->password);
+}
+
+void AmqController::signInWithServer(const QString &baseUrl, const QString &username, const QString &password) {
+  if (m_busy)
+    return;
+  setUsername(username);
+  setStatus(QStringLiteral("Signing in"), true);
+  m_session.signIn(QUrl::fromUserInput(baseUrl), username, password);
+}
+
+void AmqController::takeOverSession() {
+  m_askingTakeover = false;
+  emit askingTakeoverChanged();
+  setStatus(QStringLiteral("Taking over session"), true);
+  m_session.continueAlreadyOnline();
+}
+
+void AmqController::disconnectFromServer() {
+  m_socket.close();
+}
+
+QVariantMap AmqController::sendCommand(const QString &type, const QString &command, const QVariantMap &values) {
+  const CommandCatalog::Command *known = m_catalog.find(type, command);
+  if (!known) {
+    setStatus(QStringLiteral("Unknown command: %1").arg(command), false, true);
+    return {{"command", QStringLiteral("This command is not in the list.")}};
+  }
+
+  const CommandCatalog::Payload payload = CommandCatalog::buildPayload(*known, values);
+  if (!payload.isValid())
+    return payload.errors;
+
+  transmit(type, command, payload.data);
+  return {};
+}
+
+void AmqController::transmit(const QString &type, const QString &command, const QJsonObject &data) {
+  const QJsonObject message{{"type", type}, {"command", command}, {"data", data}};
+  record(QStringLiteral("→ %1").arg(command), toCompactJson(message));
+  if (m_replaying) {
+    for (const QJsonObject &reply : m_replayReplies.values(command))
+      scheduleReplayEvent(reply, reply.value("delay").toInt());
+    return;
+  }
+  m_socket.emitEvent(CommandEvent, message);
+}
+
+void AmqController::replay(const QString &eventsFile) {
+  QFile file(eventsFile);
+  if (!file.open(QIODevice::ReadOnly)) {
+    setStatus(QStringLiteral("Couldn't read %1").arg(eventsFile), false, true);
+    return;
+  }
+  m_replaying = true;
+  emit connectedChanged();
+
+  int elapsed = 0;
+  for (const QJsonValue &entry : QJsonDocument::fromJson(file.readAll()).array()) {
+    const QJsonObject event = entry.toObject();
+    if (event.contains("when")) {
+      m_replayReplies.insert(event.value("when").toString(), event);
+      continue;
+    }
+    elapsed += event.value("delay").toInt();
+    scheduleReplayEvent(event, elapsed);
+  }
+}
+
+void AmqController::scheduleReplayEvent(const QJsonObject &event, int delayMs) {
+  if (event.contains("joinRoom")) {
+    QTimer::singleShot(delayMs, this, [this, id = event.value("joinRoom").toInt()] { m_roomBrowser.join(id); });
+    return;
+  }
+  const QJsonObject message{{"command", event.value("command")}, {"data", event.value("data")}};
+  QTimer::singleShot(delayMs, this, [this, message] { handleEvent(QString::fromLatin1(CommandEvent), {message}); });
+}
+
+void AmqController::loadCommandCatalog() {
+  QFile file(QString::fromLatin1(CommandCatalogResource));
+  if (!file.open(QIODevice::ReadOnly))
+    return;
+  m_catalog = CommandCatalog::fromJson(file.readAll());
+  m_commandList = m_catalog.toVariantList();
+}
+
+void AmqController::handleLogin(const QJsonObject &login) {
+  const QString self = login.value("self").toString();
+  if (!self.isEmpty()) {
+    setUsername(self);
+    m_lobbyController.setSelfName(self);
+    m_quizController.setSelfName(self);
+  }
+  setAvatar(Avatar::fromJson(login.value("avatar").toObject().value("avatar").toObject()));
+}
+
+void AmqController::setAvatar(const Avatar &avatar) {
+  m_avatar = avatar;
+  emit avatarUrlChanged();
+}
+
+void AmqController::setUsername(const QString &username) {
+  if (m_username == username)
+    return;
+  m_username = username;
+  emit usernameChanged();
+}
+
+bool AmqController::ensureVaultReady(const QString &passphrase) {
+  switch (m_accounts.vaultState()) {
+    case AccountsModel::VaultState::Unlocked:
+      return true;
+    case AccountsModel::VaultState::Missing:
+      if (m_accounts.create(passphrase))
+        return true;
+      setStatus(QStringLiteral("Couldn't create the encrypted file for saved accounts"), false, true);
+      return false;
+    case AccountsModel::VaultState::Locked:
+      break;
+  }
+  setStatus(QStringLiteral("Unlock your saved accounts before saving another one"), false, true);
+  return false;
+}
+
+bool AmqController::rememberPendingAccount() {
+  if (!m_pendingAccount)
+    return true;
+  const bool saved = m_accounts.save(m_pendingAccount->username, m_pendingAccount->password);
+  m_pendingAccount.reset();
+  return saved;
+}
+
+void AmqController::setStatus(const QString &status, bool busy, bool isError) {
+  if (m_status != status || m_statusIsError != isError) {
+    m_status = status;
+    m_statusIsError = isError;
+    emit statusChanged();
+  }
+  if (m_busy != busy) {
+    m_busy = busy;
+    emit busyChanged();
+  }
+  if (m_echoToConsole)
+    QTextStream(stdout) << "[status] " << status << Qt::endl;
+}
+
+void AmqController::record(const QString &name, const QString &payload) {
+  m_log.append(name, payload);
+  if (m_echoToConsole)
+    QTextStream(stdout) << name << ' ' << payload.left(300) << Qt::endl;
+}
+
+void AmqController::handleEvent(const QString &name, const QJsonArray &arguments) {
+  if (name == QLatin1String(CommandEvent) && !arguments.isEmpty()) {
+    const QJsonObject payload = arguments.first().toObject();
+    const QString command = payload.value("command").toString();
+    const QJsonValue data = payload.value("data");
+    record(command, toCompactJson(data));
+    if (command == QLatin1String("login complete"))
+      handleLogin(data.toObject());
+    m_roomBrowser.handleCommand(command, data);
+    m_friendsController.handleCommand(command, data);
+    m_profileController.handleCommand(command, data);
+    m_lobbyController.handleCommand(command, data);
+    m_quizController.handleCommand(command, data);
+    m_settingsController.handleCommand(command, data);
+    const QJsonObject fields = data.toObject();
+    if (command == QLatin1String(AlertMessage))
+      showServerAlert(serverStrings().translate(fields.value("title").toString()),
+                      serverStrings().translate(fields.value("message").toString(),
+                                                fields.value("parameters").toObject()));
+    else if (command == QLatin1String(PopoutMessage))
+      showServerAlert(serverStrings().translate(fields.value("header").toString()),
+                      serverStrings().translate(fields.value("message").toString()));
+    return;
+  }
+  record(name, toCompactJson(arguments.size() == 1 ? arguments.first() : QJsonValue(arguments)));
+}
+
+void AmqController::dismissNotice() {
+  if (m_noticeTitle.isEmpty() && m_noticeText.isEmpty())
+    return;
+  m_noticeTitle.clear();
+  m_noticeText.clear();
+  emit noticeChanged();
+}
+
+// A room that couldn't be joined or opened is explained where the player asked for it; anything else is a notice.
+void AmqController::showServerAlert(const QString &title, const QString &text) {
+  const QString reason = text.isEmpty() ? title : QStringLiteral("%1: %2").arg(title, text);
+  if (m_roomBrowser.failJoining(reason))
+    return;
+  m_noticeTitle = title;
+  m_noticeText = text;
+  emit noticeChanged();
+}

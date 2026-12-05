@@ -1,0 +1,24 @@
+# Local test account
+config*.json
+*.log
+
+# Design kit: only what the app is built from
+Ruruka-UI/*
+!Ruruka-UI/assets/
+!Ruruka-UI/tokens/
+
+# Build output
+build*/
+dist/
+release/
+
+# Signing
+*.keystore
+*.jks
+*.p12
+keystore.properties
+
+# Editors
+.vscode/
+.idea/
+*.user

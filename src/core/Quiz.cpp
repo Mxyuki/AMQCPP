@@ -1,0 +1,341 @@
+#include "Quiz.h"
+
+#include <QJsonArray>
+
+namespace {
+
+constexpr auto QuizReady = "quiz ready";
+constexpr auto NextVideoInfo = "quiz next video info";
+constexpr auto PlayNextSong = "play next song";
+constexpr auto PlayerAnswered = "player answered";
+constexpr auto GuessPhaseOver = "guess phase over";
+constexpr auto PlayerAnswers = "player answers";
+constexpr auto AnswerResults = "answer results";
+constexpr auto EndResult = "quiz end result";
+constexpr auto QuizOver = "quiz over";
+constexpr auto NoPlayers = "quiz no players";
+constexpr auto FatalError = "quiz fatal error";
+constexpr auto PlayerLeft = "Player Left";
+constexpr auto TeamAnswer = "team member answer";
+constexpr auto LateJoin = "player late join";
+constexpr auto LateJoinTriggered = "late join triggered";
+constexpr auto ReturnVoteStart = "return lobby vote start";
+constexpr auto ReturnVoteResult = "return lobby vote result";
+constexpr auto PauseTriggered = "quiz pause triggered";
+constexpr auto UnpauseTriggered = "quiz unpause triggered";
+constexpr auto PreferredHost = "catbox";
+constexpr double PercentToFraction = 100.0;
+constexpr double MillisecondsPerSecond = 1000.0;
+constexpr int StateLoading = 1;
+constexpr int StateWaitingForReady = 2;
+constexpr int StateGuess = 3;
+constexpr int StateAnswer = 4;
+constexpr int StateShowAnswer = 5;
+constexpr int StateEnd = 6;
+constexpr int StateWaitingBuffering = 7;
+constexpr int StateWaitingAnswers = 8;
+constexpr int StatePause = 10;
+constexpr int StateExtraGuess = 15;
+
+Quiz::Player playerOf(const QJsonObject &json) {
+  Quiz::Player player;
+  player.id = json.value("gamePlayerId").toInt(-1);
+  player.name = json.value("name").toString();
+  player.level = json.value("level").toInt();
+  player.score = json.value("score").toInt();
+  player.inGame = json.value("inGame").toBool(true);
+  player.team = json.value("teamNumber").toInt(0);
+  if (json.contains("answer") && !json.value("answer").isNull()) {
+    player.answer = json.value("answer").toString();
+    player.answered = !player.answer.isEmpty();
+    player.answerShown = true;
+  }
+  if (json.contains("correct") && !json.value("correct").isNull()) {
+    player.correct = json.value("correct").toBool();
+    player.resultKnown = true;
+  }
+  player.avatar = Avatar::fromJson(json.value("avatarInfo").toObject().value("avatar").toObject());
+  return player;
+}
+
+Quiz::Result updated() {
+  return {Quiz::Outcome::Updated, {}};
+}
+
+Quiz::Phase phaseOf(int state) {
+  switch (state) {
+    case StateGuess:
+    case StateExtraGuess: return Quiz::Phase::Guessing;
+    case StateAnswer:
+    case StateWaitingAnswers: return Quiz::Phase::Answers;
+    case StateShowAnswer: return Quiz::Phase::Reveal;
+    case StateEnd: return Quiz::Phase::Over;
+    case StateLoading:
+    case StateWaitingForReady:
+    case StateWaitingBuffering:
+    default: return Quiz::Phase::Loading;
+  }
+}
+
+}  // namespace
+
+Quiz Quiz::fromJson(const QJsonObject &starting, const QString &selfName) {
+  Quiz quiz;
+  quiz.m_selfName = selfName;
+  for (const QJsonValue &player : starting.value("players").toArray())
+    quiz.players.append(playerOf(player.toObject()));
+  return quiz;
+}
+
+Quiz Quiz::fromRunning(const QJsonObject &joined, const QString &selfName) {
+  const QJsonObject state = joined.value("quizState").toObject();
+  Quiz quiz;
+  quiz.m_selfName = selfName;
+  for (const QJsonValue &player : state.value("players").toArray())
+    quiz.players.append(playerOf(player.toObject()));
+
+  quiz.songNumber = state.value("songNumber").toInt();
+  quiz.songTotal = state.value("totalSongNumbers").toInt();
+  quiz.guessSeconds = state.value("guessTime").toDouble() + state.value("extraGuessTime").toDouble();
+  quiz.elapsedSeconds = state.value("songTimer").toDouble();
+  quiz.phase = phaseOf(state.value("state").toInt());
+  quiz.paused = state.value("pauseTriggered").toBool() ||
+                (state.value("state").toInt() == StatePause && !state.value("inPauseEndTransition").toBool());
+  quiz.quizJoin = joined.value("settings").toObject().value("modifiers").toObject().value("quizJoin").toBool();
+
+  const QJsonObject info = state.value("songInfo").toObject();
+  if (info.contains("videoInfo")) {
+    // The video starts where the others are: the time already played into the song.
+    const bool playing = quiz.phase == Phase::Guessing || quiz.phase == Phase::Answers;
+    quiz.media = quiz.mediaOf(info, playing ? quiz.elapsedSeconds : 0);
+  }
+  if (info.contains("animeNames")) {
+    const QJsonObject names = info.value("animeNames").toObject();
+    quiz.song = {names.value("english").toString(), names.value("romaji").toString(), info.value("songName").toString(),
+                 info.value("artist").toString(), info.value("type").toInt(), info.value("typeNumber").toInt()};
+  }
+  const QJsonObject next = state.value("nextVideoInfo").toObject();
+  if (next.contains("videoInfo"))
+    quiz.upcoming = quiz.mediaOf(next, 0);
+  return quiz;
+}
+
+Quiz::Player *Quiz::playerById(int id) {
+  for (Player &player : players) {
+    if (player.id == id)
+      return &player;
+  }
+  return nullptr;
+}
+
+Quiz::Result Quiz::apply(const QString &message, const QJsonValue &value) {
+  const QJsonObject data = value.toObject();
+  if (message == QLatin1String(QuizOver)) {
+    phase = Phase::Over;
+    return {Outcome::Finished, data};
+  }
+  if (message == QLatin1String(NoPlayers) || message == QLatin1String(FatalError)) {
+    phase = Phase::Over;
+    return {Outcome::Finished, {}};
+  }
+  if (message == QLatin1String(QuizReady)) {
+    songTotal = data.value("numberOfSongs").toInt();
+    songNumber = 0;
+    return updated();
+  }
+  if (message == QLatin1String(ReturnVoteStart)) {
+    returnVoteActive = true;
+    returnVoteSeconds = data.value("voteDuration").toDouble();
+    return updated();
+  }
+  if (message == QLatin1String(ReturnVoteResult)) {
+    returnVoteActive = false;
+    if (data.value("passed").toBool())
+      paused = false;
+    return updated();
+  }
+  if (message == QLatin1String(PauseTriggered)) {
+    paused = true;
+    return updated();
+  }
+  if (message == QLatin1String(UnpauseTriggered)) {
+    paused = false;
+    resumeSeconds = data.value("doCountDown").toBool()
+                        ? data.value("countDownLength").toDouble() / MillisecondsPerSecond : 0;
+    return {Outcome::Resuming, {}};
+  }
+  if (message == QLatin1String(PlayerLeft)) {
+    if (Player *player = playerById(data.value("player").toObject().value("gamePlayerId").toInt(-1)))
+      player->inGame = false;
+    return updated();
+  }
+  return applyRound(message, value);
+}
+
+Quiz::Result Quiz::applyRound(const QString &message, const QJsonValue &value) {
+  const QJsonObject data = value.toObject();
+  if (message == QLatin1String(LateJoinTriggered)) {
+    joiningGame = true;
+    return updated();
+  }
+  if (message == QLatin1String(LateJoin)) {
+    const QJsonObject newcomer = data.value("newPlayer").toObject();
+    addLatePlayers(QJsonArray{newcomer});
+    const bool isSelf = newcomer.value("name").toString() == m_selfName;
+    joiningGame = false;
+    return isSelf ? Result{Outcome::JoinedGame, {}} : updated();
+  }
+  if (message == QLatin1String(NextVideoInfo)) {
+    setMedia(data);
+    return {Outcome::MediaReady, {}};
+  }
+  if (message == QLatin1String(PlayNextSong)) {
+    startRound(data);
+    return {Outcome::SongStarted, {}};
+  }
+  if (message == QLatin1String(PlayerAnswered)) {
+    markAnswered(value.toArray());
+    return updated();
+  }
+  if (message == QLatin1String(TeamAnswer)) {
+    shareTeamAnswer(data);
+    return updated();
+  }
+  if (message == QLatin1String(GuessPhaseOver)) {
+    phase = Phase::Answers;
+    return updated();
+  }
+  if (message == QLatin1String(PlayerAnswers)) {
+    showAnswers(data.value("answers").toArray());
+    return updated();
+  }
+  if (message == QLatin1String(AnswerResults)) {
+    showResults(data);
+    return updated();
+  }
+  if (message == QLatin1String(EndResult)) {
+    phase = Phase::Over;
+    return updated();
+  }
+  return {};
+}
+
+void Quiz::addLatePlayers(const QJsonArray &newcomers) {
+  for (const QJsonValue &entry : newcomers) {
+    const Player player = playerOf(entry.toObject());
+    if (player.id >= 0 && !playerById(player.id))
+      players.append(player);
+  }
+}
+
+Quiz::Media Quiz::mediaOf(const QJsonObject &songInfo, double startSeconds) const {
+  const QJsonObject hosts = songInfo.value("videoInfo").toObject().value("videoMap").toObject();
+  QJsonObject files = hosts.value(QString::fromLatin1(PreferredHost)).toObject();
+  if (files.isEmpty() && !hosts.isEmpty())
+    files = hosts.begin().value().toObject();
+  Media result;
+  result.songId = songInfo.value("videoInfo").toObject().value("id").toInt(-1);
+  result.encrypted = songInfo.value("videoInfo").toObject().value("encrypted").toBool();
+  result.playLength = songInfo.value("playLength").toDouble();
+  result.startPercent = songInfo.value("startPoint").toDouble() / PercentToFraction;
+  result.startSeconds = startSeconds;
+  result.playbackSpeed = songInfo.contains("playbackSpeed") ? songInfo.value("playbackSpeed").toDouble(1.0) : 1.0;
+  for (auto it = files.begin(); it != files.end(); ++it)
+    result.files.insert(it.key().toInt(), it.value().toString());
+  return result;
+}
+
+void Quiz::setMedia(const QJsonObject &data) {
+  const QJsonObject info = data.value("videoInfo").toObject();
+  const QJsonObject hosts = info.value("videoMap").toObject();
+  QJsonObject files = hosts.value(QString::fromLatin1(PreferredHost)).toObject();
+  if (files.isEmpty() && !hosts.isEmpty())
+    files = hosts.begin().value().toObject();
+
+  Media next;
+  next.songId = info.value("id").toInt(-1);
+  next.encrypted = info.value("encrypted").toBool();
+  next.playLength = data.value("playLength").toDouble();
+  next.startPercent = data.value("startPoint").toDouble() / PercentToFraction;
+  next.startSeconds = data.value("startTime").toDouble();
+  next.playbackSpeed = data.contains("playbackSpeed") ? data.value("playbackSpeed").toDouble(1.0) : 1.0;
+  for (auto it = files.begin(); it != files.end(); ++it)
+    next.files.insert(it.key().toInt(), it.value().toString());
+  media = next;
+}
+
+void Quiz::startRound(const QJsonObject &data) {
+  phase = Phase::Guessing;
+  songNumber = data.value("songNumber").toInt();
+  guessSeconds = data.value("time").toDouble() + data.value("extraGuessTime").toDouble();
+  song = {};
+  for (Player &player : players) {
+    player.answered = false;
+    player.answerShown = false;
+    player.answer.clear();
+    player.resultKnown = false;
+    player.correct = false;
+  }
+}
+
+int Quiz::teamOf(const QString &name) const {
+  for (const Player &player : players) {
+    if (player.name == name)
+      return player.team;
+  }
+  return 0;
+}
+
+// Teammates see each other's answers as they are typed.
+void Quiz::shareTeamAnswer(const QJsonObject &data) {
+  if (Player *player = playerById(data.value("gamePlayerId").toInt(-1))) {
+    player->answer = data.value("answer").toString();
+    player->answered = !player->answer.isEmpty();
+    player->answerShown = true;
+  }
+}
+
+void Quiz::markAnswered(const QJsonArray &groups) {
+  for (const QJsonValue &group : groups) {
+    for (const QJsonValue &id : group.toObject().value("gamePlayerIds").toArray()) {
+      if (Player *player = playerById(id.toInt(-1)))
+        player->answered = true;
+    }
+  }
+}
+
+void Quiz::showAnswers(const QJsonArray &answers) {
+  phase = Phase::Answers;
+  for (const QJsonValue &entry : answers) {
+    const QJsonObject answer = entry.toObject();
+    if (Player *player = playerById(answer.value("gamePlayerId").toInt(-1))) {
+      player->answer = answer.value("answer").toString();
+      player->answered = !player->answer.isEmpty();
+      player->answerShown = true;
+    }
+  }
+}
+
+void Quiz::showResults(const QJsonObject &results) {
+  phase = Phase::Reveal;
+  addLatePlayers(results.value("lateJoinPlayers").toArray());
+  for (const QJsonValue &entry : results.value("players").toArray()) {
+    const QJsonObject result = entry.toObject();
+    Player *player = playerById(result.value("gamePlayerId").toInt(-1));
+    if (!player)
+      continue;
+    player->score = result.value("score").toInt(player->score);
+    player->correct = result.value("correct").toBool();
+    player->resultKnown = true;
+    player->answerShown = true;
+  }
+
+  const QJsonObject info = results.value("songInfo").toObject();
+  const QJsonObject names = info.value("animeNames").toObject();
+  song.animeEnglish = names.value("english").toString();
+  song.animeRomaji = names.value("romaji").toString();
+  song.name = info.value("songName").toString();
+  song.artist = info.value("artist").toString();
+  song.kind = info.value("type").toInt();
+  song.number = info.value("typeNumber").toInt();
+}

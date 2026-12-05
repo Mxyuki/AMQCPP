@@ -1,0 +1,76 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+import Amq
+
+// Desktop draws its own Ruruka title bar; on a phone the system already provides the frame.
+ApplicationWindow {
+  id: window
+
+  required property AmqController amq
+
+  readonly property bool framed: !Theme.touch
+  readonly property real keyboardInset: Theme.touch && Qt.inputMethod.visible
+      ? Math.max(0, height - Qt.inputMethod.keyboardRectangle.y) : 0
+
+  width: 1100
+  height: 740
+  minimumWidth: 320
+  minimumHeight: 480
+  visible: true
+  title: qsTr("AMQ Client")
+  color: Theme.milk
+  flags: framed ? (Qt.Window | Qt.FramelessWindowHint) : Qt.Window
+
+  RuDotGrid {
+    anchors.fill: parent
+  }
+
+  ColumnLayout {
+    anchors.fill: parent
+    anchors.bottomMargin: window.keyboardInset
+    spacing: 0
+
+    RuTitleBar {
+      visible: window.framed
+      title: window.title
+      Layout.fillWidth: true
+    }
+    Loader {
+      sourceComponent: window.amq.connected ? appShell : signInPage
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+    }
+  }
+
+  Loader {
+    active: window.framed
+    anchors.fill: parent
+    sourceComponent: RuWindowEdges {}
+  }
+  Rectangle {
+    visible: window.framed && window.visibility === Window.Windowed
+    anchors.fill: parent
+    color: "transparent"
+    border.width: Theme.outline
+    border.color: Theme.ink
+    z: 100
+  }
+
+  UpdateDialog {
+    updates: window.amq.updates
+  }
+
+  Component {
+    id: signInPage
+    SignInPage {
+      amq: window.amq
+    }
+  }
+  Component {
+    id: appShell
+    AppShell {
+      amq: window.amq
+    }
+  }
+}
