@@ -3,14 +3,22 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Amq
 
-// Saved room settings: save the current form under a name, tap one to load it, or delete it.
+// Saved room settings: save the current form under a name, tap one to load it, or delete it. Settings also travel
+// as AMQ's settings codes, copied from here or pasted in, the same codes AMQ's own host window reads and writes.
 RuPopup {
   id: popup
 
   required property HostPresetsController presets
 
+  // What came of the last code copied or pasted.
+  property string codeNote
+
   signal saveRequested(string name)
   signal loadRequested(string name)
+  signal codeCopyRequested
+  signal codeLoadRequested(string code)
+
+  onOpened: codeNote = ""
 
   width: Math.min(320, Overlay.overlay ? Overlay.overlay.width - 2 * Theme.space3 : 320)
   padding: Theme.space3
@@ -19,7 +27,7 @@ RuPopup {
     radius: Theme.radiusSticker
   }
 
-  contentItem: ColumnLayout {
+  contentItem: RuPopupBody {
     spacing: Theme.space2
 
     RowLayout {
@@ -80,6 +88,48 @@ RuPopup {
           accessibleName: qsTr("Delete %1").arg(entry.modelData)
           onClicked: popup.presets.remove(entry.modelData)
         }
+      }
+    }
+
+    RuText {
+      text: qsTr("Settings code")
+      kind: "field"
+      Layout.topMargin: Theme.space2
+    }
+    RowLayout {
+      spacing: Theme.space2
+      Layout.fillWidth: true
+
+      RuField {
+        id: codeField
+        label: qsTr("Settings code")
+        labelVisible: false
+        placeholderText: qsTr("Paste a code")
+        Layout.fillWidth: true
+        onAccepted: loadCodeButton.trigger()
+        onDisplayTextChanged: popup.codeNote = ""
+      }
+      RuButton {
+        id: loadCodeButton
+        text: qsTr("Load")
+        enabled: codeField.displayText.trim().length > 0
+        onClicked: popup.codeLoadRequested(codeField.displayText.trim())
+      }
+    }
+    RowLayout {
+      spacing: Theme.space2
+      Layout.fillWidth: true
+
+      RuText {
+        text: popup.codeNote
+        kind: "meta"
+        Layout.fillWidth: true
+      }
+      RuButton {
+        text: qsTr("Copy code")
+        iconName: "link"
+        variant: "ghost"
+        onClicked: popup.codeCopyRequested()
       }
     }
   }

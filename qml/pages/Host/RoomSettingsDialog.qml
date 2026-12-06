@@ -3,7 +3,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Amq
 
-// Opens a room, or changes the settings of the room you host. The form scrolls; the buttons stay in view.
+// Opens a room, or changes the settings of the room you host, which can also switch between a standard quiz and a
+// community quiz. The form scrolls; the buttons stay in view.
 Popup {
   id: dialog
 
@@ -14,9 +15,15 @@ Popup {
 
   readonly property bool hosting: mode === "host"
   readonly property bool busy: hosting && amq.rooms.joining
+  readonly property bool community: !hosting && quizModeTabs.currentIndex === 1
+  property int pickedQuizId: 0
+  property string pickedQuizName
 
   function show(newMode) {
     mode = newMode
+    pickedQuizId = 0
+    pickedQuizName = ""
+    quizModeTabs.currentIndex = !hosting && amq.lobby.communityMode ? 1 : 0
     form.editing = !hosting
     form.apply(hosting ? amq.presets.lastUsed() : amq.lobby.settingsForm())
     amq.rooms.dismissError()
@@ -30,7 +37,38 @@ Popup {
     form.apply(loaded)
   }
 
+  // A code holds no name, privacy, password or mode: the form keeps its own.
+  function loadCode(code) {
+    const loaded = amq.presets.fromCode(code)
+    if (!loaded.base) {
+      presetsPopup.codeNote = qsTr("Not a settings code.")
+      return
+    }
+    const current = form.collect()
+    loaded.roomName = current.roomName
+    loaded.isPrivate = current.isPrivate
+    loaded.password = current.password
+    loaded.solo = current.solo
+    form.apply(loaded)
+    presetsPopup.close()
+  }
+
+  function copyCode() {
+    const code = amq.presets.code(form.collect())
+    if (code.length === 0) {
+      presetsPopup.codeNote = qsTr("No code for these settings.")
+      return
+    }
+    amq.copyText(code)
+    presetsPopup.codeNote = qsTr("Code copied.")
+  }
+
   function submit() {
+    if (community) {
+      amq.lobby.useCommunityQuiz(pickedQuizId)
+      close()
+      return
+    }
     const values = form.collect()
     const errors = hosting ? amq.rooms.host(values) : amq.lobby.changeSettings(values)
     form.showErrors(errors)
@@ -59,6 +97,15 @@ Popup {
     shadowSize: Theme.shadowLarge
   }
 
+  CustomQuizDialog {
+    id: quizPicker
+    amq: dialog.amq
+    onQuizSelected: (quizId, name) => {
+      dialog.pickedQuizId = quizId
+      dialog.pickedQuizName = name
+    }
+  }
+
   Connections {
     target: dialog.amq.lobby
 
@@ -83,6 +130,7 @@ Popup {
         Layout.fillWidth: true
       }
       RuButton {
+        visible: !dialog.community
         text: qsTr("Presets")
         iconName: "folder"
         onClicked: presetsPopup.toggle()
@@ -94,7 +142,46 @@ Popup {
           x: parent.width - width
           onSaveRequested: name => dialog.amq.presets.save(name, form.collect())
           onLoadRequested: name => dialog.loadPreset(name)
+          onCodeLoadRequested: code => dialog.loadCode(code)
+          onCodeCopyRequested: dialog.copyCode()
         }
+      }
+    }
+    RuTabs {
+      id: quizModeTabs
+      visible: !dialog.hosting
+      model: [qsTr("Standard quiz"), qsTr("Community quiz")]
+      Layout.fillWidth: true
+      Layout.leftMargin: Theme.space4
+      Layout.rightMargin: Theme.space4
+    }
+    ColumnLayout {
+      visible: dialog.community
+      spacing: Theme.space3
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      Layout.margins: Theme.space4
+
+      RuText {
+        text: qsTr("Quiz")
+        kind: "field"
+        Layout.fillWidth: true
+      }
+      RuText {
+        text: dialog.pickedQuizName.length > 0 ? dialog.pickedQuizName
+            : dialog.amq.lobby.customQuizName.length > 0 ? dialog.amq.lobby.customQuizName : qsTr("No quiz picked")
+        kind: "body"
+        font.weight: Font.ExtraBold
+        wrapMode: Text.Wrap
+        Layout.fillWidth: true
+      }
+      RuButton {
+        text: qsTr("Pick a quiz")
+        iconName: "book"
+        onClicked: quizPicker.showForSelection()
+      }
+      Item {
+        Layout.fillHeight: true
       }
     }
     RuNotice {
@@ -107,6 +194,7 @@ Popup {
       Layout.rightMargin: Theme.space4
     }
     RuFlickable {
+      visible: !dialog.community
       contentWidth: width
       contentHeight: form.implicitHeight + 2 * Theme.space4
       Layout.fillWidth: true
@@ -115,6 +203,7 @@ Popup {
 
       RoomSettingsForm {
         id: form
+        rooms: dialog.amq.rooms
         x: Theme.space4
         y: Theme.space2
         width: parent.width - 2 * Theme.space4 - Theme.space3

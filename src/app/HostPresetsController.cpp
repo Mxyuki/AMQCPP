@@ -6,6 +6,7 @@
 #include <QStandardPaths>
 
 #include "HostSettings.h"
+#include "SettingCode.h"
 
 namespace {
 
@@ -27,6 +28,15 @@ HostPresetsController::HostPresetsController(QObject *parent) : QObject(parent) 
 QVariantMap HostPresetsController::lastUsed() const {
   const auto last = m_presets.last();
   return last ? HostSettings::fromJson(*last).toVariant() : HostSettings::defaults().toVariant();
+}
+
+QString HostPresetsController::code(const QVariantMap &form) const {
+  return SettingCode::encode(HostSettings::fromVariant(form, HostSettings::defaults()).toJson());
+}
+
+QVariantMap HostPresetsController::fromCode(const QString &code) const {
+  const auto settings = SettingCode::decode(code);
+  return settings ? HostSettings::fromJson(*settings).toVariant() : QVariantMap();
 }
 
 QVariantMap HostPresetsController::load(const QString &name) const {

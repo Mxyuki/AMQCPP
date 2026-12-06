@@ -12,6 +12,11 @@ Item {
   readonly property int gutter: compact ? Theme.space4 : Theme.space6
   readonly property int maxContentWidth: 760
 
+  SongDialog {
+    id: songDialog
+    amq: page.amq
+  }
+
   ColumnLayout {
     id: column
     anchors.fill: parent
@@ -28,10 +33,21 @@ Item {
         note: qsTr("Last %n game(s).", "", page.amq.history.games.length)
         Layout.fillWidth: true
       }
+      ExportButton {
+        id: exportAll
+        amq: page.amq
+        visible: page.amq.history.games.length > 0
+        iconOnly: page.compact && feedback.length === 0
+        accessibleName: qsTr("Export")
+        fileName: "amq-history.json"
+        onExportRequested: file => exportAll.deliver(file, page.amq.history.exportText(-1))
+      }
       RuButton {
         visible: page.amq.history.games.length > 0
         text: qsTr("Clear")
         iconName: "trash"
+        iconOnly: page.compact
+        accessibleName: qsTr("Clear")
         variant: "ghost"
         onClicked: clearConfirm.open()
 
@@ -71,8 +87,10 @@ Item {
           delegate: HistoryGameCard {
             required property var modelData
 
+            amq: page.amq
             game: modelData
             Layout.fillWidth: true
+            onSongRequested: annSongId => songDialog.show(annSongId)
           }
         }
       }

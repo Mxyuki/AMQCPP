@@ -37,7 +37,7 @@ Popup {
     shadowSize: Theme.shadowLarge
   }
 
-  contentItem: ColumnLayout {
+  contentItem: RuPopupBody {
     spacing: Theme.space3
 
     RuText {

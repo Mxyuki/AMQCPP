@@ -17,6 +17,7 @@
 #include "Quiz.h"
 #include "QuizPlayback.h"
 #include "QuizPlayerModel.h"
+#include "SongRecords.h"
 #include "TeamPalette.h"
 
 // The quiz screen's brain: round state, the countdown, answers and scores, the skip and return-to-lobby votes, the
@@ -113,6 +114,8 @@ signals:
   void countdownChanged();
   // A game ended (finished or left) with at least one song revealed.
   void gameRecorded(const GameHistory::Game &game);
+  // A song was revealed; it counts for the player's records only when they were playing it.
+  void songRevealed(const SongRecords::Play &play, bool counted);
 
 private:
   void request(const QString &command, const QJsonObject &data = {});
@@ -122,6 +125,8 @@ private:
   void voteSkip();
   void startRecord();
   void recordSong();
+  const Quiz::Player *selfPlayer() const;
+  int otherPlayerCount() const;
   void startCountdown(qreal elapsedSeconds);
   void onMediaReady(int songId);
   void receiveNames(const QString &message, const QJsonObject &data);

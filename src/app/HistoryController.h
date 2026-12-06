@@ -20,8 +20,11 @@ public:
   QVariantList games() const;
 
   Q_INVOKABLE void clear();
+  // One game (by its place in the list) or, with -1, every game, as JSON to share.
+  Q_INVOKABLE QString exportText(int index) const;
 
   void add(const GameHistory::Game &game);
+  QList<SongInfo> songsOf(int gameIndex) const;
 
 signals:
   void changed();

@@ -3,8 +3,9 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Amq
 
-// Hosts a custom quiz: browse the quizzes by category, pick one, then choose how to play it. The list and the form
-// scroll; the buttons stay in view.
+// Hosts a custom quiz: browse the quizzes by category, pick one, then choose how to play it. In selecting mode it
+// only hands the picked quiz back, for a room that already exists. The list and the form scroll; the buttons stay
+// in view.
 Popup {
   id: dialog
 
@@ -18,15 +19,31 @@ Popup {
   readonly property bool busy: amq.rooms.joining
 
   property var chosen: ({})
+  property bool selecting: false
+
+  signal quizSelected(int quizId, string name)
 
   function show() {
+    selecting = false
     chosen = {}
     amq.rooms.dismissError()
     open()
     browser.load(categories[categoryTabs.currentIndex])
   }
 
+  function showForSelection() {
+    selecting = true
+    chosen = {}
+    open()
+    browser.load(categories[categoryTabs.currentIndex])
+  }
+
   function pick(quizId) {
+    if (selecting) {
+      quizSelected(quizId, browser.quiz(quizId).name)
+      close()
+      return
+    }
     chosen = browser.quiz(quizId)
     form.reset()
     amq.rooms.dismissError()
@@ -61,7 +78,8 @@ Popup {
     target: dialog.amq.lobby
 
     function onEntered() {
-      dialog.close()
+      if (!dialog.selecting)
+        dialog.close()
     }
   }
 

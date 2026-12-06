@@ -26,6 +26,10 @@ public:
   Q_INVOKABLE QVariantMap load(const QString &name) const;
   Q_INVOKABLE void save(const QString &name, const QVariantMap &form);
   Q_INVOKABLE void remove(const QString &name);
+  // AMQ's settings code for the form, empty when a value doesn't fit; and the form a code stands for, empty when the
+  // text isn't a code.
+  Q_INVOKABLE QString code(const QVariantMap &form) const;
+  Q_INVOKABLE QVariantMap fromCode(const QString &code) const;
 
   void rememberLast(const QJsonObject &settings);
 

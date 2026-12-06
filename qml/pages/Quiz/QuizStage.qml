@@ -123,6 +123,13 @@ ColumnLayout {
           color: Theme.textSoft
           Layout.fillWidth: true
         }
+        RevealRecord {
+          visible: stage.amq.library.revealed.known === true
+                   && stage.amq.library.revealed.annSongId === stage.song.annSongId
+          values: stage.amq.library.revealed
+          Layout.fillWidth: true
+          Layout.topMargin: Theme.space1
+        }
       }
     }
   }

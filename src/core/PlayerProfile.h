@@ -24,10 +24,15 @@ struct PlayerProfile {
   Stat creationDate;
   Stat songCount;
   Stat guessPercent;
+  // The anime list shown on the profile: 1 AniList, 2 Kitsu, 3 MyAnimeList, 4 AnimeOshi.
+  int listId = 0;
   QString listUser;
+  QString listUserUrl;
   Avatar avatar;
   QList<Badge> badges;
 
   static PlayerProfile fromJson(const QJsonObject &json);
+  QString listName() const;
+  QString listUrl() const;
   QVariantMap toVariantMap() const;
 };

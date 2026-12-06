@@ -12,6 +12,8 @@ RowLayout {
   property int to: 100
   property int step: 1
   property string suffix
+  // Shown in place of the lowest value when it means "no limit".
+  property string fromText
 
   signal moved
 
@@ -39,7 +41,8 @@ RowLayout {
     onClicked: stepper.change(-1)
   }
   RuText {
-    text: stepper.value + stepper.suffix
+    text: stepper.fromText.length > 0 && stepper.value === stepper.from ? stepper.fromText
+                                                                       : stepper.value + stepper.suffix
     kind: "mono"
     font.pixelSize: Theme.sizeMd
     horizontalAlignment: Text.AlignHCenter

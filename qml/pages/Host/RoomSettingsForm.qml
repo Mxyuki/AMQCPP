@@ -3,9 +3,12 @@ import QtQuick.Layouts
 import Amq
 
 // The settings of a room: what a host picks when opening one, and what they can change later in the lobby. Everything
-// the server needs but the form doesn't show keeps AMQ's default.
+// the server needs but the form doesn't show keeps AMQ's default. The advanced tab refines the basic one.
 ColumnLayout {
   id: form
+
+  // Turns the form into what will be sent, for the advanced tab to show what the basic tab stands for.
+  required property var rooms
 
   // Opening a room also asks for its name, privacy and a solo option; the lobby keeps the name but not the rest.
   property bool editing: false
@@ -20,8 +23,11 @@ ColumnLayout {
   readonly property var levelNames: [qsTr("Beginner"), qsTr("Easy"), qsTr("Medium"), qsTr("Hard"), qsTr("Expert")]
 
   property var levelsOn: ({})
+  // The complete settings the form started from: it carries what it doesn't show back to the server.
+  property var base: ({})
 
   function apply(values) {
+    base = values.base
     nameField.text = values.roomName
     privateCheck.checked = values.isPrivate
     passwordField.text = values.password
@@ -49,11 +55,26 @@ ColumnLayout {
     dubSongs.checked = values.dubSongs
     fullRange.checked = values.fullSongRange
     quizJoin.checked = values.quizJoin
+    advanced.apply(values)
     showErrors({})
   }
 
+  // A basic setting was edited: the advanced part it stands for follows it again.
+  function basicEdited(part) {
+    if (part === "selection")
+      advanced.selectionAdvanced = false
+    else if (part === "types")
+      advanced.typesAdvanced = false
+    else if (part === "difficulty")
+      advanced.difficultyAdvanced = false
+    else if (part === "guess")
+      advanced.guessRandom = false
+    advanced.follow(rooms.settled(collect()))
+  }
+
   function collect() {
-    return {
+    return Object.assign(advanced.collect(), {
+      base: base,
       roomName: nameField.text,
       isPrivate: privateCheck.checked,
       password: passwordField.text,
@@ -78,7 +99,7 @@ ColumnLayout {
       dubSongs: dubSongs.checked,
       fullSongRange: fullRange.checked,
       quizJoin: quizJoin.checked
-    }
+    })
   }
 
   function showErrors(errors) {
@@ -86,6 +107,11 @@ ColumnLayout {
     passwordField.error = errors.password || ""
     songTypesError.text = errors.songTypes || ""
     difficultyError.text = errors.difficulty || ""
+    advanced.showErrors(errors)
+    if (errors.selectionCounts || errors.typeCounts || errors.animeTypes)
+      modeTabs.currentIndex = 1
+    else if (Object.keys(errors).length > 0)
+      modeTabs.currentIndex = 0
     if (errors.roomName)
       nameField.focusInput()
     else if (errors.password)
@@ -94,228 +120,265 @@ ColumnLayout {
 
   spacing: Theme.space4
 
-  RuText {
-    text: qsTr("* required")
-    kind: "meta"
-    Layout.fillWidth: true
-  }
-
-  RuText {
-    text: qsTr("Room")
-    kind: "field"
-    Layout.fillWidth: true
-  }
-  RuField {
-    id: nameField
-    visible: form.editing || !soloCheck.checked
-    label: qsTr("Room name")
-    required: true
-    placeholderText: qsTr("e.g. Night openings")
-    maximumLength: 20
-    Layout.fillWidth: true
-    onTextChanged: error = ""
-  }
-  RuCheck {
-    id: soloCheck
-    visible: !form.editing
-    text: qsTr("Solo room: just you")
-    Layout.fillWidth: true
-  }
-  RuCheck {
-    id: privateCheck
-    visible: !form.editing && !soloCheck.checked
-    text: qsTr("Private room")
-    Layout.fillWidth: true
-  }
-  RuField {
-    id: passwordField
-    visible: !form.editing && !soloCheck.checked && privateCheck.checked
-    label: qsTr("Password")
-    required: true
-    echoMode: TextInput.Password
-    revealable: true
-    Layout.fillWidth: true
-    onTextChanged: error = ""
-  }
-  RuStepper {
-    id: players
-    visible: !soloCheck.checked
-    label: qsTr("Players")
-    from: 2
-    to: 40
-    Layout.fillWidth: true
-  }
-  RuStepper {
-    id: teams
-    visible: !soloCheck.checked
-    label: qsTr("Team size (1 is solo play)")
-    from: 1
-    to: 8
-    Layout.fillWidth: true
-  }
-
-  RuText {
-    text: qsTr("Songs")
-    kind: "field"
-    Layout.fillWidth: true
-  }
-  RuStepper {
-    id: songs
-    label: qsTr("Number of songs")
-    from: 5
-    to: 100
-    step: 5
-    Layout.fillWidth: true
-  }
-  RuStepper {
-    id: guess
-    label: qsTr("Time to answer")
-    from: 5
-    to: 60
-    suffix: qsTr(" s")
-    Layout.fillWidth: true
-  }
-  Flow {
-    spacing: Theme.space4
-    Layout.fillWidth: true
-
-    RuCheck {
-      id: openingsCheck
-      text: qsTr("Openings")
-    }
-    RuCheck {
-      id: endingsCheck
-      text: qsTr("Endings")
-    }
-    RuCheck {
-      id: insertsCheck
-      text: qsTr("Inserts")
-    }
-  }
-  RuText {
-    id: songTypesError
-    visible: text.length > 0
-    kind: "meta"
-    color: Theme.danger
-    font.weight: Font.ExtraBold
-    Layout.fillWidth: true
-  }
-  RuText {
-    text: qsTr("Which songs")
-    kind: "meta"
-    Layout.fillWidth: true
-  }
   RuTabs {
-    id: selectionTabs
-    model: form.selectionNames
+    id: modeTabs
+    model: [qsTr("Basic"), qsTr("Advanced")]
     Layout.fillWidth: true
   }
-  RuText {
-    text: qsTr("Difficulty")
-    kind: "meta"
-    Layout.fillWidth: true
-  }
-  Flow {
-    spacing: Theme.space4
+
+  ColumnLayout {
+    id: basic
+    visible: modeTabs.currentIndex === 0
+    spacing: Theme.space3
     Layout.fillWidth: true
 
-    Repeater {
-      model: form.levelIds
+    RuText {
+      text: qsTr("* required")
+      kind: "meta"
+      Layout.fillWidth: true
+    }
 
-      delegate: RuCheck {
-        required property int index
-        required property string modelData
+    SettingsGroup {
+      title: qsTr("Room")
+      Layout.fillWidth: true
 
-        text: form.levelNames[index]
-        checked: form.levelsOn[modelData] === true
-        onToggled: {
-          const on = Object.assign({}, form.levelsOn)
-          on[modelData] = checked
-          form.levelsOn = on
+      RuField {
+        id: nameField
+        visible: form.editing || !soloCheck.checked
+        label: qsTr("Room name")
+        required: true
+        placeholderText: qsTr("e.g. Night openings")
+        maximumLength: 20
+        Layout.fillWidth: true
+        onTextChanged: error = ""
+      }
+      RuCheck {
+        id: soloCheck
+        visible: !form.editing
+        text: qsTr("Solo room: just you")
+        Layout.fillWidth: true
+      }
+      RuCheck {
+        id: privateCheck
+        visible: !form.editing && !soloCheck.checked
+        text: qsTr("Private room")
+        Layout.fillWidth: true
+      }
+      RuField {
+        id: passwordField
+        visible: !form.editing && !soloCheck.checked && privateCheck.checked
+        label: qsTr("Password")
+        required: true
+        echoMode: TextInput.Password
+        revealable: true
+        Layout.fillWidth: true
+        onTextChanged: error = ""
+      }
+      RuStepper {
+        id: players
+        visible: !soloCheck.checked
+        label: qsTr("Players")
+        from: 2
+        to: 40
+        Layout.fillWidth: true
+      }
+      RuStepper {
+        id: teams
+        visible: !soloCheck.checked
+        label: qsTr("Team size (1 is solo play)")
+        from: 1
+        to: 8
+        Layout.fillWidth: true
+      }
+    }
+
+    SettingsGroup {
+      title: qsTr("Songs")
+      Layout.fillWidth: true
+
+      RuStepper {
+        id: songs
+        label: qsTr("Number of songs")
+        from: 5
+        to: 100
+        step: 5
+        Layout.fillWidth: true
+        onMoved: form.basicEdited("")
+      }
+      RuStepper {
+        id: guess
+        label: qsTr("Time to answer")
+        from: 5
+        to: 60
+        suffix: qsTr(" s")
+        Layout.fillWidth: true
+        onMoved: form.basicEdited("guess")
+      }
+    }
+
+    SettingsGroup {
+      title: qsTr("Song types")
+      Layout.fillWidth: true
+
+      Flow {
+        spacing: Theme.space4
+        Layout.fillWidth: true
+
+        RuCheck {
+          id: openingsCheck
+          onToggled: form.basicEdited("types")
+          text: qsTr("Openings")
         }
+        RuCheck {
+          id: endingsCheck
+          onToggled: form.basicEdited("types")
+          text: qsTr("Endings")
+        }
+        RuCheck {
+          id: insertsCheck
+          onToggled: form.basicEdited("types")
+          text: qsTr("Inserts")
+        }
+      }
+      RuText {
+        id: songTypesError
+        visible: text.length > 0
+        kind: "meta"
+        color: Theme.danger
+        font.weight: Font.ExtraBold
+        Layout.fillWidth: true
+      }
+    }
+
+    SettingsGroup {
+      title: qsTr("Which songs")
+      Layout.fillWidth: true
+
+      RuTabs {
+        id: selectionTabs
+        model: form.selectionNames
+        Layout.fillWidth: true
+        onActivated: form.basicEdited("selection")
+      }
+    }
+
+    SettingsGroup {
+      title: qsTr("Difficulty")
+      Layout.fillWidth: true
+
+      Flow {
+        spacing: Theme.space4
+        Layout.fillWidth: true
+
+        Repeater {
+          model: form.levelIds
+
+          delegate: RuCheck {
+            required property int index
+            required property string modelData
+
+            text: form.levelNames[index]
+            checked: form.levelsOn[modelData] === true
+            onToggled: {
+              const on = Object.assign({}, form.levelsOn)
+              on[modelData] = checked
+              form.levelsOn = on
+              form.basicEdited("difficulty")
+            }
+          }
+        }
+      }
+      RuText {
+        id: difficultyError
+        visible: text.length > 0
+        kind: "meta"
+        color: Theme.danger
+        font.weight: Font.ExtraBold
+        Layout.fillWidth: true
+      }
+    }
+
+    SettingsGroup {
+      title: qsTr("Scoring")
+      Layout.fillWidth: true
+
+      RuTabs {
+        id: scoringTabs
+        model: form.scoringNames
+        Layout.fillWidth: true
+      }
+      RuStepper {
+        id: lives
+        visible: form.scoreTypes[scoringTabs.currentIndex] === 4
+        label: qsTr("Lives")
+        from: 1
+        to: 5
+        Layout.fillWidth: true
+      }
+    }
+
+    SettingsGroup {
+      title: qsTr("Answering")
+      Layout.fillWidth: true
+
+      RuTabs {
+        id: answeringTabs
+        model: form.answerNames
+        Layout.fillWidth: true
+      }
+    }
+
+    SettingsGroup {
+      title: qsTr("Options")
+      Layout.fillWidth: true
+
+      RuCheck {
+        id: skipGuessing
+        text: qsTr("Skip guessing")
+        Layout.fillWidth: true
+      }
+      RuCheck {
+        id: skipReplay
+        text: qsTr("Skip results")
+        Layout.fillWidth: true
+      }
+      RuCheck {
+        id: quizJoin
+        text: qsTr("Late join")
+        Layout.fillWidth: true
+      }
+      RuCheck {
+        id: queueing
+        text: qsTr("Queueing")
+        Layout.fillWidth: true
+      }
+      RuCheck {
+        id: duplicates
+        text: qsTr("Duplicate shows")
+        Layout.fillWidth: true
+      }
+      RuCheck {
+        id: rebroadcast
+        text: qsTr("Include rebroadcast songs")
+        Layout.fillWidth: true
+      }
+      RuCheck {
+        id: dubSongs
+        text: qsTr("Include dub songs")
+        Layout.fillWidth: true
+      }
+      RuCheck {
+        id: fullRange
+        text: qsTr("Full song range")
+        Layout.fillWidth: true
       }
     }
   }
-  RuText {
-    id: difficultyError
-    visible: text.length > 0
-    kind: "meta"
-    color: Theme.danger
-    font.weight: Font.ExtraBold
-    Layout.fillWidth: true
-  }
 
-  RuText {
-    text: qsTr("Rules")
-    kind: "field"
-    Layout.fillWidth: true
-  }
-  RuText {
-    text: qsTr("Scoring")
-    kind: "meta"
-    Layout.fillWidth: true
-  }
-  RuTabs {
-    id: scoringTabs
-    model: form.scoringNames
-    Layout.fillWidth: true
-  }
-  RuStepper {
-    id: lives
-    visible: form.scoreTypes[scoringTabs.currentIndex] === 4
-    label: qsTr("Lives")
-    from: 1
-    to: 5
-    Layout.fillWidth: true
-  }
-  RuText {
-    text: qsTr("Answering")
-    kind: "meta"
-    Layout.fillWidth: true
-  }
-  RuTabs {
-    id: answeringTabs
-    model: form.answerNames
-    Layout.fillWidth: true
-  }
-  RuCheck {
-    id: skipGuessing
-    text: qsTr("Skip guessing")
-    Layout.fillWidth: true
-  }
-  RuCheck {
-    id: skipReplay
-    text: qsTr("Skip results")
-    Layout.fillWidth: true
-  }
-  RuCheck {
-    id: quizJoin
-    text: qsTr("Late join")
-    Layout.fillWidth: true
-  }
-  RuCheck {
-    id: queueing
-    text: qsTr("Queueing")
-    Layout.fillWidth: true
-  }
-  RuCheck {
-    id: duplicates
-    text: qsTr("Duplicate shows")
-    Layout.fillWidth: true
-  }
-  RuCheck {
-    id: rebroadcast
-    text: qsTr("Include rebroadcast songs")
-    Layout.fillWidth: true
-  }
-  RuCheck {
-    id: dubSongs
-    text: qsTr("Include dub songs")
-    Layout.fillWidth: true
-  }
-  RuCheck {
-    id: fullRange
-    text: qsTr("Full song range")
+  AdvancedSettingsForm {
+    id: advanced
+    visible: modeTabs.currentIndex === 1
+    songCount: songs.value
     Layout.fillWidth: true
   }
 }

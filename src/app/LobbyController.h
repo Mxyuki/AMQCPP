@@ -95,6 +95,8 @@ public:
   Q_INVOKABLE QVariantMap settingsForm() const;
   // Sends the changes to the room. Returns what is wrong with the new settings, or nothing.
   Q_INVOKABLE QVariantMap changeSettings(const QVariantMap &form);
+  // Turns the room into a community quiz room playing that quiz (0 keeps the one picked).
+  Q_INVOKABLE void useCommunityQuiz(int quizId);
   Q_INVOKABLE void kick(const QString &playerName);
   Q_INVOKABLE void promote(const QString &playerName);
 

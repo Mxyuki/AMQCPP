@@ -56,6 +56,13 @@ void AmqSession::continueAlreadyOnline() {
 void AmqSession::getJson(const QString &path, const QUrlQuery &query,
                          std::function<void(const QJsonDocument &)> onSuccess,
                          std::function<void(const QString &)> onFailure) {
+  get(path, query, [onSuccess = std::move(onSuccess)](const QByteArray &body) {
+    onSuccess(QJsonDocument::fromJson(body));
+  }, std::move(onFailure));
+}
+
+void AmqSession::get(const QString &path, const QUrlQuery &query, std::function<void(const QByteArray &)> onSuccess,
+                     std::function<void(const QString &)> onFailure) {
   QUrl url = endpoint(path);
   url.setQuery(query);
   QNetworkReply *reply = m_network.get(QNetworkRequest(url));
@@ -66,7 +73,7 @@ void AmqSession::getJson(const QString &path, const QUrlQuery &query,
               onFailure(describeFailure(reply));
               return;
             }
-            onSuccess(QJsonDocument::fromJson(reply->readAll()));
+            onSuccess(reply->readAll());
           });
 }
 

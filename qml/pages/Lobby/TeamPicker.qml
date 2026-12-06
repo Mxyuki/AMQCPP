@@ -15,7 +15,6 @@ RuPopup {
   width: Math.min(360, Overlay.overlay ? Overlay.overlay.width - 2 * Theme.space3 : 360)
   height: Math.min(Overlay.overlay ? Overlay.overlay.height * 0.7 : 480, content.implicitHeight + 2 * padding)
   padding: Theme.space4
-  margins: Theme.space3
 
   background: RuSurface {
     radius: Theme.radiusSticker

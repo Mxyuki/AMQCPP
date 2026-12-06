@@ -1,6 +1,8 @@
 #include "AmqController.h"
 
+#include <QClipboard>
 #include <QFile>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -16,6 +18,8 @@ constexpr auto DefaultServer = "https://animemusicquiz.com";
 constexpr auto CommandCatalogResource = ":/qt/qml/Amq/assets/commands.json";
 constexpr auto AlertMessage = "alert";
 constexpr auto PopoutMessage = "popout message";
+// The first server test waits for the start-up downloads (avatars, lists) to end, so they don't slow it down.
+constexpr int ServerTestDelayMs = 15000;
 
 QString toCompactJson(const QJsonValue &value) {
   if (value.isString())
@@ -34,8 +38,19 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
       m_friendsController(m_roomBrowser.model()),
       m_messages(m_friendsController.model()),
       m_customQuizzes(&m_session),
+      m_library(&m_session),
+      m_training(&m_library, &m_history),
       m_accounts(vaultPath) {
   loadCommandCatalog();
+  m_serverTestDelay.setSingleShot(true);
+  m_serverTestDelay.setInterval(ServerTestDelayMs);
+  // A song playing would share the bandwidth: the test waits until the player is out of rooms.
+  connect(&m_serverTestDelay, &QTimer::timeout, this, [this] {
+    if (m_roomBrowser.inRoom())
+      m_serverTestDelay.start();
+    else
+      m_mediaServers.testOnce();
+  });
   connect(&m_roomBrowser, &RoomBrowser::commandRequested, this, &AmqController::transmit);
   connect(&m_friendsController, &FriendsController::commandRequested, this, &AmqController::transmit);
   connect(&m_messages, &MessagesController::commandRequested, this, &AmqController::transmit);
@@ -44,12 +59,18 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
   connect(&m_customQuizzes, &CustomQuizController::commandRequested, this, &AmqController::transmit);
   connect(&m_quizController, &QuizController::commandRequested, this, &AmqController::transmit);
   connect(&m_settingsController, &UserSettingsController::commandRequested, this, &AmqController::transmit);
+  connect(&m_library, &LibraryController::commandRequested, this, &AmqController::transmit);
+  connect(&m_quizController, &QuizController::songRevealed, &m_library, &LibraryController::recordReveal);
+  connect(this, &AmqController::connectedChanged, this, [this] { m_library.setOnline(connected()); });
   connect(&m_roomBrowser, &RoomBrowser::hostRequested, &m_presets, &HostPresetsController::rememberLast);
   connect(&m_lobbyController, &LobbyController::settingsRequested, &m_presets, &HostPresetsController::rememberLast);
   connect(&m_settingsController, &UserSettingsController::changed, this, [this] {
     m_quizController.setAutoSkip(m_settingsController.autoSkipGuess(), m_settingsController.autoSkipReplay());
+    const auto &statuses = m_settingsController.values().statuses;
+    m_library.setIncludedStatuses(QList<bool>(statuses.begin(), statuses.end()));
   });
   connect(&m_quizController, &QuizController::gameRecorded, &m_history, &HistoryController::add);
+  connectTraining();
   connect(&m_lobbyController, &LobbyController::gameStarting, this, [this](const QJsonObject &starting) {
     m_quizController.setRoomName(m_lobbyController.roomName());
     m_quizController.begin(starting, m_lobbyController.isSpectator(), m_lobbyController.isHost(),
@@ -95,6 +116,7 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
     m_customQuizzes.reset();
     m_quizController.reset();
     m_settingsController.reset();
+    m_training.reset();
     dismissNotice();
     setStatus(tr("Disconnected"), false);
     emit connectedChanged();
@@ -226,6 +248,8 @@ void AmqController::handleLogin(const QJsonObject &login) {
   }
   setAvatar(Avatar::fromJson(login.value("avatar").toObject().value("avatar").toObject()));
   m_quizController.requestNames();
+  if (!m_replaying)
+    m_serverTestDelay.start();
 }
 
 void AmqController::setAvatar(const Avatar &avatar) {
@@ -284,6 +308,8 @@ void AmqController::handleEvent(const QString &name, const QJsonArray &arguments
     m_customQuizzes.handleCommand(command, data);
     m_quizController.handleCommand(command, data);
     m_settingsController.handleCommand(command, data);
+    m_library.handleCommand(command, data);
+    m_training.handleCommand(command, data);
     const QJsonObject fields = data.toObject();
     if (command == QLatin1String(AlertMessage))
       showServerAlert(serverStrings().translate(fields.value("title").toString()),
@@ -295,6 +321,16 @@ void AmqController::handleEvent(const QString &name, const QJsonArray &arguments
     return;
   }
   record(name, toCompactJson(arguments.size() == 1 ? arguments.first() : QJsonValue(arguments)));
+}
+
+void AmqController::copyText(const QString &text) {
+  QGuiApplication::clipboard()->setText(text);
+}
+
+bool AmqController::saveText(const QUrl &file, const QString &text) {
+  QFile output(file.isLocalFile() ? file.toLocalFile() : file.toString());
+  const QByteArray bytes = text.toUtf8();
+  return output.open(QIODevice::WriteOnly | QIODevice::Truncate) && output.write(bytes) == bytes.size();
 }
 
 void AmqController::dismissNotice() {
@@ -313,4 +349,15 @@ void AmqController::showServerAlert(const QString &title, const QString &text) {
   m_noticeTitle = title;
   m_noticeText = text;
   emit noticeChanged();
+}
+
+// Training runs are custom quizzes the app saves, hosts and refreshes itself.
+void AmqController::connectTraining() {
+  connect(&m_training, &TrainingController::commandRequested, this, &AmqController::transmit);
+  connect(&m_quizController, &QuizController::songRevealed, &m_training, &TrainingController::recordReveal);
+  connect(&m_quizController, &QuizController::gameRecorded, &m_training, &TrainingController::finishGame);
+  connect(&m_lobbyController, &LobbyController::ended, &m_training, &TrainingController::leaveRoom);
+  connect(&m_training, &TrainingController::hostRequested, &m_roomBrowser, &RoomBrowser::hostCustomQuiz);
+  connect(&m_training, &TrainingController::quizRefreshRequested, &m_lobbyController,
+          &LobbyController::useCommunityQuiz);
 }

@@ -2,6 +2,7 @@
 
 #include <QMultiHash>
 #include <QObject>
+#include <QTimer>
 #include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
@@ -18,12 +19,15 @@
 #include "FriendsController.h"
 #include "HistoryController.h"
 #include "HostPresetsController.h"
+#include "LibraryController.h"
 #include "LobbyController.h"
+#include "MediaServers.h"
 #include "MessagesController.h"
 #include "ProfileController.h"
 #include "QuizController.h"
 #include "RoomBrowser.h"
 #include "SocketIoClient.h"
+#include "TrainingController.h"
 #include "UpdateChecker.h"
 #include "UserSettingsController.h"
 
@@ -49,7 +53,10 @@ class AmqController : public QObject {
   Q_PROPERTY(UserSettingsController *settings READ settings CONSTANT)
   Q_PROPERTY(HostPresetsController *presets READ presets CONSTANT)
   Q_PROPERTY(HistoryController *history READ history CONSTANT)
+  Q_PROPERTY(LibraryController *library READ library CONSTANT)
+  Q_PROPERTY(TrainingController *training READ training CONSTANT)
   Q_PROPERTY(UpdateChecker *updates READ updates CONSTANT)
+  Q_PROPERTY(MediaServers *mediaServers READ mediaServers CONSTANT)
   Q_PROPERTY(QString noticeTitle READ noticeTitle NOTIFY noticeChanged)
   Q_PROPERTY(QString noticeText READ noticeText NOTIFY noticeChanged)
   Q_PROPERTY(QUrl avatarUrl READ avatarUrl NOTIFY avatarUrlChanged)
@@ -77,7 +84,10 @@ public:
   UserSettingsController *settings() { return &m_settingsController; }
   HostPresetsController *presets() { return &m_presets; }
   HistoryController *history() { return &m_history; }
+  LibraryController *library() { return &m_library; }
+  TrainingController *training() { return &m_training; }
   UpdateChecker *updates() { return &m_updates; }
+  MediaServers *mediaServers() { return &m_mediaServers; }
   QString noticeTitle() const { return m_noticeTitle; }
   QString noticeText() const { return m_noticeText; }
   QUrl avatarUrl() const { return m_avatar.headUrl(); }
@@ -94,6 +104,9 @@ public:
   Q_INVOKABLE QVariantMap sendCommand(const QString &type, const QString &command, const QVariantMap &values);
   Q_INVOKABLE void clearLog() { m_log.clear(); }
   Q_INVOKABLE void dismissNotice();
+  Q_INVOKABLE void copyText(const QString &text);
+  // Writes the text to a file the person picked (a content URL on Android); false when it couldn't.
+  Q_INVOKABLE bool saveText(const QUrl &file, const QString &text);
 
 signals:
   void statusChanged();
@@ -121,6 +134,7 @@ private:
   void record(const QString &name, const QString &payload);
   void handleEvent(const QString &name, const QJsonArray &arguments);
   void showServerAlert(const QString &title, const QString &text);
+  void connectTraining();
 
   AmqSession m_session;
   SocketIoClient m_socket;
@@ -137,7 +151,11 @@ private:
   UserSettingsController m_settingsController;
   HostPresetsController m_presets;
   HistoryController m_history;
+  LibraryController m_library;
+  TrainingController m_training;
   UpdateChecker m_updates;
+  MediaServers m_mediaServers;
+  QTimer m_serverTestDelay;
   Avatar m_avatar;
   AccountsModel m_accounts;
   std::optional<PendingAccount> m_pendingAccount;

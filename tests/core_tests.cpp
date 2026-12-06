@@ -23,6 +23,12 @@
 #include "Room.h"
 #include "SecretBox.h"
 #include "ServerText.h"
+#include "SettingCode.h"
+#include "SongImport.h"
+#include "SongInfo.h"
+#include "SongLibrary.h"
+#include "SongRecords.h"
+#include "TrainingDeck.h"
 #include "UserSettings.h"
 
 class CoreTests : public QObject {
@@ -72,6 +78,7 @@ private slots:
   void hostSettingsRejectWhatTheServerWouldRefuse();
   void hostSettingsBuildTheCompleteObject();
   void hostSettingsSendOnlyChanges();
+  void settingCodesMatchAmq();
   void hostSettingsOpenASoloRoomWithoutAName();
   void quizFollowsThePause();
   void serverTextTranslatesKeys();
@@ -83,6 +90,16 @@ private slots:
   void customQuizReadsTheBrowserEntry();
   void customQuizRoomNeedsANameOnlyWithOthers();
   void lobbyFollowsTheCustomQuiz();
+  void songInfoReadsTheReveal();
+  void gameHistoryReadsOldFilesAndExports();
+  void songRecordsKeepTheLastSoloAnswers();
+  void songLibraryReadsTheMasterList();
+  void songFilterNarrowsAndSorts();
+  void songFilterSearchesComposersAndArrangers();
+  void hostSettingsKeepTheAdvancedParts();
+  void songImportReadsAnisongDbAndExports();
+  void trainingDeckSchedulesLikeFlashCards();
+  void trainingDeckBuildsTheQuizAndKeepsItsState();
 };
 
 void CoreTests::aesMatchesFipsVector() {
@@ -324,13 +341,19 @@ void CoreTests::avatarBuildsHeadUrl() {
 void CoreTests::profileReadsStatsAndBadges() {
   const auto profile = PlayerProfile::fromJson(QJsonDocument::fromJson(R"({"name": "Aki", "level": 12,
     "creationDate": {"value": "06/10/2019", "hidden": false}, "songCount": {"value": 158935, "hidden": true},
-    "guessPercent": {"value": "75.17", "hidden": false}, "list": {"listUser": "Aki"},
-    "badges": [{"fileName": "b.webp", "slot": 2}, {"fileName": "a.webp", "slot": 1}]})").object());
+    "guessPercent": {"value": "75.17", "hidden": false},
+    "list": {"listId": 3, "listUser": "Aki Chan", "listUserUrl": "Aki Chan"},
+    "badges": [{"fileName": "b.webp", "slot": 7}, {"fileName": "a.webp", "slot": 1}]})").object());
   QCOMPARE(profile.level, 12);
   QCOMPARE(profile.songCount.value, QString("158935"));
   QVERIFY(profile.songCount.hidden);
-  QCOMPARE(profile.badges.first().fileName, QString("a.webp"));
-  QCOMPARE(profile.toVariantMap().value("badges").toList().size(), 2);
+  QCOMPARE(profile.listName(), QString("MyAnimeList"));
+  QCOMPARE(profile.listUrl(), QString("https://myanimelist.net/profile/Aki%20Chan"));
+  const QVariantMap shown = profile.toVariantMap();
+  QVERIFY(shown.value("centerBadge").toString().endsWith("a.webp"));
+  QCOMPARE(shown.value("leftBadges").toList().size(), 4);
+  QVERIFY(shown.value("rightBadges").toList().at(1).toString().endsWith("b.webp"));
+  QVERIFY(shown.value("rightBadges").toList().at(0).toString().isEmpty());
 }
 
 namespace {
@@ -721,6 +744,41 @@ void CoreTests::hostSettingsBuildTheCompleteObject() {
   QCOMPARE(solo.value("roomSize").toInt(), 8);
   QCOMPARE(solo.value("gameMode").toString(), QString("Solo"));
   QVERIFY(!solo.value("privateRoom").toBool());
+
+  const QJsonObject soloRoom{{"roomSize", 1}, {"gameMode", "Solo"}};
+  QCOMPARE(HostSettings::fromJson(soloRoom).toJson().value("roomSize").toInt(), HostSettings::MinPlayers);
+  QVERIFY(!HostSettings::fromJson(soloRoom).changesFrom(soloRoom).contains("roomSize"));
+}
+
+// The codes below come from AMQ's own settingSerilizer.js, run on the same settings.
+void CoreTests::settingCodesMatchAmq() {
+  const QString defaultCode =
+      "m080k1111111001130k000011100000000k11111111111100k011o000000f152143331110000k012r02i0a8c533a11002s011111011111"
+      "002s0111002s01a111111111102a111111111050017pr11hg1ka03-11111--";
+  QCOMPARE(SettingCode::encode(HostSettings::defaults().toJson()), defaultCode);
+  const auto defaults = SettingCode::decode(defaultCode);
+  QVERIFY(defaults);
+  QCOMPARE(HostSettings::fromJson(*defaults).toJson(), HostSettings::defaults().toJson());
+
+  const QString customCode =
+      "m0c191111111001130k000011100u0a000511111111111110f0a0u000000f152143331110000k012r02i0a8c533a11002s01111111111"
+      "10k140111002s01a111111111102a111111111050017pr01jk1k4121jp1ju03-11111031-0b42-";
+  const auto custom = SettingCode::decode(customCode);
+  QVERIFY(custom);
+  QCOMPARE(custom->value("roomSize").toInt(), 12);
+  QCOMPARE(custom->value("numberOfSongs").toInt(), 45);
+  QVERIFY(custom->value("songDifficulity").toObject().value("advancedOn").toBool());
+  QCOMPARE(custom->value("songType").toObject().value("advancedValue").toObject().value("openings").toInt(), 30);
+  QCOMPARE(custom->value("vintage").toObject().value("advancedValueList").toArray().size(), 1);
+  QCOMPARE(custom->value("tags").toArray().first().toObject().value("id").toInt(), 400);
+  QVERIFY(custom->value("guessTime").toObject().value("randomOn").toBool());
+  QCOMPARE(SettingCode::encode(*custom), customCode);
+  const QVariantMap form = HostSettings::fromJson(*custom).toVariant();
+  QCOMPARE(HostSettings::fromVariant(form, HostSettings::defaults()).toJson().value("tags"), custom->value("tags"));
+
+  QVERIFY(!SettingCode::decode("m0c1"));
+  QVERIFY(!SettingCode::decode("not a code"));
+  QVERIFY(!SettingCode::decode(""));
 }
 
 void CoreTests::hostSettingsSendOnlyChanges() {
@@ -777,8 +835,8 @@ void CoreTests::serverTextTranslatesKeys() {
 void CoreTests::userSettingsReadTheLogin() {
   const auto login = QJsonDocument::fromJson(R"({"malName": "aki", "malLastUpdate": "2026-11-02T10:00:00.000Z",
     "aniList": "", "kitsu": null, "animeOshi": "oshi",
-    "settings": {"voteSkipGuess": true, "voteSkipReplay": false, "useWatched": true, "useCompleted": true,
-                 "useOnHold": false, "useDropped": false, "usePlanning": true}})").object();
+    "settings": {"voteSkipGuess": 1, "voteSkipReplay": 0, "useWatched": 1, "useCompleted": true,
+                 "useOnHold": 0, "useDropped": false, "usePlanning": 1}})").object();
   const UserSettings settings = UserSettings::fromLogin(login);
   QVERIFY(settings.autoSkipGuess);
   QVERIFY(!settings.autoSkipReplay);
@@ -797,7 +855,10 @@ void CoreTests::userSettingsReadTheLogin() {
 void CoreTests::gameHistoryKeepsTheNewestGames() {
   GameHistory history;
   for (int index = 0; index < GameHistory::MaxGames + 2; ++index) {
-    GameHistory::Song song{"Anime", "Anime", "Song", "Artist", 1, 1, "Anime", index % 2 == 0};
+    SongInfo info;
+    info.animeEnglish = "Anime";
+    info.name = "Song";
+    GameHistory::Song song{info, "Anime", index % 2 == 0};
     history.add({QDateTime(QDate(2026, 1, 1), QTime(12, index % 60), QTimeZone::UTC),
                  QStringLiteral("Room %1").arg(index), {song, song}});
   }
@@ -899,6 +960,360 @@ void CoreTests::lobbyFollowsTheCustomQuiz() {
   lobby.apply("Room Settings Changed", {{"changes", QJsonObject{}}, {"communityMode", false}});
   QVERIFY(!lobby.communityMode);
   QVERIFY(lobby.customQuizName.isEmpty());
+}
+
+namespace {
+
+QJsonObject sampleSongInfo() {
+  return QJsonDocument::fromJson(R"({"annSongId": 11, "annId": 22, "animeNames": {"english": "Dogs", "romaji": "Inu"},
+    "songName": "Bark", "artist": "Pup", "type": 1, "typeNumber": 2, "animeType": "TV",
+    "vintage": {"data": {"year": 2011}, "key": "song_library.anime_entry.vintage.spring"}, "animeDifficulty": 26.22,
+    "siteIds": {"annId": 22, "malId": 33, "aniListId": 44, "kitsuId": 55},
+    "videoTargetMap": {"catbox": {"0": "a.mp3", "480": "b.webm", "720": "c.webm"}}})").object();
+}
+
+SongRecords::Play playOf(int annSongId, bool correct, int others, int minute) {
+  SongInfo song;
+  song.annSongId = annSongId;
+  song.animeEnglish = QStringLiteral("Anime %1").arg(annSongId);
+  return {song, QStringLiteral("Answer %1").arg(minute), correct, others, 2,
+          QDateTime(QDate(2026, 1, 1), QTime(12, minute), QTimeZone::UTC)};
+}
+
+QByteArray sampleMasterList() {
+  return R"({"masterListId": "2026-1",
+    "animeMap": {"1": {"annId": 1, "category": {"name": "TV"}, "year": 2011, "seasonId": 1,
+                       "mainNames": {"EN": "Dog Days", "JA": "Inu no Hibi"},
+                       "names": [{"language": "EN", "name": "Dog Days"}, {"language": "JA", "name": "Inu no Hibi"}],
+                       "songLinks": {"OP": [{"annSongId": 10, "songId": 100, "type": 1, "number": 1}],
+                                     "ED": [{"annSongId": 11, "songId": 101, "type": 2, "number": 1}], "INS": []}},
+                 "2": {"annId": 2, "category": {"name": "Movie"}, "year": 2020, "seasonId": 3,
+                       "mainNames": {"EN": "Cat Nights"}, "names": [{"language": "EN", "name": "Cat Nights"}],
+                       "songLinks": {"OP": [], "ED": [], "INS": [{"annSongId": 20, "songId": 200, "type": 3,
+                                                                  "number": 0}]}}},
+    "songMap": {"100": {"songId": 100, "name": "Presenter", "songArtistId": 1, "songGroupId": null,
+                        "composerArtistId": 2, "composerGroupId": null, "arrangerArtistId": null,
+                        "arrangerGroupId": 5},
+                "101": {"songId": 101, "name": "Night Walk", "songArtistId": null, "songGroupId": 5},
+                "200": {"songId": 200, "name": "Meow", "songArtistId": 2, "songGroupId": null}},
+    "artistMap": {"1": {"songArtistId": 1, "name": "Yui", "altNameLinks": [3]},
+                  "2": {"songArtistId": 2, "name": "Nana", "altNameLinks": []},
+                  "3": {"songArtistId": 3, "name": "Yui H.", "altNameLinks": [1]}},
+    "groupMap": {"5": {"groupId": 5, "name": "Pack", "altNameLinks": [], "artistMembers": [2], "groupMembers": [6]},
+                 "6": {"groupId": 6, "name": "Duo", "altNameLinks": [], "artistMembers": [1, 2],
+                       "groupMembers": [5]}}})";
+}
+
+}  // namespace
+
+void CoreTests::songInfoReadsTheReveal() {
+  const SongInfo song = SongInfo::fromReveal(sampleSongInfo());
+  QCOMPARE(song.annSongId, 11);
+  QCOMPARE(song.malId, 33);
+  QCOMPARE(song.season, 1);
+  QCOMPARE(song.year, 2011);
+  QCOMPARE(song.kindCode(), QString("OP2"));
+  QCOMPARE(song.files.value(SongInfo::LowVideo), QString("b.webm"));
+
+  const QJsonObject exported = song.toExportJson();
+  QCOMPARE(exported.value("links").toObject().value("mp3").toString(), QString("https://files.catbox.moe/a.mp3"));
+  QCOMPARE(exported.value("vintage").toString(), QString("Spring 2011"));
+  QCOMPARE(exported.value("animeLinks").toObject().value("myAnimeList").toString(),
+           QString("https://myanimelist.net/anime/33"));
+
+  const SongInfo reloaded = SongInfo::fromJson(song.toJson());
+  QCOMPARE(reloaded.files, song.files);
+  QCOMPARE(reloaded.kitsuId, 55);
+}
+
+void CoreTests::gameHistoryReadsOldFilesAndExports() {
+  const GameHistory old = GameHistory::fromJson(R"([{"played": "2026-01-01T12:00:00Z", "roomName": "Room",
+    "songs": [{"animeEnglish": "Dogs", "animeRomaji": "Inu", "name": "Bark", "artist": "Pup", "kind": 2,
+               "number": 1, "answer": "Dogs", "correct": true}]}])");
+  QCOMPARE(old.games().first().songs.first().info.name, QString("Bark"));
+  QCOMPARE(old.games().first().songs.first().info.annSongId, -1);
+
+  GameHistory::Game game{QDateTime(QDate(2026, 1, 1), QTime(12, 0), QTimeZone::UTC), "Solo",
+                         {{SongInfo::fromReveal(sampleSongInfo()), "Dogs", true}}, 1};
+  const QJsonObject exported = QJsonDocument::fromJson(GameHistory::exportJson({game})).object();
+  QCOMPARE(exported.value("format").toString(), QString("amq-client/games"));
+  const QJsonObject exportedGame = exported.value("games").toArray().first().toObject();
+  const QJsonObject song = exportedGame.value("songs").toArray().first().toObject();
+  QCOMPARE(song.value("annSongId").toInt(), 11);
+  QCOMPARE(song.value("songNumber").toInt(), 1);
+  QCOMPARE(song.value("links").toObject().value("720").toString(), QString("https://files.catbox.moe/c.webm"));
+  QVERIFY(song.value("correct").toBool());
+}
+
+void CoreTests::songRecordsKeepTheLastSoloAnswers() {
+  SongRecords records;
+  for (int minute = 0; minute < 7; ++minute)
+    records.add(playOf(1, minute % 2 == 0, 0, minute));
+  records.add(playOf(1, true, 3, 10));
+  records.add(playOf(1, false, 1, 11));
+  records.add(playOf(-1, true, 0, 12));
+
+  const SongRecords::Record *record = records.find(1);
+  QVERIFY(record);
+  QCOMPARE(records.records().size(), 1);
+  QCOMPARE(record->solo.plays, 7);
+  QCOMPARE(record->solo.correct, 4);
+  QCOMPARE(record->shared.plays, 2);
+  QCOMPARE(record->shared.correct, 1);
+  QCOMPARE(record->fewestOthers, 0);
+  QCOMPARE(record->answers.size(), SongRecords::KeptAnswers);
+  QCOMPARE(record->answers.first().text, QString("Answer 6"));
+  QCOMPARE(record->recentCorrect(), 3);
+  QCOMPARE(record->recentRate(), 60);
+
+  records.rememberFiles(2, {{SongInfo::Audio, "x.mp3"}});
+  const SongRecords reloaded = SongRecords::fromJson(records.toJson());
+  QCOMPARE(reloaded.find(1)->answers.size(), SongRecords::KeptAnswers);
+  QCOMPARE(reloaded.find(1)->shared.plays, 2);
+  QCOMPARE(reloaded.filesOf(2).value(SongInfo::Audio), QString("x.mp3"));
+
+  const QJsonObject exported = SongRecords::exportSong(record->song, record);
+  QCOMPARE(exported.value("lastAnswers").toArray().size(), SongRecords::KeptAnswers);
+  QCOMPARE(exported.value("withOthers").toObject().value("plays").toInt(), 2);
+}
+
+void CoreTests::songLibraryReadsTheMasterList() {
+  SongLibrary library = SongLibrary::fromMasterList(sampleMasterList());
+  QCOMPARE(library.masterId(), QString("2026-1"));
+  QCOMPARE(library.size(), 3);
+  const SongLibrary::Entry *ending = library.find(11);
+  QVERIFY(ending);
+  QCOMPARE(ending->song.artist, QString("Pack"));
+  QCOMPARE(ending->song.animeRomaji, QString("Inu no Hibi"));
+  QCOMPARE(ending->song.kindCode(), QString("ED1"));
+  QVERIFY(ending->artistSearch.contains("nana"));
+
+  SongRecords records;
+  records.add(playOf(99, true, 0, 1));
+  library.addMissing(records);
+  QCOMPARE(library.size(), 4);
+}
+
+void CoreTests::songFilterNarrowsAndSorts() {
+  SongLibrary library = SongLibrary::fromMasterList(sampleMasterList());
+  SongRecords records;
+  records.add(playOf(10, false, 0, 1));
+  records.add(playOf(10, false, 0, 2));
+  records.add(playOf(20, true, 4, 3));
+  const auto onList = [](int annId) { return annId == 1; };
+  const auto ids = [&library](const QList<qsizetype> &rows) {
+    QList<int> result;
+    for (qsizetype row : rows)
+      result.append(library.entries().at(row).song.annSongId);
+    return result;
+  };
+
+  SongFilter filter;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({20, 10, 11}));
+  filter.field = SongFilter::Field::Artist;
+  filter.text = "yui h";
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({10}));
+  filter.text = "nana";
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({20, 11}));
+
+  filter = {};
+  filter.played = SongFilter::Played::Played;
+  filter.sort = SongFilter::Sort::MostPlayed;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({10, 20}));
+  filter.company = SongFilter::Company::AtMost;
+  filter.maxOthers = 3;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({10}));
+
+  filter = {};
+  filter.maxRate = 40;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({10}));
+  filter = {};
+  filter.list = SongFilter::ListState::NotOnList;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({20}));
+  filter = {};
+  filter.inserts = false;
+  filter.endings = false;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({10}));
+
+  filter = {};
+  filter.maxMembers = 1;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({20, 10}));
+  filter.maxMembers = 2;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({20, 10, 11}));
+}
+
+void CoreTests::songFilterSearchesComposersAndArrangers() {
+  const SongLibrary library = SongLibrary::fromMasterList(sampleMasterList());
+  const SongRecords records;
+  const auto onList = [](int) { return false; };
+  const auto ids = [&library](const QList<qsizetype> &rows) {
+    QList<int> result;
+    for (qsizetype row : rows)
+      result.append(library.entries().at(row).song.annSongId);
+    return result;
+  };
+  QCOMPARE(library.find(10)->song.composer, QString("Nana"));
+  QCOMPARE(library.find(10)->song.arranger, QString("Pack"));
+  SongFilter filter;
+  filter.text = "nana";
+  filter.field = SongFilter::Field::Composer;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({10}));
+  filter.field = SongFilter::Field::Artist;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({20, 11}));
+  filter.text = "pack";
+  filter.field = SongFilter::Field::Arranger;
+  QCOMPARE(ids(filter.apply(library, records, onList)), QList<int>({10}));
+}
+
+void CoreTests::hostSettingsKeepTheAdvancedParts() {
+  const HostSettings base = HostSettings::defaults();
+  const HostSettings mix = HostSettings::fromVariant({{"songSelection", 2}}, base);
+  QCOMPARE(mix.watchedCount, 16);
+  QCOMPARE(mix.unwatchedCount, 4);
+  QVERIFY(!mix.selectionAdvanced);
+
+  const QVariantList periods{QVariantMap{{"yearFrom", 2010}, {"yearTo", 2005}, {"seasonFrom", 1}, {"seasonTo", 2}}};
+  const HostSettings advanced = HostSettings::fromVariant(
+      {{"roomName", "Night"}, {"selectionAdvanced", true}, {"watchedCount", 10}, {"unwatchedCount", 5}, {"randomWatchedCount", 5},
+       {"typesAdvanced", true}, {"openingCount", 5}, {"insertCount", 3}, {"randomTypeCount", 12},
+       {"difficultyAdvanced", true}, {"difficultyFrom", 60}, {"difficultyTo", 20}, {"difficulty", QStringList()},
+       {"periods", periods}, {"movie", false}},
+      base);
+  QVERIFY(advanced.validate().isEmpty());
+  const QJsonObject json = advanced.toJson();
+  const QJsonObject selection = json.value("songSelection").toObject().value("advancedValue").toObject();
+  QCOMPARE(selection.value("unwatched").toInt(), 5);
+  // Inserts are unticked by default: their count goes to the random share.
+  const QJsonObject types = json.value("songType").toObject().value("advancedValue").toObject();
+  QCOMPARE(types.value("openings").toInt(), 5);
+  QCOMPARE(types.value("inserts").toInt(), 0);
+  QCOMPARE(types.value("random").toInt(), 15);
+  const QJsonObject difficulty = json.value("songDifficulity").toObject();
+  QVERIFY(difficulty.value("advancedOn").toBool());
+  QCOMPARE(difficulty.value("advancedValue").toArray(), QJsonArray({20, 60}));
+  const QJsonArray periodList = json.value("vintage").toObject().value("advancedValueList").toArray();
+  QCOMPARE(periodList.size(), 1);
+  QCOMPARE(periodList.first().toObject().value("years").toArray(), QJsonArray({2005, 2010}));
+  QVERIFY(!json.value("type").toObject().value("movie").toBool());
+
+  const HostSettings reread = HostSettings::fromJson(json);
+  QVERIFY(reread.selectionAdvanced);
+  QVERIFY(reread.typesAdvanced);
+  QCOMPARE(reread.watchedCount, 10);
+  QCOMPARE(reread.periods.size(), 1);
+  QVERIFY(!HostSettings::fromJson(mix.toJson()).selectionAdvanced);
+
+  const HostSettings wrong =
+      HostSettings::fromVariant({{"selectionAdvanced", true}, {"watchedCount", 3}, {"tv", false}, {"movie", false},
+                                 {"ova", false}, {"ona", false}, {"special", false}},
+                                base);
+  QVERIFY(wrong.validate().contains("selectionCounts"));
+  QVERIFY(wrong.validate().contains("animeTypes"));
+}
+
+void CoreTests::songImportReadsAnisongDbAndExports() {
+  const QByteArray anisongDb = R"([{"annId": 269, "annSongId": 744, "animeENName": "Vandread",
+      "animeJPName": "Vandread", "animeVintage": "Fall 2000", "animeType": "TV",
+      "linked_ids": {"myanimelist": 180, "anilist": 180, "kitsu": 157}, "songType": "Opening 1",
+      "songName": "TRUST", "songArtist": "Salia", "songComposer": "Yasunori Iwasaki", "songDifficulty": 31,
+      "HQ": "hxojwp.webm", "MQ": null, "audio": "xlae1r.mp3"},
+      {"annSongId": 6296, "songType": "Insert Song", "songName": "Amai Yume"}, {"songName": "no id"}])";
+  const QList<SongInfo> songs = SongImport::parse(anisongDb);
+  QCOMPARE(songs.size(), 2);
+  QCOMPARE(songs.first().annSongId, 744);
+  QCOMPARE(songs.first().kindCode(), QString("OP1"));
+  QCOMPARE(songs.first().season, 3);
+  QCOMPARE(songs.first().year, 2000);
+  QCOMPARE(songs.first().composer, QString("Yasunori Iwasaki"));
+  QCOMPARE(songs.first().files.value(SongInfo::HighVideo), QString("hxojwp.webm"));
+  QVERIFY(!songs.first().files.contains(SongInfo::LowVideo));
+  QCOMPARE(songs.last().kind, int(SongInfo::Insert));
+
+  const GameHistory::Game game{QDateTime::currentDateTimeUtc(), "Solo",
+                               {{SongInfo::fromReveal(sampleSongInfo()), "", true}}};
+  const QList<SongInfo> exported = SongImport::parse(GameHistory::exportJson({game}));
+  QCOMPARE(exported.size(), 1);
+  QCOMPARE(exported.first().annSongId, 11);
+  QCOMPARE(exported.first().files.value(SongInfo::HighVideo), QString("c.webm"));
+  QCOMPARE(exported.first().kindCode(), QString("OP2"));
+
+  QCOMPARE(SongImport::parse("[5, 6]").size(), 2);
+  QVERIFY(SongImport::parse("{}").isEmpty());
+}
+
+void CoreTests::trainingDeckSchedulesLikeFlashCards() {
+  TrainingDeck deck;
+  deck.newPerDay = 2;
+  SongInfo first, second, third;
+  first.annSongId = 1;
+  second.annSongId = 2;
+  third.annSongId = 3;
+  QCOMPARE(deck.add({first, second, third, first}), 3);
+
+  const QDateTime day0(QDate(2026, 3, 2), QTime(20, 0));
+  QCOMPARE(deck.nextRun(day0), QList<int>({1, 2}));
+  deck.review(1, true, day0);
+  deck.review(2, false, day0);
+  QCOMPARE(deck.nextRun(day0), QList<int>({2}));
+  QCOMPARE(deck.due(day0).newCards, 0);
+  QCOMPARE(deck.due(day0).learning, 1);
+
+  const QDateTime day1 = day0.addDays(1);
+  QCOMPARE(deck.nextRun(day1), QList<int>({2, 1, 3}));
+  deck.review(1, true, day1);
+  QCOMPARE(deck.find(1)->intervalDays, 3);
+  deck.review(1, false, day1.addDays(3));
+  QCOMPARE(deck.find(1)->lapses, 1);
+  QCOMPARE(deck.find(1)->state, TrainingDeck::State::Learning);
+  QVERIFY(deck.find(1)->ease < TrainingDeck::StartEase);
+
+  // A song always guessed still comes back within the longest wait.
+  QDateTime when = day1;
+  for (int i = 0; i < 20; ++i) {
+    deck.review(3, true, when);
+    when = deck.find(3)->due;
+  }
+  QCOMPARE(deck.find(3)->intervalDays, TrainingDeck::MaxIntervalDays);
+
+  deck.runSize = 1;
+  QCOMPARE(deck.nextRun(day1.addDays(3)).size(), 1);
+  const TrainingDeck::Stats stats = deck.stats();
+  QCOMPARE(stats.total, 3);
+  QCOMPARE(stats.mature, 1);
+  QVERIFY(stats.retention > 0);
+}
+
+void CoreTests::trainingDeckBuildsTheQuizAndKeepsItsState() {
+  const QJsonObject save = TrainingDeck::quizSave("Openings", {30, 10, 20});
+  const QJsonObject rules = save.value("ruleBlocks").toArray().first().toObject();
+  QVERIFY(!rules.value("randomOrder").toBool());
+  QCOMPARE(rules.value("songCount").toInt(), 3);
+  QCOMPARE(rules.value("blocks").toArray().at(1).toObject().value("annSongId").toInt(), 10);
+
+  TrainingDecks decks;
+  TrainingDeck &deck = decks.create("Openings", QDateTime::currentDateTime());
+  SongInfo song;
+  song.annSongId = 7;
+  song.name = "Song";
+  deck.add({song});
+  decks.quizId = 99;
+  deck.review(7, true, QDateTime::currentDateTime());
+  const QString id = deck.id;
+
+  TrainingDecks reread = TrainingDecks::fromJson(decks.toJson());
+  const TrainingDeck *copy = reread.find(id);
+  QVERIFY(copy);
+  QCOMPARE(reread.quizId, 99);
+  QCOMPARE(copy->find(7)->state, TrainingDeck::State::Review);
+  QCOMPARE(copy->find(7)->song.name, QString("Song"));
+  reread.remove(id);
+  QVERIFY(reread.decks().isEmpty());
+
+  const TrainingDecks older = TrainingDecks::fromJson(R"([{"id": "a", "name": "A", "quizId": 5},
+                                                         {"id": "b", "name": "B", "quizId": 6}])");
+  QCOMPARE(older.decks().size(), 2);
+  QCOMPARE(older.quizId, 5);
+  QCOMPARE(older.staleQuizIds, QList<int>({6}));
 }
 
 QTEST_APPLESS_MAIN(CoreTests)

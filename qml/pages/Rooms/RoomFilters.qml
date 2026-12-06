@@ -20,13 +20,12 @@ RuPopup {
   }
 
   padding: Theme.space4
-  margins: Theme.space3
 
   background: RuSurface {
     radius: Theme.radiusSticker
   }
 
-  contentItem: ColumnLayout {
+  contentItem: RuPopupBody {
     spacing: Theme.space2
 
     RuText {

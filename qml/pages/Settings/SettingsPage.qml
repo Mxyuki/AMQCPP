@@ -60,6 +60,10 @@ Item {
           LanguageSettings {
             Layout.fillWidth: true
           }
+          MediaServerSettings {
+            servers: page.amq.mediaServers
+            Layout.fillWidth: true
+          }
         }
       }
       RuFlickable {

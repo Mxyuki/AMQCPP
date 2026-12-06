@@ -40,6 +40,8 @@ public:
   Q_INVOKABLE void dismissError();
   // Opens a room with these settings. Returns what is wrong with them, or nothing when the request was sent.
   Q_INVOKABLE QVariantMap host(const QVariantMap &form);
+  // The form as it will be sent: the advanced parts that follow the basic form get its numbers.
+  Q_INVOKABLE QVariantMap settled(const QVariantMap &form) const;
   // Opens a room playing a custom quiz, named after the quiz when solo. Same return as host().
   Q_INVOKABLE QVariantMap hostCustomQuiz(const QVariantMap &form, const QString &quizName);
   Q_INVOKABLE QVariantList describe(int roomId) const;

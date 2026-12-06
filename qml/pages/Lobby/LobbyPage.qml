@@ -97,9 +97,8 @@ Item {
             }
           }
         }
-        // The settings form only knows standard rooms: saving it would turn a custom quiz room back into one.
         RuButton {
-          visible: page.lobby.isHost && !page.lobby.started && !page.lobby.communityMode
+          visible: page.lobby.isHost && !page.lobby.started
           iconOnly: true
           iconName: "settings"
           accessibleName: qsTr("Room settings")

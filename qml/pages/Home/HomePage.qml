@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Amq
 
-// The first page after signing in: who is online, what to do next, what is coming.
+// The first page after signing in: who is online and what to do next.
 Item {
   id: page
 
@@ -17,6 +17,8 @@ Item {
   signal customQuizRequested
   signal openDeveloperTools
   signal historyRequested
+  signal libraryRequested
+  signal trainingRequested
 
   RuFlickable {
     id: scroller
@@ -109,6 +111,16 @@ Item {
               onClicked: page.customQuizRequested()
             }
             RuButton {
+              text: qsTr("Training")
+              iconName: "calendar"
+              onClicked: page.trainingRequested()
+            }
+            RuButton {
+              text: qsTr("Library")
+              iconName: "music"
+              onClicked: page.libraryRequested()
+            }
+            RuButton {
               text: qsTr("History")
               iconName: "history"
               onClicked: page.historyRequested()
@@ -125,28 +137,6 @@ Item {
           y: Theme.space4
           size: 26
           visible: !page.compact
-        }
-      }
-
-      RuText {
-        text: qsTr("Coming soon")
-        kind: "heading"
-        Layout.fillWidth: true
-      }
-      GridLayout {
-        columns: page.compact ? 1 : 2
-        columnSpacing: Theme.space4
-        rowSpacing: Theme.space4
-        Layout.fillWidth: true
-        Layout.rightMargin: Theme.shadow
-
-        HomeCard {
-          iconName: "music"
-          title: qsTr("Song library")
-          note: qsTr("Anime and songs.")
-          tilt: 0.8
-          Layout.fillWidth: true
-          Layout.preferredWidth: 1
         }
       }
     }

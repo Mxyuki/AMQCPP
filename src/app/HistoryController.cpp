@@ -16,9 +16,10 @@ QString historyPath() {
 }
 
 QVariantMap songToVariant(const GameHistory::Song &song) {
-  return {{"animeEnglish", song.animeEnglish}, {"animeRomaji", song.animeRomaji}, {"name", song.name},
-          {"artist", song.artist},             {"kind", song.kind},               {"number", song.number},
-          {"answer", song.answer},             {"correct", song.correct}};
+  const SongInfo &info = song.info;
+  return {{"annSongId", info.annSongId}, {"animeEnglish", info.animeEnglish}, {"animeRomaji", info.animeRomaji},
+          {"name", info.name},           {"artist", info.artist},             {"kind", info.kind},
+          {"number", info.number},       {"answer", song.answer},             {"correct", song.correct}};
 }
 
 }  // namespace
@@ -50,6 +51,13 @@ void HistoryController::clear() {
   emit changed();
 }
 
+QString HistoryController::exportText(int index) const {
+  const QList<GameHistory::Game> &games = m_history.games();
+  if (index >= games.size())
+    return {};
+  return QString::fromUtf8(GameHistory::exportJson(index < 0 ? games : QList<GameHistory::Game>{games.at(index)}));
+}
+
 void HistoryController::add(const GameHistory::Game &game) {
   m_history.add(game);
   store();
@@ -61,4 +69,13 @@ void HistoryController::store() const {
   QFile file(historyPath());
   if (file.open(QIODevice::WriteOnly))
     file.write(m_history.toJson());
+}
+
+QList<SongInfo> HistoryController::songsOf(int gameIndex) const {
+  QList<SongInfo> songs;
+  if (gameIndex < 0 || gameIndex >= m_history.games().size())
+    return songs;
+  for (const GameHistory::Song &song : m_history.games().at(gameIndex).songs)
+    songs.append(song.info);
+  return songs;
 }

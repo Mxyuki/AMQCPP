@@ -16,13 +16,12 @@ RuPopup {
 
   width: Math.min(340, Overlay.overlay ? Overlay.overlay.width - 2 * Theme.space3 : 340)
   padding: Theme.space4
-  margins: Theme.space3
 
   background: RuSurface {
     radius: Theme.radiusSticker
   }
 
-  contentItem: ColumnLayout {
+  contentItem: RuPopupBody {
     spacing: Theme.space3
 
     RuText {

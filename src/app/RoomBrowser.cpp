@@ -86,6 +86,10 @@ QVariantMap RoomBrowser::host(const QVariantMap &form) {
   return {};
 }
 
+QVariantMap RoomBrowser::settled(const QVariantMap &form) const {
+  return HostSettings::fromVariant(form, HostSettings::defaults()).toVariant();
+}
+
 QVariantMap RoomBrowser::hostCustomQuiz(const QVariantMap &form, const QString &quizName) {
   if (joining())
     return {};

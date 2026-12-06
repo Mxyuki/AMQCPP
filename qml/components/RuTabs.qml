@@ -1,12 +1,22 @@
 import QtQuick
 import Amq
 
-// Switches between views of the same object. model is a list of titles.
+// Switches between views of the same object. model is a list of titles; activated tells a pick by the person
+// from a change of currentIndex made in code.
 Flow {
   id: tabs
 
   property var model: []
   property int currentIndex: 0
+
+  signal activated(int index)
+
+  function pick(index) {
+    if (index === currentIndex)
+      return
+    currentIndex = index
+    activated(index)
+  }
 
   spacing: Theme.space2
 
@@ -27,10 +37,10 @@ Flow {
       Accessible.role: Accessible.PageTab
       Accessible.name: modelData
       Accessible.selected: selected
-      Keys.onReturnPressed: tabs.currentIndex = index
-      Keys.onSpacePressed: tabs.currentIndex = index
-      Keys.onLeftPressed: tabs.currentIndex = Math.max(0, index - 1)
-      Keys.onRightPressed: tabs.currentIndex = Math.min(tabs.model.length - 1, index + 1)
+      Keys.onReturnPressed: tabs.pick(index)
+      Keys.onSpacePressed: tabs.pick(index)
+      Keys.onLeftPressed: tabs.pick(Math.max(0, index - 1))
+      Keys.onRightPressed: tabs.pick(Math.min(tabs.model.length - 1, index + 1))
 
       RuSurface {
         anchors.fill: parent
@@ -61,7 +71,7 @@ Flow {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: tabs.currentIndex = tab.index
+        onClicked: tabs.pick(tab.index)
       }
     }
   }

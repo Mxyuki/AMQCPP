@@ -18,6 +18,11 @@ ColumnLayout {
   readonly property real fraction: timing ? Math.min(1, quiz.secondsLeft / quiz.guessSeconds) : 0
 
   spacing: Theme.space2
+  // The popups sit on the overlay: they would stay over the next page.
+  onVisibleChanged: if (!visible) {
+    scores.close()
+    playback.close()
+  }
 
   RowLayout {
     spacing: Theme.space2

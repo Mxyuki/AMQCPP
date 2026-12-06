@@ -32,6 +32,7 @@ public:
   void setAutoSkipReplay(bool on);
   QVariantList lists() const;
   QVariantList statuses() const;
+  const UserSettings &values() const { return m_settings; }
   int updatingSite() const { return m_updatingSite; }
   QString listMessage() const { return m_listMessage; }
   bool listMessageIsError() const { return m_listMessageIsError; }

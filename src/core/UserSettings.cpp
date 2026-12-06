@@ -35,19 +35,24 @@ constexpr auto StatusCommandPrefix = "update use list entry ";
 constexpr auto DateEventSuffix = " update";
 constexpr QChar TimeSeparator = QLatin1Char('T');
 
+// AMQ sends these flags as 1 and 0, and as true and false once changed.
+bool flagOf(const QJsonValue &value) {
+  return value.isBool() ? value.toBool() : value.toInt() != 0;
+}
+
 }  // namespace
 
 UserSettings UserSettings::fromLogin(const QJsonObject &login) {
   UserSettings result;
   const QJsonObject settings = login.value("settings").toObject();
-  result.autoSkipGuess = settings.value("voteSkipGuess").toBool();
-  result.autoSkipReplay = settings.value("voteSkipReplay").toBool();
+  result.autoSkipGuess = flagOf(settings.value("voteSkipGuess"));
+  result.autoSkipReplay = flagOf(settings.value("voteSkipReplay"));
   for (int site = 0; site < SiteCount; ++site) {
     result.lists[site] = {login.value(QLatin1String(Sites[site].nameKey)).toString(),
                           dateOnly(login.value(QLatin1String(Sites[site].dateKey)).toString())};
   }
   for (int status = 0; status < StatusCount; ++status)
-    result.statuses[status] = settings.value(QLatin1String(Statuses[status].settingKey)).toBool();
+    result.statuses[status] = flagOf(settings.value(QLatin1String(Statuses[status].settingKey)));
   return result;
 }
 

@@ -2,13 +2,18 @@ import QtQuick
 import QtQuick.Layouts
 import Amq
 
-// One past game: when, where and your score; tap it to list every song with your answer.
+// One past game: when, where and your score; tap it to list every song with your answer, open a song, or export
+// the game.
 RuSurface {
   id: card
 
+  required property AmqController amq
   required property var game
+  required property int index
 
   property bool expanded: false
+
+  signal songRequested(int annSongId)
 
   implicitHeight: body.implicitHeight + 2 * Theme.space4
 
@@ -48,6 +53,11 @@ RuSurface {
         name: card.expanded ? "chevron-down" : "chevron-right"
         size: 18
       }
+
+      TapHandler {
+        cursorShape: Qt.PointingHandCursor
+        onTapped: card.expanded = !card.expanded
+      }
     }
 
     Repeater {
@@ -58,12 +68,16 @@ RuSurface {
 
         song: modelData
         Layout.fillWidth: true
+        onClicked: card.songRequested(modelData.annSongId)
       }
     }
-  }
-  MouseArea {
-    anchors.fill: parent
-    cursorShape: Qt.PointingHandCursor
-    onClicked: card.expanded = !card.expanded
+    ExportButton {
+      id: exportButton
+      visible: card.expanded
+      amq: card.amq
+      fileName: "amq-game.json"
+      Layout.alignment: Qt.AlignRight
+      onExportRequested: file => exportButton.deliver(file, card.amq.history.exportText(card.index))
+    }
   }
 }

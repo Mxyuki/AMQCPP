@@ -129,11 +129,20 @@ QVariantMap LobbyController::changeSettings(const QVariantMap &form) {
   if (!errors.isEmpty())
     return errors;
   const QJsonObject changes = wanted.changesFrom(m_lobby->settings);
-  if (changes.isEmpty())
+  if (changes.isEmpty() && !communityMode())
     return {};
   request(QStringLiteral("change game settings"), {{"settingChanges", changes}, {"communityMode", false}});
   emit settingsRequested(wanted.toJson());
   return {};
+}
+
+void LobbyController::useCommunityQuiz(int quizId) {
+  if (!m_lobby || !isHost())
+    return;
+  if (!communityMode())
+    request(QStringLiteral("change game settings"), {{"settingChanges", QJsonObject()}, {"communityMode", true}});
+  if (quizId > 0)
+    request(QStringLiteral("select custom quiz"), {{"quizId", quizId}});
 }
 
 void LobbyController::kick(const QString &playerName) {

@@ -142,13 +142,14 @@ Popup {
           value: dialog.ready ? dialog.statText(dialog.profile.creationDate) : ""
         }
         ProfileStat {
-          label: qsTr("Anime list")
+          label: dialog.ready && dialog.profile.listName.length > 0 ? dialog.profile.listName : qsTr("Anime list")
           value: dialog.ready && dialog.profile.listUser.length > 0 ? dialog.profile.listUser : qsTr("None")
+          url: dialog.ready ? dialog.profile.listUrl : ""
         }
       }
 
       ColumnLayout {
-        visible: dialog.ready && dialog.profile.badges.length > 0
+        visible: dialog.ready && dialog.profile.hasBadges
         spacing: Theme.space2
         Layout.fillWidth: true
 
@@ -157,26 +158,11 @@ Popup {
           kind: "field"
           Layout.fillWidth: true
         }
-        Flow {
-          spacing: Theme.space2
-          Layout.fillWidth: true
-          Layout.preferredHeight: childrenRect.height
-
-          Repeater {
-            model: dialog.ready ? dialog.profile.badges : []
-
-            delegate: Image {
-              required property url modelData
-
-              source: modelData
-              sourceSize: Qt.size(96, 96)
-              width: 48
-              height: 48
-              fillMode: Image.PreserveAspectFit
-              asynchronous: true
-              Accessible.ignored: true
-            }
-          }
+        ProfileBadges {
+          centerBadge: dialog.ready ? dialog.profile.centerBadge : ""
+          leftBadges: dialog.ready ? dialog.profile.leftBadges : []
+          rightBadges: dialog.ready ? dialog.profile.rightBadges : []
+          Layout.alignment: Qt.AlignHCenter
         }
       }
 

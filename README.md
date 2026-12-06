@@ -22,23 +22,37 @@ The app checks for a new release at launch, then downloads and opens the install
 - Quiz: the song, downloaded ahead of its round (and the video at the reveal in 480p/720p), everyone's answers, anime name suggestions that forgive
   symbols, skip, pause, vote back to lobby, scores, automatic skip votes; in teams, a teammate's whole answer, and a
   tap on it answers the same
-- Hosting with saved presets; the last settings played come back next time; solo rooms
+- Hosting with saved presets; the last settings played come back next time; solo rooms; an Advanced tab like AMQ's
+  (exact song and type counts, difficulty and popularity in %, random guess time and sample point, several year
+  periods, scores, anime types); AMQ's settings codes, copied or pasted to bring settings over from AMQ's own site;
+  a room switches between a standard and a community quiz
 - Custom quizzes: browse the official, public, favorite, your own and your friends' quizzes, then host one, solo or
   with others
-- History of your last games, with every song and your answers
+- History of your last games, with every song and your answers; export a game or all of them as JSON (song ids,
+  mp3/480p/720p links) for other tools
+- Your record on every song: plays and correct guesses alone, games with others shown apart, and your last 5 answers
+  given alone, also shown at the reveal
+- Song library: every song AMQ can play, searched by anime, title, artist, composer or arranger, filtered by type,
+  your record, your anime list, your guess rate or how many people sing; listen, watch with a timeline and volume, copy the links, and
+  export the list as JSON
+- Training: flash-card decks of songs (a library search, a game of your history, an AnisongDB or exported JSON file)
+  with spaced repetition; each run plays the songs due as your own private custom quiz, so it still earns EXP, and
+  the quiz is rewritten after every game; all decks share that one quiz, so training takes a single quiz slot
+- Profiles with their badges laid out as on AMQ and a link to the player's anime list
 - Friend list on every page, invitations, profiles, direct messages with friends
 - English, French and Japanese, following the system language or picked in the settings
-- Settings: auto-skip, anime lists (MyAnimeList, AniList, Kitsu, AnimeOshi) and which watch statuses count
+- Settings: auto-skip, anime lists (MyAnimeList, AniList, Kitsu, AnimeOshi) and which watch statuses count, and the
+  song server (eudist, naedist, nawdist), picked by a speed test on the first run
 - Developer tab: send any known socket command and watch every event
 
 ## Layout
 
 | Path | Purpose |
 | --- | --- |
-| `src/core/` | UI-free library: sign-in, Socket.IO client, command catalog, parsing of rooms, lobby, quiz, profiles and settings, game history, presets, release check. |
+| `src/core/` | UI-free library: sign-in, Socket.IO client, command catalog, parsing of rooms, lobby, quiz, profiles and settings, game history, song records and the song library, song imports, training decks, presets, AMQ settings codes, release check. |
 | `src/app/` | Qt Quick app: `AmqController` (bridge to QML) and one controller per feature, `main.cpp`. |
 | `qml/` | User interface, shared by desktop and Android. |
-| `assets/` | Socket command catalog, AMQ's English strings, fonts, app icon. |
+| `assets/` | Socket command catalog, AMQ's English strings, AMQ's settings code schemas, fonts, app icon. |
 | `Ruruka-UI/` | Design kit assets (icons, fonts, tokens). |
 | `android/` | Android manifest, activity (system insets, keyboard, update install) and launcher icons. |
 | `installer/` | Windows installer (Qt Installer Framework). |
@@ -47,7 +61,7 @@ The app checks for a new release at launch, then downloads and opens the install
 
 ## Build
 
-Qt 6.10 with `qtwebsockets`, `qtmultimedia`, `qtimageformats` and the Linguist tools (`lupdate`, `lrelease`), from the Qt online installer or
+Qt 6.10 with `qtwebsockets`, `qtmultimedia` (Qt Concurrent ships with the base), `qtimageformats` and the Linguist tools (`lupdate`, `lrelease`), from the Qt online installer or
 [aqtinstall](https://github.com/miurahr/aqtinstall). In the commands below, `<Qt>` is the Qt folder (for example
 `C:/Qt`).
 

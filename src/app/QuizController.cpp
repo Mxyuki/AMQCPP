@@ -85,9 +85,10 @@ bool QuizController::canSkip() const {
 }
 
 QVariantMap QuizController::song() const {
-  const Quiz::Song song = m_quiz ? m_quiz->song : Quiz::Song();
-  return {{"animeEnglish", song.animeEnglish}, {"animeRomaji", song.animeRomaji}, {"name", song.name},
-          {"artist", song.artist},             {"kind", song.kind},               {"number", song.number}};
+  const SongInfo song = m_quiz ? m_quiz->song : SongInfo();
+  return {{"annSongId", song.annSongId}, {"animeEnglish", song.animeEnglish}, {"animeRomaji", song.animeRomaji},
+          {"name", song.name},           {"artist", song.artist},             {"kind", song.kind},
+          {"number", song.number}};
 }
 
 void QuizController::submitAnswer(const QString &text) {
@@ -312,18 +313,36 @@ void QuizController::startRecord() {
 }
 
 void QuizController::recordSong() {
-  if (!m_record || !m_quiz)
+  if (!m_quiz)
     return;
-  const Quiz::Song &song = m_quiz->song;
-  GameHistory::Song entry{song.animeEnglish, song.animeRomaji, song.name, song.artist, song.kind, song.number, {},
-                          false};
-  for (const Quiz::Player &player : m_quiz->players) {
-    if (player.name != m_selfName)
-      continue;
-    entry.answer = player.answer.isEmpty() ? m_myAnswer : player.answer;
-    entry.correct = player.correct;
+  const Quiz::Player *self = selfPlayer();
+  GameHistory::Song entry{m_quiz->song, {}, false};
+  if (self) {
+    entry.answer = self->answer.isEmpty() ? m_myAnswer : self->answer;
+    entry.correct = self->correct;
   }
-  m_record->songs.append(entry);
+  const int others = otherPlayerCount();
+  if (m_record) {
+    m_record->songs.append(entry);
+    m_record->playerCount = std::max(m_record->playerCount, others + 1);
+  }
+  const SongRecords::Play play{m_quiz->song, entry.answer, entry.correct, others,
+                               self ? self->listStatus : 0, QDateTime::currentDateTime()};
+  emit songRevealed(play, self && !m_spectator);
+}
+
+const Quiz::Player *QuizController::selfPlayer() const {
+  for (const Quiz::Player &player : m_quiz->players) {
+    if (player.name == m_selfName)
+      return &player;
+  }
+  return nullptr;
+}
+
+int QuizController::otherPlayerCount() const {
+  const auto isOther = [this](const Quiz::Player &player) { return player.inGame && player.name != m_selfName; };
+  const auto playing = std::count_if(m_quiz->players.begin(), m_quiz->players.end(), isOther);
+  return static_cast<int>(playing);
 }
 
 void QuizController::voteSkip() {

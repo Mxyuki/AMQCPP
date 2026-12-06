@@ -17,6 +17,8 @@ Item {
   readonly property int lobbyIndex: 2
   readonly property int settingsIndex: 3
   readonly property int historyIndex: 4
+  readonly property int libraryIndex: 5
+  readonly property int trainingIndex: 6
   readonly property string unreadBadge: amq.lobby.unread > 0 ? String(amq.lobby.unread) : ""
   // Unread messages take the friends badge over from the online count.
   readonly property int unreadMessages: amq.messages.unread
@@ -145,6 +147,20 @@ Item {
           onClicked: shell.show(shell.roomsIndex)
         }
         RuSpineTab {
+          text: qsTr("Training")
+          iconName: "calendar"
+          selected: shell.currentIndex === shell.trainingIndex
+          Layout.fillWidth: true
+          onClicked: shell.show(shell.trainingIndex)
+        }
+        RuSpineTab {
+          text: qsTr("Library")
+          iconName: "music"
+          selected: shell.currentIndex === shell.libraryIndex
+          Layout.fillWidth: true
+          onClicked: shell.show(shell.libraryIndex)
+        }
+        RuSpineTab {
           text: qsTr("History")
           iconName: "history"
           selected: shell.currentIndex === shell.historyIndex
@@ -199,6 +215,8 @@ Item {
           onCustomQuizRequested: customQuizDialog.show()
           onOpenDeveloperTools: shell.openDeveloperTools()
           onHistoryRequested: shell.show(shell.historyIndex)
+          onLibraryRequested: shell.show(shell.libraryIndex)
+          onTrainingRequested: shell.show(shell.trainingIndex)
         }
         RoomsPage {
           amq: shell.amq
@@ -217,6 +235,12 @@ Item {
           amq: shell.amq
         }
         HistoryPage {
+          amq: shell.amq
+        }
+        LibraryPage {
+          amq: shell.amq
+        }
+        TrainingPage {
           amq: shell.amq
         }
       }

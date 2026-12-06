@@ -9,6 +9,7 @@
 #include <QString>
 
 #include "Avatar.h"
+#include "SongInfo.h"
 
 // A running quiz: whose turn it is to guess, what everybody answered, who scored, and the song to play next.
 class Quiz {
@@ -29,6 +30,8 @@ public:
     bool correct = false;
     bool inGame = true;
     int team = 0;
+    // Where the anime of the song stands on the player's list: 0 when it isn't there.
+    int listStatus = 0;
   };
 
   // The files of one song, by resolution: 0 is audio only, 480 and 720 are video.
@@ -40,15 +43,6 @@ public:
     double startPercent = 0;
     double startSeconds = 0;
     double playbackSpeed = 1;
-  };
-
-  struct Song {
-    QString animeEnglish;
-    QString animeRomaji;
-    QString name;
-    QString artist;
-    int kind = 0;
-    int number = 0;
   };
 
   struct Result {
@@ -76,7 +70,7 @@ public:
   bool paused = false;
   double resumeSeconds = 0;
   QList<Player> players;
-  Song song;
+  SongInfo song;
   Media media;
 
   int teamOf(const QString &name) const;

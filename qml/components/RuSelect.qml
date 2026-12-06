@@ -16,7 +16,8 @@ ColumnLayout {
   property int currentIndex: -1
   readonly property var currentItem: currentIndex >= 0 ? model[currentIndex] : null
   readonly property var matches: filterModel(searchField.text)
-  readonly property int maxPopupHeight: Math.min(380, Overlay.overlay.height - 2 * Theme.space3)
+  readonly property int maxPopupHeight: Overlay.overlay ? Math.min(380, Overlay.overlay.height - 2 * Theme.space3)
+                                                       : 380
 
   signal activated(int index)
 
@@ -80,7 +81,7 @@ ColumnLayout {
       }
       RuText {
         visible: select.currentItem !== null && select.tagRole.length > 0
-        text: select.currentItem ? select.currentItem[select.tagRole] : ""
+        text: select.currentItem ? select.currentItem[select.tagRole] || "" : ""
         kind: "mono"
         wrapMode: Text.NoWrap
       }

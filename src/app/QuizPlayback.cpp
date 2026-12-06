@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "AppSettings.h"
+#include "MediaServers.h"
 
 namespace {
 
@@ -19,13 +20,6 @@ constexpr double ReplayAndBufferSeconds = 10;
 constexpr qint64 MillisecondsPerSecond = 1000;
 // Past this, a download that hasn't finished gives way to streaming, so the server isn't kept waiting for us.
 constexpr int DownloadDeadlineMs = 15000;
-
-const QStringList &endpoints() {
-  static const QStringList list{QStringLiteral("https://eudist.animemusicquiz.com/"),
-                                QStringLiteral("https://nawdist.animemusicquiz.com/"),
-                                QStringLiteral("https://naedist.animemusicquiz.com/")};
-  return list;
-}
 
 // The wanted resolution first, then the lower ones, then the higher ones.
 QList<int> resolutionOrder(int wanted) {
@@ -138,7 +132,7 @@ void QuizPlayback::buildCandidates(Slot &slot) const {
       continue;
     }
     const QString path = slot.media.encrypted ? QString::fromLatin1(EncryptedPath) + file : file;
-    for (const QString &endpoint : endpoints())
+    for (const QString &endpoint : MediaServers::endpoints())
       slot.candidates.append({resolution, QUrl(endpoint + path)});
   }
 }

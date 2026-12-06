@@ -23,7 +23,6 @@ constexpr auto ReturnVoteStart = "return lobby vote start";
 constexpr auto ReturnVoteResult = "return lobby vote result";
 constexpr auto PauseTriggered = "quiz pause triggered";
 constexpr auto UnpauseTriggered = "quiz unpause triggered";
-constexpr auto PreferredHost = "catbox";
 constexpr double PercentToFraction = 100.0;
 constexpr double MillisecondsPerSecond = 1000.0;
 constexpr int StateLoading = 1;
@@ -109,11 +108,8 @@ Quiz Quiz::fromRunning(const QJsonObject &joined, const QString &selfName) {
     const bool playing = quiz.phase == Phase::Guessing || quiz.phase == Phase::Answers;
     quiz.media = quiz.mediaOf(info, playing ? quiz.elapsedSeconds : 0);
   }
-  if (info.contains("animeNames")) {
-    const QJsonObject names = info.value("animeNames").toObject();
-    quiz.song = {names.value("english").toString(), names.value("romaji").toString(), info.value("songName").toString(),
-                 info.value("artist").toString(), info.value("type").toInt(), info.value("typeNumber").toInt()};
-  }
+  if (info.contains("animeNames"))
+    quiz.song = SongInfo::fromReveal(info);
   const QJsonObject next = state.value("nextVideoInfo").toObject();
   if (next.contains("videoInfo"))
     quiz.upcoming = quiz.mediaOf(next, 0);
@@ -229,10 +225,6 @@ void Quiz::addLatePlayers(const QJsonArray &newcomers) {
 }
 
 Quiz::Media Quiz::mediaOf(const QJsonObject &songInfo, double startSeconds) const {
-  const QJsonObject hosts = songInfo.value("videoInfo").toObject().value("videoMap").toObject();
-  QJsonObject files = hosts.value(QString::fromLatin1(PreferredHost)).toObject();
-  if (files.isEmpty() && !hosts.isEmpty())
-    files = hosts.begin().value().toObject();
   Media result;
   result.songId = songInfo.value("videoInfo").toObject().value("id").toInt(-1);
   result.encrypted = songInfo.value("videoInfo").toObject().value("encrypted").toBool();
@@ -240,17 +232,12 @@ Quiz::Media Quiz::mediaOf(const QJsonObject &songInfo, double startSeconds) cons
   result.startPercent = songInfo.value("startPoint").toDouble() / PercentToFraction;
   result.startSeconds = startSeconds;
   result.playbackSpeed = songInfo.contains("playbackSpeed") ? songInfo.value("playbackSpeed").toDouble(1.0) : 1.0;
-  for (auto it = files.begin(); it != files.end(); ++it)
-    result.files.insert(it.key().toInt(), it.value().toString());
+  result.files = SongInfo::filesOf(songInfo.value("videoInfo").toObject().value("videoMap").toObject());
   return result;
 }
 
 void Quiz::setMedia(const QJsonObject &data) {
   const QJsonObject info = data.value("videoInfo").toObject();
-  const QJsonObject hosts = info.value("videoMap").toObject();
-  QJsonObject files = hosts.value(QString::fromLatin1(PreferredHost)).toObject();
-  if (files.isEmpty() && !hosts.isEmpty())
-    files = hosts.begin().value().toObject();
 
   Media next;
   next.songId = info.value("id").toInt(-1);
@@ -259,8 +246,7 @@ void Quiz::setMedia(const QJsonObject &data) {
   next.startPercent = data.value("startPoint").toDouble() / PercentToFraction;
   next.startSeconds = data.value("startTime").toDouble();
   next.playbackSpeed = data.contains("playbackSpeed") ? data.value("playbackSpeed").toDouble(1.0) : 1.0;
-  for (auto it = files.begin(); it != files.end(); ++it)
-    next.files.insert(it.key().toInt(), it.value().toString());
+  next.files = SongInfo::filesOf(info.value("videoMap").toObject());
   media = next;
 }
 
@@ -326,16 +312,10 @@ void Quiz::showResults(const QJsonObject &results) {
       continue;
     player->score = result.value("score").toInt(player->score);
     player->correct = result.value("correct").toBool();
+    player->listStatus = result.value("listStatus").toInt();
     player->resultKnown = true;
     player->answerShown = true;
   }
 
-  const QJsonObject info = results.value("songInfo").toObject();
-  const QJsonObject names = info.value("animeNames").toObject();
-  song.animeEnglish = names.value("english").toString();
-  song.animeRomaji = names.value("romaji").toString();
-  song.name = info.value("songName").toString();
-  song.artist = info.value("artist").toString();
-  song.kind = info.value("type").toInt();
-  song.number = info.value("typeNumber").toInt();
+  song = SongInfo::fromReveal(results.value("songInfo").toObject());
 }

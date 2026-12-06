@@ -2,11 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import Amq
 
-// One song of a past game: right or wrong, the anime, the song, and what you answered.
+// One song of a past game: right or wrong, the anime, the song, and what you answered. Tap it to open the song.
 RowLayout {
   id: row
 
   required property var song
+
+  signal clicked
 
   readonly property string anime: song.animeEnglish.length > 0 ? song.animeEnglish : song.animeRomaji
   readonly property var kinds: [qsTr("Song"), qsTr("OP"), qsTr("ED"), qsTr("INS")]
@@ -45,5 +47,11 @@ RowLayout {
       color: Theme.danger
       Layout.fillWidth: true
     }
+  }
+
+  TapHandler {
+    enabled: row.song.annSongId >= 0
+    cursorShape: Qt.PointingHandCursor
+    onTapped: row.clicked()
   }
 }

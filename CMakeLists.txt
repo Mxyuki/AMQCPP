@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.21)
-project(AmqClient VERSION 0.4.0 LANGUAGES CXX)
+project(AmqClient VERSION 0.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.10 REQUIRED COMPONENTS
-  Core Network WebSockets Multimedia Gui Qml Quick QuickControls2 Svg LinguistTools)
+  Core Concurrent Network WebSockets Multimedia Gui Qml Quick QuickControls2 Svg LinguistTools)
 # Translated languages besides English; see i18n/README.md to add one.
 qt_standard_project_setup(REQUIRES 6.5 I18N_SOURCE_LANGUAGE en I18N_TRANSLATED_LANGUAGES fr ja)
 
@@ -19,6 +19,8 @@ add_library(amqcore STATIC
   src/core/AppRelease.h
   src/core/SecretBox.cpp
   src/core/SecretBox.h
+  src/core/SettingCode.cpp
+  src/core/SettingCode.h
   src/core/ServerText.cpp
   src/core/ServerText.h
   src/core/AnswerSuggestions.cpp
@@ -46,8 +48,18 @@ add_library(amqcore STATIC
   src/core/QuizSchedule.cpp
   src/core/QuizSchedule.h
   src/core/Room.cpp
+  src/core/SongInfo.cpp
+  src/core/SongInfo.h
+  src/core/SongImport.cpp
+  src/core/SongImport.h
+  src/core/SongLibrary.cpp
+  src/core/SongLibrary.h
+  src/core/SongRecords.cpp
+  src/core/SongRecords.h
   src/core/TeamPalette.cpp
   src/core/TeamPalette.h
+  src/core/TrainingDeck.cpp
+  src/core/TrainingDeck.h
   src/core/UserSettings.cpp
   src/core/UserSettings.h
   src/core/Room.h
@@ -58,6 +70,8 @@ add_library(amqcore STATIC
 )
 target_include_directories(amqcore PUBLIC src/core)
 target_link_libraries(amqcore PUBLIC Qt6::Core Qt6::Network Qt6::WebSockets)
+# AMQ's room settings code schemas, extracted from amq-client's settingSerilizer.js.
+qt_add_resources(amqcore setting_codes PREFIX /amqcore BASE assets FILES assets/setting-codes.json)
 
 qt_add_executable(amqclient
   src/app/main.cpp
@@ -91,6 +105,10 @@ qt_add_executable(amqclient
   src/app/HostPresetsController.h
   src/app/IconPaths.cpp
   src/app/IconPaths.h
+  src/app/LibraryController.cpp
+  src/app/LibraryController.h
+  src/app/LibrarySongModel.cpp
+  src/app/LibrarySongModel.h
   src/app/LobbyController.cpp
   src/app/LobbyController.h
   src/app/MessagesController.cpp
@@ -115,8 +133,14 @@ qt_add_executable(amqclient
   src/app/RoomListModel.h
   src/app/ServerStrings.cpp
   src/app/ServerStrings.h
+  src/app/SongPreview.cpp
+  src/app/SongPreview.h
   src/app/SystemInsets.cpp
   src/app/SystemInsets.h
+  src/app/TrainingController.cpp
+  src/app/TrainingController.h
+  src/app/MediaServers.cpp
+  src/app/MediaServers.h
   src/app/UpdateChecker.cpp
   src/app/UpdateChecker.h
   src/app/UserSettingsController.cpp
@@ -157,6 +181,7 @@ qt_add_qml_module(amqclient
     qml/UpdateDialog.qml
     qml/theme/Theme.qml
     qml/components/AppLogo.qml
+    qml/components/ExportButton.qml
     qml/components/RuAvatar.qml
     qml/components/RuButton.qml
     qml/components/RuCheck.qml
@@ -173,6 +198,7 @@ qt_add_qml_module(amqclient
     qml/components/RuPageHeader.qml
     qml/components/RuSurface.qml
     qml/components/RuPopup.qml
+    qml/components/RuPopupBody.qml
     qml/components/RuProgress.qml
     qml/components/RuSelect.qml
     qml/components/RuSlider.qml
@@ -196,18 +222,20 @@ qt_add_qml_module(amqclient
     qml/pages/Friends/FriendsPanel.qml
     qml/pages/Friends/InviteStack.qml
     qml/pages/Friends/MessageBubble.qml
+    qml/pages/Friends/ProfileBadges.qml
     qml/pages/Friends/ProfileDialog.qml
     qml/pages/Friends/ProfileStat.qml
     qml/pages/History/HistoryGameCard.qml
     qml/pages/History/HistoryPage.qml
     qml/pages/History/HistorySongRow.qml
-    qml/pages/Home/HomeCard.qml
     qml/pages/Host/CustomQuizDialog.qml
     qml/pages/Host/CustomQuizHostForm.qml
     qml/pages/Host/CustomQuizRow.qml
+    qml/pages/Host/AdvancedSettingsForm.qml
     qml/pages/Host/PresetsPopup.qml
     qml/pages/Host/RoomSettingsDialog.qml
     qml/pages/Host/RoomSettingsForm.qml
+    qml/pages/Host/SettingsGroup.qml
     qml/pages/Lobby/ChatButton.qml
     qml/pages/Lobby/ChatPing.qml
     qml/pages/Lobby/ChatSheet.qml
@@ -219,6 +247,20 @@ qt_add_qml_module(amqclient
     qml/pages/Lobby/SpectatorList.qml
     qml/pages/Lobby/TeamPicker.qml
     qml/pages/Home/HomePage.qml
+    qml/pages/Library/LibraryFilters.qml
+    qml/pages/Library/LibraryPage.qml
+    qml/pages/Library/LibrarySongRow.qml
+    qml/pages/Library/SongAnswers.qml
+    qml/pages/Library/SongDialog.qml
+    qml/pages/Library/SongPlayer.qml
+    qml/pages/Library/SongTally.qml
+    qml/pages/Training/AddSongsButton.qml
+    qml/pages/Training/AddToDeckButton.qml
+    qml/pages/Training/DeckCard.qml
+    qml/pages/Training/DeckDialog.qml
+    qml/pages/Training/DeckNameDialog.qml
+    qml/pages/Training/LibraryPickerDialog.qml
+    qml/pages/Training/TrainingPage.qml
     qml/pages/Quiz/AnswerBox.qml
     qml/pages/Quiz/PlaybackPopup.qml
     qml/pages/Quiz/QuizActions.qml
@@ -227,6 +269,7 @@ qt_add_qml_module(amqclient
     qml/pages/Quiz/QuizPage.qml
     qml/pages/Quiz/QuizStage.qml
     qml/pages/Quiz/ReturnVoteDialog.qml
+    qml/pages/Quiz/RevealRecord.qml
     qml/pages/Quiz/ScoreboardPopup.qml
     qml/pages/Rooms/RoomCard.qml
     qml/pages/Rooms/RoomDetailsDialog.qml
@@ -237,6 +280,7 @@ qt_add_qml_module(amqclient
     qml/pages/Settings/AnimeListSettings.qml
     qml/pages/Settings/GameSettings.qml
     qml/pages/Settings/LanguageSettings.qml
+    qml/pages/Settings/MediaServerSettings.qml
     qml/pages/Settings/SettingsPage.qml
     qml/pages/SignIn/AccountCard.qml
     qml/pages/SignIn/AccountPickerView.qml
@@ -250,7 +294,7 @@ qt_add_qml_module(amqclient
 )
 target_include_directories(amqclient PRIVATE src/app)
 target_compile_definitions(amqclient PRIVATE AMQ_VERSION="${PROJECT_VERSION}")
-target_link_libraries(amqclient PRIVATE amqcore Qt6::Multimedia Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg)
+target_link_libraries(amqclient PRIVATE amqcore Qt6::Concurrent Qt6::Multimedia Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg)
 set_target_properties(amqclient PROPERTIES WIN32_EXECUTABLE $<NOT:$<CONFIG:Debug>>)
 
 # Every string the user reads goes through qsTr() or tr(); lupdate gathers them into one i18n/amqclient_<lang>.ts per
