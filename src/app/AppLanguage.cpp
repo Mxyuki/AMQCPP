@@ -50,6 +50,8 @@ void AppLanguage::setLanguage(const QString &language) {
 }
 
 void AppLanguage::install() {
+  // Dates and times (the ranked schedule) follow the language picked, not only the words.
+  QLocale::setDefault(m_language.isEmpty() ? QLocale::system() : QLocale(m_language));
   const QString directory = QString::fromLatin1(TranslationDirectory);
   QCoreApplication::removeTranslator(&m_translator);
   const bool loaded = m_language.isEmpty()

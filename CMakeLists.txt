@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(AmqClient VERSION 0.6.0 LANGUAGES CXX)
+project(AmqClient VERSION 0.7.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -47,6 +47,8 @@ add_library(amqcore STATIC
   src/core/Quiz.h
   src/core/QuizSchedule.cpp
   src/core/QuizSchedule.h
+  src/core/Ranked.cpp
+  src/core/Ranked.h
   src/core/Room.cpp
   src/core/SongInfo.cpp
   src/core/SongInfo.h
@@ -123,6 +125,10 @@ qt_add_executable(amqclient
   src/app/QuizPlayback.h
   src/app/QuizPlayerModel.cpp
   src/app/QuizPlayerModel.h
+  src/app/QuizPlayerFilter.cpp
+  src/app/QuizPlayerFilter.h
+  src/app/RankedController.cpp
+  src/app/RankedController.h
   src/app/RoomBrowser.cpp
   src/app/RoomBrowser.h
   src/app/RoomFilterModel.cpp
@@ -240,13 +246,20 @@ qt_add_qml_module(amqclient
     qml/pages/Lobby/ChatPing.qml
     qml/pages/Lobby/ChatSheet.qml
     qml/pages/Lobby/ChatView.qml
+    qml/pages/Lobby/DailyCountdown.qml
     qml/pages/Lobby/LobbyActions.qml
     qml/pages/Lobby/LobbyPage.qml
     qml/pages/Lobby/PlayerActions.qml
     qml/pages/Lobby/PlayerTile.qml
     qml/pages/Lobby/SpectatorList.qml
     qml/pages/Lobby/TeamPicker.qml
+    qml/pages/Lobby/ThemedTeamMember.qml
+    qml/pages/Lobby/ThemedTeamPanel.qml
     qml/pages/Home/HomePage.qml
+    qml/pages/Home/RankedCard.qml
+    qml/pages/Home/RankedDayRow.qml
+    qml/pages/Home/RankedScheduleDialog.qml
+    qml/pages/Home/RankedSeriesChip.qml
     qml/pages/Library/LibraryFilters.qml
     qml/pages/Library/LibraryPage.qml
     qml/pages/Library/LibrarySongRow.qml
@@ -262,14 +275,17 @@ qt_add_qml_module(amqclient
     qml/pages/Training/LibraryPickerDialog.qml
     qml/pages/Training/TrainingPage.qml
     qml/pages/Quiz/AnswerBox.qml
+    qml/pages/Quiz/GroupBar.qml
     qml/pages/Quiz/PlaybackPopup.qml
     qml/pages/Quiz/QuizActions.qml
     qml/pages/Quiz/PlayerAnswerCard.qml
     qml/pages/Quiz/QuizHeader.qml
     qml/pages/Quiz/QuizPage.qml
     qml/pages/Quiz/QuizStage.qml
+    qml/pages/Quiz/QuizThemedTeam.qml
     qml/pages/Quiz/ReturnVoteDialog.qml
     qml/pages/Quiz/RevealRecord.qml
+    qml/pages/Quiz/ScoreRow.qml
     qml/pages/Quiz/ScoreboardPopup.qml
     qml/pages/Rooms/RoomCard.qml
     qml/pages/Rooms/RoomDetailsDialog.qml

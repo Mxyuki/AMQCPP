@@ -24,6 +24,11 @@ QVariant QuizPlayerModel::data(const QModelIndex &index, int role) const {
     case InGameRole: return player.inGame;
     case TeamRole: return player.team;
     case TeamColorRole: return m_palette.colorFor(player.team);
+    case GroupRole: return player.group;
+    case LastAnswerRole: return player.lastAnswer;
+    case LastKnownRole: return player.lastKnown;
+    case LastCorrectRole: return player.lastCorrect;
+    case FriendRole: return m_friends.contains(player.name);
     default: return {};
   }
 }
@@ -41,7 +46,12 @@ QHash<int, QByteArray> QuizPlayerModel::roleNames() const {
           {SelfRole, "isSelf"},
           {InGameRole, "inGame"},
           {TeamRole, "team"},
-          {TeamColorRole, "teamColor"}};
+          {TeamColorRole, "teamColor"},
+          {GroupRole, "group"},
+          {LastAnswerRole, "lastAnswer"},
+          {LastKnownRole, "lastKnown"},
+          {LastCorrectRole, "lastCorrect"},
+          {FriendRole, "isFriend"}};
 }
 
 // Your own team comes first, then the other teams in order, then the players without a team.
@@ -73,6 +83,14 @@ void QuizPlayerModel::setPlayers(const QList<Quiz::Player> &unsorted, const QStr
   beginResetModel();
   m_players = players;
   endResetModel();
+}
+
+void QuizPlayerModel::setFriends(const QSet<QString> &names) {
+  if (names == m_friends)
+    return;
+  m_friends = names;
+  if (!m_players.isEmpty())
+    emit dataChanged(index(0), index(static_cast<int>(m_players.size()) - 1), {FriendRole});
 }
 
 bool QuizPlayerModel::sameLineup(const QList<Quiz::Player> &players) const {

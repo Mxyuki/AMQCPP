@@ -22,6 +22,10 @@ The app checks for a new release at launch, then downloads and opens the install
 - Quiz: the song, downloaded ahead of its round (and the video at the reveal in 480p/720p), everyone's answers, anime name suggestions that forgive
   symbols, skip, pause, vote back to lobby, scores, automatic skip votes; in teams, a teammate's whole answer, and a
   tap on it answers the same
+- Ranked and themed quizzes from the home page: today's state, the countdown to the next region, each region's
+  start in your own time, Novice or Expert, and the weekly schedule (ranked, themed quizzes, championship, rest
+  day); themed teams made or joined with a code in the lobby; in the game, your group with one tap to group 1, and
+  the scores with a Friends tab showing their last answer, right or wrong
 - Hosting with saved presets; the last settings played come back next time; solo rooms; an Advanced tab like AMQ's
   (exact song and type counts, difficulty and popularity in %, random guess time and sample point, several year
   periods, scores, anime types); AMQ's settings codes, copied or pasted to bring settings over from AMQ's own site;
@@ -49,7 +53,7 @@ The app checks for a new release at launch, then downloads and opens the install
 
 | Path | Purpose |
 | --- | --- |
-| `src/core/` | UI-free library: sign-in, Socket.IO client, command catalog, parsing of rooms, lobby, quiz, profiles and settings, game history, song records and the song library, song imports, training decks, presets, AMQ settings codes, release check. |
+| `src/core/` | UI-free library: sign-in, Socket.IO client, command catalog, parsing of rooms, lobby, quiz, profiles and settings, the ranked state and schedule, game history, song records and the song library, song imports, training decks, presets, AMQ settings codes, release check. |
 | `src/app/` | Qt Quick app: `AmqController` (bridge to QML) and one controller per feature, `main.cpp`. |
 | `qml/` | User interface, shared by desktop and Android. |
 | `assets/` | Socket command catalog, AMQ's English strings, AMQ's settings code schemas, fonts, app icon. |

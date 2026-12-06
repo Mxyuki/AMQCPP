@@ -1,6 +1,9 @@
 #include "Quiz.h"
 
 #include <QJsonArray>
+#include <QSet>
+
+#include <algorithm>
 
 namespace {
 
@@ -22,6 +25,9 @@ constexpr auto LateJoinTriggered = "late join triggered";
 constexpr auto ReturnVoteStart = "return lobby vote start";
 constexpr auto ReturnVoteResult = "return lobby vote result";
 constexpr auto PauseTriggered = "quiz pause triggered";
+constexpr auto SetupThemedTeam = "setup themed team";
+constexpr auto ThemedPublicState = "update themed public state";
+constexpr auto ShowTeamCode = "show quiz team code";
 constexpr auto UnpauseTriggered = "quiz unpause triggered";
 constexpr double PercentToFraction = 100.0;
 constexpr double MillisecondsPerSecond = 1000.0;
@@ -57,6 +63,15 @@ Quiz::Player playerOf(const QJsonObject &json) {
   return player;
 }
 
+// A themed quiz starts with the team made in the lobby, if any.
+std::optional<Quiz::ThemedTeam> themedTeamOf(const QJsonObject &extraInfo, const QString &selfName) {
+  const QString code = extraInfo.value("teamCode").toString();
+  if (code.isEmpty())
+    return std::nullopt;
+  return Quiz::ThemedTeam{code, extraInfo.value("teamHostName").toString() == selfName,
+                          extraInfo.value("teamPublic").toBool()};
+}
+
 Quiz::Result updated() {
   return {Quiz::Outcome::Updated, {}};
 }
@@ -83,6 +98,8 @@ Quiz Quiz::fromJson(const QJsonObject &starting, const QString &selfName) {
   quiz.m_selfName = selfName;
   for (const QJsonValue &player : starting.value("players").toArray())
     quiz.players.append(playerOf(player.toObject()));
+  quiz.applyGroups(starting.value("groupSlotMap").toObject());
+  quiz.themedTeam = themedTeamOf(starting.value("extraInfo").toObject(), selfName);
   return quiz;
 }
 
@@ -92,6 +109,9 @@ Quiz Quiz::fromRunning(const QJsonObject &joined, const QString &selfName) {
   quiz.m_selfName = selfName;
   for (const QJsonValue &player : state.value("players").toArray())
     quiz.players.append(playerOf(player.toObject()));
+  quiz.applyGroups(state.value("groupSlotMap").toObject());
+  quiz.gameMode = joined.value("settings").toObject().value("gameMode").toString();
+  quiz.themedTeam = themedTeamOf(joined.value("extraInfo").toObject(), selfName);
 
   quiz.songNumber = state.value("songNumber").toInt();
   quiz.songTotal = state.value("totalSongNumbers").toInt();
@@ -114,6 +134,21 @@ Quiz Quiz::fromRunning(const QJsonObject &joined, const QString &selfName) {
   if (next.contains("videoInfo"))
     quiz.upcoming = quiz.mediaOf(next, 0);
   return quiz;
+}
+
+int Quiz::selfGroup() const {
+  for (const Player &player : players) {
+    if (player.name == m_selfName)
+      return player.group;
+  }
+  return 0;
+}
+
+int Quiz::groupCount() const {
+  int count = 0;
+  for (const Player &player : players)
+    count = std::max(count, player.group);
+  return count;
 }
 
 Quiz::Player *Quiz::playerById(int id) {
@@ -160,6 +195,9 @@ Quiz::Result Quiz::apply(const QString &message, const QJsonValue &value) {
                         ? data.value("countDownLength").toDouble() / MillisecondsPerSecond : 0;
     return {Outcome::Resuming, {}};
   }
+  if (message == QLatin1String(SetupThemedTeam) || message == QLatin1String(ThemedPublicState) ||
+      message == QLatin1String(ShowTeamCode))
+    return applyThemedTeam(message, data);
   if (message == QLatin1String(PlayerLeft)) {
     if (Player *player = playerById(data.value("player").toObject().value("gamePlayerId").toInt(-1)))
       player->inGame = false;
@@ -177,6 +215,7 @@ Quiz::Result Quiz::applyRound(const QString &message, const QJsonValue &value) {
   if (message == QLatin1String(LateJoin)) {
     const QJsonObject newcomer = data.value("newPlayer").toObject();
     addLatePlayers(QJsonArray{newcomer});
+    applyGroups(data.value("groupMap").toObject());
     const bool isSelf = newcomer.value("name").toString() == m_selfName;
     joiningGame = false;
     return isSelf ? Result{Outcome::JoinedGame, {}} : updated();
@@ -214,6 +253,49 @@ Quiz::Result Quiz::applyRound(const QString &message, const QJsonValue &value) {
     return updated();
   }
   return {};
+}
+
+Quiz::Result Quiz::applyThemedTeam(const QString &message, const QJsonObject &data) {
+  if (message == QLatin1String(ThemedPublicState)) {
+    if (themedTeam)
+      themedTeam->isPublic = data.value("publicState").toBool();
+    return updated();
+  }
+  const QString code = data.value("teamCode").toString();
+  if (code.isEmpty()) {
+    themedTeam.reset();
+    return updated();
+  }
+  // Whoever sets a team up during the quiz is its host; a code shown later keeps what we knew.
+  const bool madeHere = message == QLatin1String(SetupThemedTeam);
+  ThemedTeam team = themedTeam.value_or(ThemedTeam{});
+  team.code = code;
+  team.isHost = team.isHost || madeHere;
+  themedTeam = team;
+  return updated();
+}
+
+// The server sends the groups whole: a player missing from the map has no group any more.
+void Quiz::applyGroups(const QJsonObject &groupMap) {
+  if (groupMap.isEmpty())
+    return;
+  for (Player &player : players)
+    player.group = 0;
+  for (auto it = groupMap.begin(); it != groupMap.end(); ++it) {
+    const int group = it.key().toInt();
+    for (const QJsonValue &id : it.value().toArray()) {
+      if (Player *player = playerById(id.toInt(-1)))
+        player->group = group;
+    }
+  }
+}
+
+// A themed quiz drops the players who left from the results, and their seats with them.
+void Quiz::dropMissingPlayers(const QJsonArray &results) {
+  QSet<int> present;
+  for (const QJsonValue &entry : results)
+    present.insert(entry.toObject().value("gamePlayerId").toInt(-1));
+  players.removeIf([&](const Player &player) { return !present.contains(player.id); });
 }
 
 void Quiz::addLatePlayers(const QJsonArray &newcomers) {
@@ -305,6 +387,8 @@ void Quiz::showAnswers(const QJsonArray &answers) {
 void Quiz::showResults(const QJsonObject &results) {
   phase = Phase::Reveal;
   addLatePlayers(results.value("lateJoinPlayers").toArray());
+  if (isThemed())
+    dropMissingPlayers(results.value("players").toArray());
   for (const QJsonValue &entry : results.value("players").toArray()) {
     const QJsonObject result = entry.toObject();
     Player *player = playerById(result.value("gamePlayerId").toInt(-1));
@@ -315,7 +399,11 @@ void Quiz::showResults(const QJsonObject &results) {
     player->listStatus = result.value("listStatus").toInt();
     player->resultKnown = true;
     player->answerShown = true;
+    player->lastAnswer = player->answer;
+    player->lastKnown = true;
+    player->lastCorrect = player->correct;
   }
+  applyGroups(results.value("groupMap").toObject());
 
   song = SongInfo::fromReveal(results.value("songInfo").toObject());
 }

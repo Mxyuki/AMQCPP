@@ -14,6 +14,7 @@ constexpr auto SystemMessage = "Game System Chat Message";
 constexpr auto SettingsChanged = "Room Settings Changed";
 constexpr auto PingSound = "qrc:/qt/qml/Amq/assets/notify.wav";
 constexpr int MaxChatLength = 150;
+constexpr int TeamCodeLength = 5;
 constexpr qreal PingVolume = 0.8;
 
 QString noteFor(const Lobby::Event &event) {
@@ -143,6 +144,51 @@ void LobbyController::useCommunityQuiz(int quizId) {
     request(QStringLiteral("change game settings"), {{"settingChanges", QJsonObject()}, {"communityMode", true}});
   if (quizId > 0)
     request(QStringLiteral("select custom quiz"), {{"quizId", quizId}});
+}
+
+QDateTime LobbyController::startsAt() const {
+  if (!daily())
+    return {};
+  return m_lobby->closeTime.isValid() ? m_lobby->closeTime : m_dailyStart;
+}
+
+void LobbyController::setDailyStart(const QDateTime &start) {
+  if (start == m_dailyStart)
+    return;
+  m_dailyStart = start;
+  if (daily())
+    emit changed();
+}
+
+void LobbyController::createThemedTeam() {
+  if (themed() && !hasThemedTeam())
+    request(QStringLiteral("create themed team"));
+}
+
+void LobbyController::joinThemedTeam(const QString &code) {
+  const QString teamCode = code.trimmed();
+  if (themed() && !hasThemedTeam() && teamCode.size() == TeamCodeLength)
+    request(QStringLiteral("join themed team"), {{"teamCode", teamCode}});
+}
+
+void LobbyController::joinPublicThemedTeam() {
+  if (themed() && !hasThemedTeam())
+    request(QStringLiteral("join public themed team"));
+}
+
+void LobbyController::leaveThemedTeam() {
+  if (hasThemedTeam())
+    request(QStringLiteral("leave themed team"));
+}
+
+void LobbyController::toggleThemedTeamPublic() {
+  if (themedTeamHost())
+    request(QStringLiteral("change themed team public state"));
+}
+
+void LobbyController::kickFromThemedTeam(const QString &playerName) {
+  if (themedTeamHost() && playerName != m_selfName)
+    request(QStringLiteral("kick themed team"), {{"name", playerName}});
 }
 
 void LobbyController::kick(const QString &playerName) {

@@ -8,6 +8,7 @@
 #include <QElapsedTimer>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QSet>
 #include <QStringList>
 
 #include <optional>
@@ -16,6 +17,7 @@
 #include "GameHistory.h"
 #include "Quiz.h"
 #include "QuizPlayback.h"
+#include "QuizPlayerFilter.h"
 #include "QuizPlayerModel.h"
 #include "SongRecords.h"
 #include "TeamPalette.h"
@@ -51,8 +53,18 @@ class QuizController : public QObject {
   Q_PROPERTY(bool resuming READ resuming NOTIFY changed)
   Q_PROPERTY(int selfTeam READ selfTeam NOTIFY changed)
   Q_PROPERTY(QVariantMap song READ song NOTIFY changed)
+  Q_PROPERTY(int groupCount READ groupCount NOTIFY changed)
+  Q_PROPERTY(int selfGroup READ selfGroup NOTIFY changed)
+  Q_PROPERTY(int viewedGroup READ viewedGroup NOTIFY changed)
+  Q_PROPERTY(bool daily READ daily NOTIFY changed)
+  Q_PROPERTY(bool themed READ themed NOTIFY changed)
+  Q_PROPERTY(QString themedTeamCode READ themedTeamCode NOTIFY changed)
+  Q_PROPERTY(bool themedTeamHost READ themedTeamHost NOTIFY changed)
+  Q_PROPERTY(bool themedTeamPublic READ themedTeamPublic NOTIFY changed)
   Q_PROPERTY(QuizPlayerModel *players READ players CONSTANT)
+  Q_PROPERTY(QuizPlayerFilter *stage READ stage CONSTANT)
   Q_PROPERTY(QSortFilterProxyModel *scoreboard READ scoreboard CONSTANT)
+  Q_PROPERTY(QuizPlayerFilter *friendBoard READ friendBoard CONSTANT)
   Q_PROPERTY(QuizPlayback *playback READ playback CONSTANT)
 
 public:
@@ -83,8 +95,18 @@ public:
   bool resuming() const { return m_resumeCountdown.isActive(); }
   int selfTeam() const { return m_quiz ? m_quiz->teamOf(m_selfName) : 0; }
   QVariantMap song() const;
+  int groupCount() const { return m_quiz ? m_quiz->groupCount() : 0; }
+  int selfGroup() const { return m_quiz ? m_quiz->selfGroup() : 0; }
+  int viewedGroup() const;
+  bool daily() const { return m_quiz && m_quiz->isDaily(); }
+  bool themed() const { return m_quiz && m_quiz->isThemed(); }
+  QString themedTeamCode() const;
+  bool themedTeamHost() const { return m_quiz && m_quiz->themedTeam && m_quiz->themedTeam->isHost; }
+  bool themedTeamPublic() const { return m_quiz && m_quiz->themedTeam && m_quiz->themedTeam->isPublic; }
   QuizPlayerModel *players() { return &m_players; }
+  QuizPlayerFilter *stage() { return &m_stage; }
   QSortFilterProxyModel *scoreboard() { return &m_scoreboard; }
+  QuizPlayerFilter *friendBoard() { return &m_friendBoard; }
   QuizPlayback *playback() { return &m_playback; }
 
   Q_INVOKABLE void submitAnswer(const QString &text);
@@ -95,10 +117,16 @@ public:
   Q_INVOKABLE void askToReturn();
   Q_INVOKABLE void pause();
   Q_INVOKABLE void resume();
+  // Shows this group of a big game; the player's own group is then followed when they move.
+  Q_INVOKABLE void viewGroup(int group);
+  Q_INVOKABLE void setUpThemedTeam();
+  Q_INVOKABLE void toggleThemedTeamPublic();
 
   void setSelfName(const QString &name) { m_selfName = name; }
   void setAutoSkip(bool afterAnswer, bool duringReveal);
   void setRoomName(const QString &name) { m_roomName = name; }
+  void setGameMode(const QString &mode) { m_gameMode = mode; }
+  void setFriends(const QSet<QString> &names) { m_players.setFriends(names); }
   void begin(const QJsonObject &starting, bool spectator, bool host, bool skipGuessing, bool skipReplay,
              const TeamPalette &palette);
   void resume(const QJsonObject &joined, bool host, bool skipGuessing, bool skipReplay, const TeamPalette &palette);
@@ -132,10 +160,13 @@ private:
   void receiveNames(const QString &message, const QJsonObject &data);
   void loadNameCache();
   void saveNameCache() const;
+  void startGame(bool spectator, bool host, bool skipGuessing, bool skipReplay, const TeamPalette &palette);
 
   std::optional<Quiz> m_quiz;
   QuizPlayerModel m_players;
+  QuizPlayerFilter m_stage;
   QSortFilterProxyModel m_scoreboard;
+  QuizPlayerFilter m_friendBoard;
   QuizPlayback m_playback;
   AnswerSuggestions m_names;
   TeamPalette m_palette;
@@ -148,6 +179,9 @@ private:
   std::optional<Quiz::Media> m_queuedNext;
   std::optional<GameHistory::Game> m_record;
   QString m_roomName;
+  QString m_gameMode;
+  // 0 follows the player's own group.
+  int m_pickedGroup = 0;
   qreal m_secondsLeft = 0;
   qreal m_elapsedOffset = 0;
   bool m_resumePlayback = false;

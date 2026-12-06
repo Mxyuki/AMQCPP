@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QAbstractListModel>
+#include <QSet>
 #include <QtQml/qqmlregistration.h>
 
 #include <QHash>
@@ -38,6 +39,7 @@ public:
 
   int onlineCount() const;
   const Friend *find(const QString &name) const;
+  QSet<QString> names() const;
 
   int rowCount(const QModelIndex &parent = {}) const override;
   QVariant data(const QModelIndex &index, int role) const override;

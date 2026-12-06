@@ -19,6 +19,7 @@
 #include "PlayerProfile.h"
 #include "Quiz.h"
 #include "QuizSchedule.h"
+#include "Ranked.h"
 #include "TeamPalette.h"
 #include "Room.h"
 #include "SecretBox.h"
@@ -100,6 +101,10 @@ private slots:
   void songImportReadsAnisongDbAndExports();
   void trainingDeckSchedulesLikeFlashCards();
   void trainingDeckBuildsTheQuizAndKeepsItsState();
+  void rankedReadsTheStateAndOrdersTheRegions();
+  void scheduleNamesEveryDayOfTheWeek();
+  void quizSplitsPlayersIntoGroups();
+  void lobbyTracksTheThemedTeam();
 };
 
 void CoreTests::aesMatchesFipsVector() {
@@ -1314,6 +1319,103 @@ void CoreTests::trainingDeckBuildsTheQuizAndKeepsItsState() {
   QCOMPARE(older.decks().size(), 2);
   QCOMPARE(older.quizId, 5);
   QCOMPARE(older.staleQuizIds, QList<int>({6}));
+}
+
+void CoreTests::rankedReadsTheStateAndOrdersTheRegions() {
+  const auto themed = Ranked::Status::fromJson(QJsonDocument::fromJson(
+      R"({"state": 10, "serieId": null, "games": {"novice": 0, "expert": 1}})").object());
+  QVERIFY(themed.themed());
+  QVERIFY(themed.joinable());
+  QVERIFY(themed.live());
+  QVERIFY(!themed.running());
+  QVERIFY(!themed.noviceOpen);
+  QVERIFY(themed.expertOpen);
+  QVERIFY(!Ranked::Status::fromJson(QJsonObject{{"state", 8}}).joinable());
+  QVERIFY(Ranked::Status::fromJson(QJsonObject{{"state", 6}}).championship());
+
+  const QDateTime monday(QDate(2026, 12, 7), QTime(12, 0), QTimeZone::UTC);
+  const QList<Ranked::Series> series = Ranked::upcoming(monday, false);
+  QCOMPARE(series.size(), 3);
+  QCOMPARE(series.at(0).region, Ranked::Region::Central);
+  QCOMPARE(series.at(0).start, QDateTime(QDate(2026, 12, 7), QTime(19, 30), QTimeZone::UTC));
+  QCOMPARE(series.at(1).region, Ranked::Region::West);
+  QCOMPARE(series.at(1).start, QDateTime(QDate(2026, 12, 8), QTime(2, 30), QTimeZone::UTC));
+  QCOMPARE(series.at(2).region, Ranked::Region::East);
+  QCOMPARE(series.at(2).start, QDateTime(QDate(2026, 12, 8), QTime(11, 30), QTimeZone::UTC));
+
+  const QDateTime thursday(QDate(2026, 12, 10), QTime(0, 0), QTimeZone::UTC);
+  const QList<Ranked::Series> rest = Ranked::upcoming(thursday, true);
+  QCOMPARE(rest.constLast().region, Ranked::Region::Central);
+  QCOMPARE(rest.constLast().start, QDateTime(QDate(2026, 12, 11), QTime(19, 30), QTimeZone::UTC));
+  QCOMPARE(Ranked::joinRequest(Ranked::Mode::Novice).value("rankedTypeId").toInt(), 1);
+}
+
+void CoreTests::scheduleNamesEveryDayOfTheWeek() {
+  QuizSchedule schedule;
+  schedule.apply(QJsonDocument::fromJson(R"({"year": 2026, "week": 48, "themedQuizzes": [
+      {"day": 3, "name": "Mecha", "description": "Robots."}]})").object());
+  const QList<QuizSchedule::Day> &days = schedule.days();
+  QCOMPARE(days.size(), 7);
+  QCOMPARE(days.at(0).date, QDate(2026, 11, 23));
+  QCOMPARE(days.at(0).type, QuizSchedule::Day::Type::Ranked);
+  QCOMPARE(days.at(2).type, QuizSchedule::Day::Type::Themed);
+  QCOMPARE(days.at(2).name, QString("Mecha"));
+  QCOMPARE(days.at(2).description, QString("Robots."));
+  QCOMPARE(days.at(5).type, QuizSchedule::Day::Type::Championship);
+  QCOMPARE(days.at(6).type, QuizSchedule::Day::Type::RestDay);
+  QCOMPARE(QuizSchedule::rankedTypeOf(QDate(2026, 12, 26)), QuizSchedule::Day::Type::Championship);
+  QCOMPARE(QuizSchedule::rankedTypeOf(QDate(2026, 12, 19)), QuizSchedule::Day::Type::Ranked);
+  QCOMPARE(QuizSchedule::requestFor(1, 2025).value("week").toInt(), 1);
+}
+
+void CoreTests::quizSplitsPlayersIntoGroups() {
+  Quiz quiz = Quiz::fromJson(QJsonDocument::fromJson(R"({"groupSlotMap": {"1": [0, 1], "2": [2, 3]}, "players": [
+      {"gamePlayerId": 0, "name": "A"}, {"gamePlayerId": 1, "name": "B"},
+      {"gamePlayerId": 2, "name": "Me"}, {"gamePlayerId": 3, "name": "D"}]})").object(),
+                             "Me");
+  QCOMPARE(quiz.groupCount(), 2);
+  QCOMPARE(quiz.selfGroup(), 2);
+
+  quiz.apply("player answers", QJsonDocument::fromJson(R"({"answers": [
+      {"gamePlayerId": 1, "answer": "Naruto"}, {"gamePlayerId": 2, "answer": "Bleach"}]})").object());
+  quiz.apply("answer results", QJsonDocument::fromJson(R"({"groupMap": {"1": [2, 0], "2": [1, 3]}, "players": [
+      {"gamePlayerId": 1, "correct": true, "score": 1}, {"gamePlayerId": 2, "correct": false, "score": 0}],
+      "songInfo": {}})").object());
+  QCOMPARE(quiz.selfGroup(), 1);
+  quiz.apply("play next song", QJsonObject{{"songNumber", 2}, {"time", 20}});
+  const Quiz::Player &friendPlayer = quiz.players.at(1);
+  QVERIFY(friendPlayer.answer.isEmpty());
+  QCOMPARE(friendPlayer.lastAnswer, QString("Naruto"));
+  QVERIFY(friendPlayer.lastKnown);
+  QVERIFY(friendPlayer.lastCorrect);
+  QVERIFY(!quiz.players.at(2).lastCorrect);
+}
+
+void CoreTests::lobbyTracksTheThemedTeam() {
+  Lobby lobby = Lobby::fromJson(QJsonDocument::fromJson(R"({"inLobby": true, "settings": {"gameMode": "Themed"},
+      "players": [{"gamePlayerId": 0, "name": "Me"}]})").object(),
+                                "Me");
+  QVERIFY(lobby.isThemed());
+  QVERIFY(lobby.isDaily());
+  QVERIFY(!lobby.started);
+  QVERIFY(!lobby.themedTeam);
+
+  lobby.apply("Update Themed Team", QJsonDocument::fromJson(R"({"description": {"hostName": "Me",
+      "players": [{"name": "Me"}, {"name": "Mika"}], "maxTeamSize": 4, "teamCode": "K7Q2X", "public": true}})")
+                                        .object());
+  QVERIFY(lobby.themedTeam);
+  QCOMPARE(lobby.themedTeam->code, QString("K7Q2X"));
+  QCOMPARE(lobby.themedTeam->members, QStringList({"Me", "Mika"}));
+  QCOMPARE(lobby.themedTeam->maxSize, 4);
+  QVERIFY(lobby.themedTeam->isPublic);
+  lobby.apply("Leave Themed Team", {});
+  QVERIFY(!lobby.themedTeam);
+
+  const Lobby running = Lobby::fromJson(QJsonDocument::fromJson(R"({"settings": {"gameMode": "Ranked"},
+      "quizState": {"players": []}})").object(),
+                                        "Me");
+  QVERIFY(running.isRanked());
+  QVERIFY(running.started);
 }
 
 QTEST_APPLESS_MAIN(CoreTests)

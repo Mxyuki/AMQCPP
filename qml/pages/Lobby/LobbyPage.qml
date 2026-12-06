@@ -49,6 +49,7 @@ Item {
           }
           RuText {
             text: page.lobby.started ? qsTr("Game started · %1 players").arg(page.lobby.playerCount)
+                : page.lobby.daily ? qsTr("%n player(s)", "", page.lobby.playerCount)
                 : qsTr("%1/%2 players · %3 ready · host %4").arg(page.lobby.playerCount).arg(page.lobby.capacity)
                     .arg(page.lobby.readyCount).arg(page.lobby.hostName)
             kind: "meta"
@@ -138,6 +139,13 @@ Item {
         Layout.fillWidth: true
       }
 
+      ThemedTeamPanel {
+        visible: page.lobby.themed && !page.lobby.isSpectator
+        amq: page.amq
+        Layout.fillWidth: true
+        Layout.rightMargin: Theme.shadow
+      }
+
       Item {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -161,7 +169,7 @@ Item {
 
               delegate: PlayerTile {
                 avatarSize: page.compact ? 52 : 64
-                showReady: !page.lobby.started
+                showReady: !page.lobby.started && !page.lobby.daily
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignTop
                 onClicked: {

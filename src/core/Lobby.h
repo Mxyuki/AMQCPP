@@ -1,8 +1,12 @@
 #pragma once
 
+#include <QDateTime>
 #include <QJsonObject>
 #include <QList>
 #include <QString>
+#include <QStringList>
+
+#include <optional>
 
 #include "Avatar.h"
 
@@ -24,6 +28,15 @@ public:
 
     Kind kind;
     QString name;
+  };
+
+  // A themed quiz is played in small teams that players make in the lobby and join with a code.
+  struct ThemedTeam {
+    QString code;
+    QString hostName;
+    QStringList members;
+    int maxSize = 0;
+    bool isPublic = false;
   };
 
   enum class Outcome { Ignored, Updated, Started, Ended, Pinged };
@@ -49,11 +62,18 @@ public:
   // A community room plays a custom quiz instead of picking songs from the settings.
   bool communityMode = false;
   QString customQuizName;
+  // "Ranked" and "Themed" are the daily games: no host, no ready, and the game starts at a set time.
+  QString gameMode;
+  QDateTime closeTime;
+  std::optional<ThemedTeam> themedTeam;
   QJsonObject settings;
   QList<Participant> players;
   QList<Participant> spectators;
 
   bool isHost() const { return !selfName.isEmpty() && hostName == selfName; }
+  bool isRanked() const { return gameMode == QLatin1String("Ranked"); }
+  bool isThemed() const { return gameMode == QLatin1String("Themed"); }
+  bool isDaily() const { return isRanked() || isThemed(); }
   bool isSpectator() const { return findSpectator(selfName) != nullptr; }
   bool isReady() const;
   int selfTeam() const;
@@ -75,6 +95,7 @@ private:
   bool removeSpectator(const QString &name);
   void applySettings(const QJsonObject &changes);
   void applyTeam(const QJsonObject &data);
+  void applyThemedTeam(const QJsonObject &description);
 
   QString selfName;
 };

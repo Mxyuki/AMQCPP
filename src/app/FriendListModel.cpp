@@ -39,6 +39,13 @@ const Friend *FriendListModel::find(const QString &name) const {
   return row < 0 ? nullptr : &m_friends.at(row);
 }
 
+QSet<QString> FriendListModel::names() const {
+  QSet<QString> names;
+  for (const Friend &entry : m_friends)
+    names.insert(entry.name);
+  return names;
+}
+
 int FriendListModel::rowCount(const QModelIndex &parent) const {
   return parent.isValid() ? 0 : static_cast<int>(m_friends.size());
 }

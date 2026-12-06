@@ -17,8 +17,14 @@ RowLayout {
 
   spacing: Theme.space2
 
+  DailyCountdown {
+    visible: actions.lobby.daily && !actions.lobby.started && !actions.lobby.isSpectator
+             && !isNaN(actions.lobby.startsAt.getTime())
+    target: actions.lobby.startsAt
+    Layout.fillWidth: true
+  }
   RuButton {
-    visible: !actions.lobby.started && actions.lobby.isHost
+    visible: !actions.lobby.started && actions.lobby.isHost && !actions.lobby.daily
     text: qsTr("Start game")
     variant: "primary"
     iconName: "play"
@@ -34,7 +40,7 @@ RowLayout {
     onClicked: actions.lobby.play()
   }
   RuButton {
-    visible: !actions.lobby.started && !actions.lobby.isHost && !actions.lobby.isSpectator
+    visible: !actions.lobby.started && !actions.lobby.isHost && !actions.lobby.isSpectator && !actions.lobby.daily
     text: actions.lobby.isReady ? qsTr("Not ready") : qsTr("I'm ready")
     variant: "primary"
     iconName: actions.lobby.isReady ? "" : "check"
@@ -43,7 +49,7 @@ RowLayout {
   }
   // On a phone the row is shared with the team and chat buttons: Watch keeps only its icon.
   RuButton {
-    visible: !actions.lobby.started && !actions.lobby.isSpectator
+    visible: !actions.lobby.started && !actions.lobby.isSpectator && !actions.lobby.daily
     text: qsTr("Watch")
     iconName: actions.showChatButton ? "tv" : ""
     iconOnly: actions.showChatButton
@@ -51,7 +57,7 @@ RowLayout {
     onClicked: actions.lobby.watch()
   }
   Item {
-    visible: actions.lobby.started || !actions.showChatButton
+    visible: (actions.lobby.started || !actions.showChatButton) && !actions.lobby.daily
     Layout.fillWidth: !actions.showChatButton
   }
 

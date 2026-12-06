@@ -32,6 +32,19 @@ public:
     int team = 0;
     // Where the anime of the song stands on the player's list: 0 when it isn't there.
     int listStatus = 0;
+    // Big games (ranked) split the players into groups of a few seats; 0 when there are none.
+    int group = 0;
+    // The answer of the last song revealed, kept while the next song plays.
+    QString lastAnswer;
+    bool lastKnown = false;
+    bool lastCorrect = false;
+  };
+
+  // The team a player made or joined for a themed quiz, shown with its code so friends can join it.
+  struct ThemedTeam {
+    QString code;
+    bool isHost = false;
+    bool isPublic = false;
   };
 
   // The files of one song, by resolution: 0 is audio only, 480 and 720 are video.
@@ -72,8 +85,14 @@ public:
   QList<Player> players;
   SongInfo song;
   Media media;
+  QString gameMode;
+  std::optional<ThemedTeam> themedTeam;
 
+  bool isThemed() const { return gameMode == QLatin1String("Themed"); }
+  bool isDaily() const { return isThemed() || gameMode == QLatin1String("Ranked"); }
   int teamOf(const QString &name) const;
+  int selfGroup() const;
+  int groupCount() const;
 
   Result apply(const QString &message, const QJsonValue &data);
 
@@ -87,6 +106,9 @@ private:
   void shareTeamAnswer(const QJsonObject &data);
   void setMedia(const QJsonObject &data);
   void addLatePlayers(const QJsonArray &players);
+  void applyGroups(const QJsonObject &groupMap);
+  void dropMissingPlayers(const QJsonArray &results);
+  Result applyThemedTeam(const QString &message, const QJsonObject &data);
   Media mediaOf(const QJsonObject &songInfo, double startSeconds) const;
 
   QString m_selfName;

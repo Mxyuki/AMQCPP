@@ -61,6 +61,14 @@ void RoomBrowser::spectate(int roomId, const QString &password, bool fromInvite)
   request(QStringLiteral("spectate game"), data);
 }
 
+void RoomBrowser::joinRanked(Ranked::Mode mode, const QString &roomName) {
+  if (joining())
+    return;
+  setError({});
+  setPending(PendingJoin{0, false, false, roomName});
+  request(QStringLiteral("join ranked game"), Ranked::joinRequest(mode));
+}
+
 void RoomBrowser::forgetRoom(const QString &notice) {
   setCurrent(std::nullopt);
   setError(notice);

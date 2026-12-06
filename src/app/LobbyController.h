@@ -4,8 +4,10 @@
 #include <QSoundEffect>
 #include <QtQml/qqmlregistration.h>
 
+#include <QDateTime>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QStringList>
 
 #include <optional>
 
@@ -40,6 +42,15 @@ class LobbyController : public QObject {
   Q_PROPERTY(bool pinged READ pinged NOTIFY changed)
   Q_PROPERTY(bool communityMode READ communityMode NOTIFY changed)
   Q_PROPERTY(QString customQuizName READ customQuizName NOTIFY changed)
+  Q_PROPERTY(bool daily READ daily NOTIFY changed)
+  Q_PROPERTY(bool themed READ themed NOTIFY changed)
+  Q_PROPERTY(QDateTime startsAt READ startsAt NOTIFY changed)
+  Q_PROPERTY(bool hasThemedTeam READ hasThemedTeam NOTIFY changed)
+  Q_PROPERTY(QString themedTeamCode READ themedTeamCode NOTIFY changed)
+  Q_PROPERTY(bool themedTeamHost READ themedTeamHost NOTIFY changed)
+  Q_PROPERTY(bool themedTeamPublic READ themedTeamPublic NOTIFY changed)
+  Q_PROPERTY(QStringList themedTeamMembers READ themedTeamMembers NOTIFY changed)
+  Q_PROPERTY(int themedTeamSize READ themedTeamSize NOTIFY changed)
   Q_PROPERTY(ParticipantModel *players READ players CONSTANT)
   Q_PROPERTY(ParticipantModel *spectators READ spectators CONSTANT)
   Q_PROPERTY(ChatModel *chat READ chat CONSTANT)
@@ -55,6 +66,16 @@ public:
   bool communityMode() const { return m_lobby && m_lobby->communityMode; }
   QString customQuizName() const { return m_lobby ? m_lobby->customQuizName : QString(); }
   QString hostName() const { return m_lobby ? m_lobby->hostName : QString(); }
+  QString gameMode() const { return m_lobby ? m_lobby->gameMode : QString(); }
+  bool daily() const { return m_lobby && m_lobby->isDaily(); }
+  bool themed() const { return m_lobby && m_lobby->isThemed(); }
+  QDateTime startsAt() const;
+  bool hasThemedTeam() const { return m_lobby && m_lobby->themedTeam.has_value(); }
+  QString themedTeamCode() const { return hasThemedTeam() ? m_lobby->themedTeam->code : QString(); }
+  bool themedTeamHost() const { return hasThemedTeam() && m_lobby->themedTeam->hostName == m_selfName; }
+  bool themedTeamPublic() const { return hasThemedTeam() && m_lobby->themedTeam->isPublic; }
+  QStringList themedTeamMembers() const { return hasThemedTeam() ? m_lobby->themedTeam->members : QStringList(); }
+  int themedTeamSize() const { return hasThemedTeam() ? m_lobby->themedTeam->maxSize : 0; }
   bool isHost() const { return m_lobby && m_lobby->isHost(); }
   bool isSpectator() const { return m_lobby && m_lobby->isSpectator(); }
   bool isReady() const { return m_lobby && m_lobby->isReady(); }
@@ -99,8 +120,16 @@ public:
   Q_INVOKABLE void useCommunityQuiz(int quizId);
   Q_INVOKABLE void kick(const QString &playerName);
   Q_INVOKABLE void promote(const QString &playerName);
+  Q_INVOKABLE void createThemedTeam();
+  Q_INVOKABLE void joinThemedTeam(const QString &code);
+  Q_INVOKABLE void joinPublicThemedTeam();
+  Q_INVOKABLE void leaveThemedTeam();
+  Q_INVOKABLE void toggleThemedTeamPublic();
+  Q_INVOKABLE void kickFromThemedTeam(const QString &playerName);
 
   void setSelfName(const QString &name) { m_selfName = name; }
+  // When the next daily game starts, for a daily lobby that doesn't say when it closes.
+  void setDailyStart(const QDateTime &start);
   void enter(const QJsonObject &response, const QString &fallbackName);
   void returnFromGame(const QJsonObject &lobbyInfo);
   void handleCommand(const QString &name, const QJsonValue &data);
@@ -134,6 +163,7 @@ private:
   QSoundEffect m_pingSound;
   QString m_selfName;
   QString m_fallbackName;
+  QDateTime m_dailyStart;
   int m_unread = 0;
   int m_unreadTeam = 0;
   bool m_chatVisible = false;

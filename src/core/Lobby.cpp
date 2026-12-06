@@ -22,6 +22,8 @@ constexpr auto GameClosed = "game closed";
 constexpr auto KickedFromGame = "Kicked From Game";
 constexpr auto JoinTeam = "join team";
 constexpr auto ReadyPing = "ready ping";
+constexpr auto UpdateThemedTeam = "Update Themed Team";
+constexpr auto LeaveThemedTeam = "Leave Themed Team";
 constexpr auto KickedReason = "kicked";
 
 Lobby::Participant participantOf(const QJsonObject &json) {
@@ -56,7 +58,9 @@ Lobby Lobby::fromJson(const QJsonObject &info, const QString &selfName) {
   lobby.hostName = info.value("hostName").toString();
   lobby.isSolo = info.value("soloMode").toBool();
   lobby.teamCount = info.value("numberOfTeams").toInt();
-  lobby.started = info.contains("inLobby") && !info.value("inLobby").toBool();
+  lobby.started =
+      (info.contains("inLobby") && !info.value("inLobby").toBool()) || info.value("quizState").isObject();
+  lobby.closeTime = QDateTime::fromString(info.value("roomCloseTime").toString(), Qt::ISODateWithMs);
   lobby.communityMode = info.value("communityMode").toBool();
   lobby.customQuizName = info.value("customQuizDescription").toObject().value("name").toString();
   lobby.applySettings(info.value("settings").toObject());
@@ -121,6 +125,14 @@ Lobby::Result Lobby::apply(const QString &message, const QJsonObject &data) {
     return {Outcome::Pinged, {}, {}};
   if (message == QLatin1String(JoinTeam)) {
     applyTeam(data);
+    return updated();
+  }
+  if (message == QLatin1String(UpdateThemedTeam)) {
+    applyThemedTeam(data.value("description").toObject());
+    return updated();
+  }
+  if (message == QLatin1String(LeaveThemedTeam)) {
+    themedTeam.reset();
     return updated();
   }
   if (message == QLatin1String(CustomQuizSelected)) {
@@ -251,6 +263,17 @@ void Lobby::applyTeam(const QJsonObject &data) {
   }
 }
 
+void Lobby::applyThemedTeam(const QJsonObject &description) {
+  ThemedTeam team;
+  team.code = description.value("teamCode").toString();
+  team.hostName = description.value("hostName").toString();
+  team.maxSize = description.value("maxTeamSize").toInt();
+  team.isPublic = description.value("public").toBool();
+  for (const QJsonValue &member : description.value("players").toArray())
+    team.members.append(member.toObject().value("name").toString());
+  themedTeam = team;
+}
+
 void Lobby::applySettings(const QJsonObject &changes) {
   for (auto it = changes.begin(); it != changes.end(); ++it)
     settings.insert(it.key(), it.value());
@@ -264,6 +287,8 @@ void Lobby::applySettings(const QJsonObject &changes) {
   }
   if (changes.contains("roomName"))
     roomName = changes.value("roomName").toString();
+  if (changes.contains("gameMode"))
+    gameMode = changes.value("gameMode").toString();
   if (changes.contains("roomSize"))
     capacity = changes.value("roomSize").toInt();
 }

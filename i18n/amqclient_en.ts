@@ -149,11 +149,22 @@
 <context>
     <name>LobbyActions</name>
     <message numerus="yes">
-        <location filename="../qml/pages/Lobby/LobbyActions.qml" line="113"/>
+        <location filename="../qml/pages/Lobby/LobbyActions.qml" line="119"/>
         <source>%n player(s) haven&apos;t pressed ready yet.</source>
         <translation>
             <numerusform>%n player hasn&apos;t pressed ready yet.</numerusform>
             <numerusform>%n players haven&apos;t pressed ready yet.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>LobbyPage</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Lobby/LobbyPage.qml" line="52"/>
+        <source>%n player(s)</source>
+        <translation>
+            <numerusform>%n player</numerusform>
+            <numerusform>%n players</numerusform>
         </translation>
     </message>
 </context>

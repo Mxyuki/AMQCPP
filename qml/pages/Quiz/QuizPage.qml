@@ -40,6 +40,17 @@ Item {
         Layout.fillWidth: true
       }
 
+      QuizThemedTeam {
+        visible: page.quiz.themed && !page.quiz.isSpectator
+        amq: page.amq
+        Layout.fillWidth: true
+      }
+      GroupBar {
+        visible: page.quiz.groupCount > 1
+        amq: page.amq
+        Layout.fillWidth: true
+      }
+
       Item {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -59,7 +70,7 @@ Item {
             uniformCellWidths: true
 
             Repeater {
-              model: page.quiz.players
+              model: page.quiz.stage
 
               delegate: PlayerAnswerCard {
                 fullAnswer: inTeam && team === page.quiz.selfTeam && !isSelf

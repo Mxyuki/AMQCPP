@@ -22,6 +22,7 @@ constexpr int MaxSuggestions = 40;
 // AMQ's own client waits this long into the reveal before its automatic skip vote, so the answer can be seen.
 constexpr int RevealAutoSkipDelayMs = 2000;
 constexpr qreal MillisecondsPerSecond = 1000.0;
+constexpr int FirstGroup = 1;
 
 QString nameCachePath() {
   return QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation))
@@ -42,6 +43,11 @@ QuizController::QuizController(QObject *parent) : QObject(parent) {
   m_scoreboard.setSortRole(QuizPlayerModel::ScoreRole);
   m_scoreboard.setDynamicSortFilter(true);
   m_scoreboard.sort(0, Qt::DescendingOrder);
+  m_stage.setSourceModel(&m_players);
+  m_friendBoard.setSourceModel(&m_players);
+  m_friendBoard.setFriendsOnly(true);
+  m_friendBoard.setSortRole(QuizPlayerModel::ScoreRole);
+  m_friendBoard.sort(0, Qt::DescendingOrder);
 
   m_countdown.setInterval(CountdownIntervalMs);
   connect(&m_countdown, &QTimer::timeout, this, &QuizController::tick);
@@ -150,33 +156,19 @@ void QuizController::setAutoSkip(bool afterAnswer, bool duringReveal) {
 void QuizController::begin(const QJsonObject &starting, bool spectator, bool host, bool skipGuessing,
                            bool skipReplay, const TeamPalette &palette) {
   m_quiz = Quiz::fromJson(starting, m_selfName);
-  m_quiz->skipGuessing = skipGuessing;
-  m_quiz->skipReplay = skipReplay;
-  m_spectator = spectator;
-  m_host = host;
-  m_palette = palette;
-  m_myAnswer.clear();
-  m_skipVoted = false;
-  m_returnVoted = false;
-  startRecord();
-  if (!spectator)
-    requestNames();
+  startGame(spectator, host, skipGuessing, skipReplay, palette);
   refresh();
 }
 
+// Joining a running game makes a spectator, except in the daily games, which seat the player straight away.
 void QuizController::resume(const QJsonObject &joined, bool host, bool skipGuessing, bool skipReplay,
                             const TeamPalette &palette) {
   m_quiz = Quiz::fromRunning(joined, m_selfName);
-  m_quiz->skipGuessing = skipGuessing;
-  m_quiz->skipReplay = skipReplay;
-  m_spectator = true;
-  m_host = host;
-  m_palette = palette;
-  m_myAnswer.clear();
-  m_skipVoted = false;
-  m_returnVoted = false;
+  startGame(true, host, skipGuessing, skipReplay, palette);
+  m_spectator = selfPlayer() == nullptr;
+  if (!m_spectator)
+    requestNames();
   m_queuedNext = m_quiz->upcoming;
-  startRecord();
   if (m_quiz->phase == Quiz::Phase::Guessing)
     startCountdown(m_quiz->elapsedSeconds);
   if (m_quiz->media.songId >= 0) {
@@ -188,6 +180,52 @@ void QuizController::resume(const QJsonObject &joined, bool host, bool skipGuess
     m_queuedNext.reset();
   }
   refresh();
+}
+
+void QuizController::startGame(bool spectator, bool host, bool skipGuessing, bool skipReplay,
+                               const TeamPalette &palette) {
+  if (m_quiz->gameMode.isEmpty())
+    m_quiz->gameMode = m_gameMode;
+  m_quiz->skipGuessing = skipGuessing;
+  m_quiz->skipReplay = skipReplay;
+  m_spectator = spectator;
+  m_host = host;
+  m_palette = palette;
+  m_myAnswer.clear();
+  m_skipVoted = false;
+  m_returnVoted = false;
+  m_pickedGroup = 0;
+  startRecord();
+  if (!spectator)
+    requestNames();
+}
+
+int QuizController::viewedGroup() const {
+  if (m_pickedGroup > 0)
+    return m_pickedGroup;
+  const int own = selfGroup();
+  return own > 0 ? own : FirstGroup;
+}
+
+QString QuizController::themedTeamCode() const {
+  return m_quiz && m_quiz->themedTeam ? m_quiz->themedTeam->code : QString();
+}
+
+void QuizController::viewGroup(int group) {
+  if (!m_quiz || group < FirstGroup || group > groupCount())
+    return;
+  m_pickedGroup = group == selfGroup() ? 0 : group;
+  refresh();
+}
+
+void QuizController::setUpThemedTeam() {
+  if (themed() && !m_quiz->themedTeam)
+    request(QStringLiteral("setup themed team"));
+}
+
+void QuizController::toggleThemedTeamPublic() {
+  if (themedTeamHost())
+    request(QStringLiteral("change themed team public state"));
 }
 
 void QuizController::handleCommand(const QString &name, const QJsonValue &data) {
@@ -252,7 +290,9 @@ void QuizController::reset() {
   m_returnVoted = false;
   m_resumePlayback = false;
   m_queuedNext.reset();
+  m_pickedGroup = 0;
   m_players.setPlayers({}, m_selfName, m_palette);
+  m_stage.setGroup(0);
   emit changed();
   emit countdownChanged();
 }
@@ -263,6 +303,9 @@ void QuizController::request(const QString &command, const QJsonObject &data) {
 
 void QuizController::refresh() {
   m_players.setPlayers(m_quiz ? m_quiz->players : QList<Quiz::Player>(), m_selfName, m_palette);
+  if (m_pickedGroup > groupCount())
+    m_pickedGroup = 0;
+  m_stage.setGroup(groupCount() > 1 ? viewedGroup() : 0);
   emit changed();
 }
 

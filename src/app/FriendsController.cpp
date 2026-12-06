@@ -55,7 +55,12 @@ void FriendsController::handleCommand(const QString &name, const QJsonValue &dat
                           QuizSchedule::requestFor(QDateTime::currentDateTime()));
     m_dailyClock.start();
   } else if (name == QLatin1String(ScheduleReply)) {
-    m_schedule.apply(payload);
+    // The calendar asks for other weeks too; only this week says what friends are playing today.
+    QuizSchedule week;
+    week.apply(payload);
+    if (!week.isWeekOf(QDateTime::currentDateTime()))
+      return;
+    m_schedule = week;
     refreshDailyKind();
   } else if (name == QLatin1String("new friend"))
     m_friends.add(Friend::fromJson(payload));

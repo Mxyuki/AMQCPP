@@ -4,6 +4,7 @@
 #include <QtQml/qqmlregistration.h>
 
 #include <QList>
+#include <QSet>
 
 #include "Quiz.h"
 #include "TeamPalette.h"
@@ -28,7 +29,12 @@ public:
     SelfRole,
     InGameRole,
     TeamRole,
-    TeamColorRole
+    TeamColorRole,
+    GroupRole,
+    LastAnswerRole,
+    LastKnownRole,
+    LastCorrectRole,
+    FriendRole
   };
 
   using QAbstractListModel::QAbstractListModel;
@@ -38,11 +44,13 @@ public:
   QHash<int, QByteArray> roleNames() const override;
 
   void setPlayers(const QList<Quiz::Player> &players, const QString &selfName, const TeamPalette &palette);
+  void setFriends(const QSet<QString> &names);
 
 private:
   bool sameLineup(const QList<Quiz::Player> &players) const;
 
   QList<Quiz::Player> m_players;
   QString m_selfName;
+  QSet<QString> m_friends;
   TeamPalette m_palette;
 };

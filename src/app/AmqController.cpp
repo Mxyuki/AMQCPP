@@ -71,14 +71,15 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
   });
   connect(&m_quizController, &QuizController::gameRecorded, &m_history, &HistoryController::add);
   connectTraining();
+  connectRanked();
   connect(&m_lobbyController, &LobbyController::gameStarting, this, [this](const QJsonObject &starting) {
-    m_quizController.setRoomName(m_lobbyController.roomName());
+    prepareQuiz();
     m_quizController.begin(starting, m_lobbyController.isSpectator(), m_lobbyController.isHost(),
                            m_lobbyController.skipGuessing(), m_lobbyController.skipReplay(),
                            m_lobbyController.palette());
   });
   connect(&m_lobbyController, &LobbyController::gameRunning, this, [this](const QJsonObject &joined) {
-    m_quizController.setRoomName(m_lobbyController.roomName());
+    prepareQuiz();
     m_quizController.resume(joined, m_lobbyController.isHost(), m_lobbyController.skipGuessing(),
                             m_lobbyController.skipReplay(), m_lobbyController.palette());
   });
@@ -117,6 +118,7 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
     m_quizController.reset();
     m_settingsController.reset();
     m_training.reset();
+    m_ranked.reset();
     dismissNotice();
     setStatus(tr("Disconnected"), false);
     emit connectedChanged();
@@ -310,6 +312,7 @@ void AmqController::handleEvent(const QString &name, const QJsonArray &arguments
     m_settingsController.handleCommand(command, data);
     m_library.handleCommand(command, data);
     m_training.handleCommand(command, data);
+    m_ranked.handleCommand(command, data);
     const QJsonObject fields = data.toObject();
     if (command == QLatin1String(AlertMessage))
       showServerAlert(serverStrings().translate(fields.value("title").toString()),
@@ -349,6 +352,19 @@ void AmqController::showServerAlert(const QString &title, const QString &text) {
   m_noticeTitle = title;
   m_noticeText = text;
   emit noticeChanged();
+}
+
+void AmqController::prepareQuiz() {
+  m_quizController.setRoomName(m_lobbyController.roomName());
+  m_quizController.setGameMode(m_lobbyController.gameMode());
+  m_quizController.setFriends(m_friendsController.model()->names());
+}
+
+void AmqController::connectRanked() {
+  connect(&m_ranked, &RankedController::commandRequested, this, &AmqController::transmit);
+  connect(&m_ranked, &RankedController::joinRequested, &m_roomBrowser, &RoomBrowser::joinRanked);
+  connect(&m_ranked, &RankedController::clockChanged, this,
+          [this] { m_lobbyController.setDailyStart(m_ranked.nextStart()); });
 }
 
 // Training runs are custom quizzes the app saves, hosts and refreshes itself.

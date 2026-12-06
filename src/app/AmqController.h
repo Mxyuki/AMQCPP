@@ -25,6 +25,7 @@
 #include "MessagesController.h"
 #include "ProfileController.h"
 #include "QuizController.h"
+#include "RankedController.h"
 #include "RoomBrowser.h"
 #include "SocketIoClient.h"
 #include "TrainingController.h"
@@ -55,6 +56,7 @@ class AmqController : public QObject {
   Q_PROPERTY(HistoryController *history READ history CONSTANT)
   Q_PROPERTY(LibraryController *library READ library CONSTANT)
   Q_PROPERTY(TrainingController *training READ training CONSTANT)
+  Q_PROPERTY(RankedController *ranked READ ranked CONSTANT)
   Q_PROPERTY(UpdateChecker *updates READ updates CONSTANT)
   Q_PROPERTY(MediaServers *mediaServers READ mediaServers CONSTANT)
   Q_PROPERTY(QString noticeTitle READ noticeTitle NOTIFY noticeChanged)
@@ -86,6 +88,7 @@ public:
   HistoryController *history() { return &m_history; }
   LibraryController *library() { return &m_library; }
   TrainingController *training() { return &m_training; }
+  RankedController *ranked() { return &m_ranked; }
   UpdateChecker *updates() { return &m_updates; }
   MediaServers *mediaServers() { return &m_mediaServers; }
   QString noticeTitle() const { return m_noticeTitle; }
@@ -135,6 +138,8 @@ private:
   void handleEvent(const QString &name, const QJsonArray &arguments);
   void showServerAlert(const QString &title, const QString &text);
   void connectTraining();
+  void connectRanked();
+  void prepareQuiz();
 
   AmqSession m_session;
   SocketIoClient m_socket;
@@ -153,6 +158,7 @@ private:
   HistoryController m_history;
   LibraryController m_library;
   TrainingController m_training;
+  RankedController m_ranked;
   UpdateChecker m_updates;
   MediaServers m_mediaServers;
   QTimer m_serverTestDelay;

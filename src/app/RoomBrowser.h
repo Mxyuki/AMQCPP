@@ -9,6 +9,7 @@
 
 #include <optional>
 
+#include "Ranked.h"
 #include "RoomFilterModel.h"
 #include "RoomListModel.h"
 
@@ -37,6 +38,8 @@ public:
 
   Q_INVOKABLE void join(int roomId, const QString &password = {});
   Q_INVOKABLE void spectate(int roomId, const QString &password = {}, bool fromInvite = false);
+  // Joins today's ranked game or themed quiz: its lobby, or the game itself once it plays.
+  void joinRanked(Ranked::Mode mode, const QString &roomName);
   Q_INVOKABLE void dismissError();
   // Opens a room with these settings. Returns what is wrong with them, or nothing when the request was sent.
   Q_INVOKABLE QVariantMap host(const QVariantMap &form);

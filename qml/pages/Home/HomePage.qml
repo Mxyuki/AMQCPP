@@ -49,6 +49,14 @@ Item {
         }
       }
 
+      RankedCard {
+        amq: page.amq
+        Layout.fillWidth: true
+        Layout.rightMargin: Theme.shadow
+        Layout.bottomMargin: Theme.shadow
+        onScheduleRequested: schedule.show()
+      }
+
       RuSurface {
         id: hero
         implicitHeight: heroBody.implicitHeight + 2 * Theme.space5
@@ -140,5 +148,10 @@ Item {
         }
       }
     }
+  }
+
+  RankedScheduleDialog {
+    id: schedule
+    amq: page.amq
   }
 }
