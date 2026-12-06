@@ -24,6 +24,28 @@
     </message>
 </context>
 <context>
+    <name>AvatarCollection</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="94"/>
+        <source>%n skin(s)</source>
+        <translation>
+            <numerusform>%n skin</numerusform>
+            <numerusform>%n skins</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AvatarSeat</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="147"/>
+        <source>%n life(s) left</source>
+        <translation>
+            <numerusform>%n life left</numerusform>
+            <numerusform>%n lives left</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ChatButton</name>
     <message numerus="yes">
         <location filename="../qml/pages/Lobby/ChatButton.qml" line="33"/>
@@ -83,7 +105,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/Training/DeckCard.qml" line="113"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="141"/>
         <source>%1% learned · %n mature</source>
         <translation>
             <numerusform>%1% learned · %n mature</numerusform>
@@ -94,7 +116,7 @@
 <context>
     <name>DeckDialog</name>
     <message numerus="yes">
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="121"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="103"/>
         <source>%n song(s)</source>
         <translation>
             <numerusform>%n song</numerusform>
@@ -110,6 +132,36 @@
         <translation>
             <numerusform>%n unread message</numerusform>
             <numerusform>%n unread messages</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>HintBar</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="37"/>
+        <source>%n pt(s)</source>
+        <translation>
+            <numerusform>%n pt</numerusform>
+            <numerusform>%n pts</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="54"/>
+        <source>%1 hint, costs %n point(s)</source>
+        <translation>
+            <numerusform>%1 hint, costs %n point</numerusform>
+            <numerusform>%1 hint, costs %n points</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>HintMarks</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/HintMarks.qml" line="16"/>
+        <source>%n hint(s) used</source>
+        <translation>
+            <numerusform>%n hint used</numerusform>
+            <numerusform>%n hints used</numerusform>
         </translation>
     </message>
 </context>
@@ -181,6 +233,45 @@
     </message>
 </context>
 <context>
+    <name>ResonanceCard</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="112"/>
+        <source>%n roll(s)</source>
+        <translation>
+            <numerusform>%n roll</numerusform>
+            <numerusform>%n rolls</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="113"/>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="119"/>
+        <source>%n with tokens</source>
+        <translation>
+            <numerusform>%n with tokens</numerusform>
+            <numerusform>%n with tokens</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="118"/>
+        <source>%n level(s)</source>
+        <translation>
+            <numerusform>%n level</numerusform>
+            <numerusform>%n levels</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>RollButton</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/RollButton.qml" line="44"/>
+        <source>%n roll(s)</source>
+        <translation>
+            <numerusform>%n roll</numerusform>
+            <numerusform>%n rolls</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>RoomCard</name>
     <message numerus="yes">
         <location filename="../qml/pages/Rooms/RoomCard.qml" line="108"/>
@@ -213,7 +304,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/TrainingController.cpp" line="345"/>
+        <location filename="../src/app/TrainingController.cpp" line="329"/>
         <source>%n song(s) to train.</source>
         <translation>
             <numerusform>%n song to train.</numerusform>

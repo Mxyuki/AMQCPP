@@ -40,8 +40,17 @@ The app checks for a new release at launch, then downloads and opens the install
   your record, your anime list, your guess rate or how many people sing; listen, watch with a timeline and volume, copy the links, and
   export the list as JSON
 - Training: flash-card decks of songs (a library search, a game of your history, an AnisongDB or exported JSON file)
-  with spaced repetition; each run plays the songs due as your own private custom quiz, so it still earns EXP, and
+  with spaced repetition and a daily goal set for you; new songs are shuffled so one anime's songs never play in a
+  row; each run plays the songs due as your own private custom quiz, so it still earns EXP, and
   the quiz is rewritten after every game; all decks share that one quiz, so training takes a single quiz slot
+- Home page with your level and EXP bar, tickets, notes and rhythm, and AMQ's own art on every way in
+- Quiz on a big screen: everyone seated as a full AMQ avatar on its background, posing for the round (thinking,
+  answered, right, wrong), with level, score, answer and lives; 8 per page, whole teams kept together; the time bar
+  sits under the answer field with the seconds left; hint rooms get their hint buttons and multiple choice its
+  answer grid; avatar animations can be turned off in the settings
+- Avatars: every skin in one grid (yours, favorites, all, missing), searched and filtered by ticket tier; wear a
+  skin, add it to favorites, set it as the resonance target; ticket rolls of 1 or 10, aimed with tokens, played as
+  a full gacha reveal; the resonance counter shows the rolls and levels still needed, with and without tokens
 - Profiles with their badges laid out as on AMQ and a link to the player's anime list
 - Friend list on every page, invitations, profiles, direct messages with friends
 - English, French and Japanese, following the system language or picked in the settings
@@ -53,7 +62,7 @@ The app checks for a new release at launch, then downloads and opens the install
 
 | Path | Purpose |
 | --- | --- |
-| `src/core/` | UI-free library: sign-in, Socket.IO client, command catalog, parsing of rooms, lobby, quiz, profiles and settings, the ranked state and schedule, game history, song records and the song library, song imports, training decks, presets, AMQ settings codes, release check. |
+| `src/core/` | UI-free library: sign-in, Socket.IO client, command catalog, parsing of rooms, lobby, quiz (hints, poses, seat pages), profiles and settings, the avatar shop and the player's progress, the ranked state and schedule, game history, song records and the song library, song imports, training decks, presets, AMQ settings codes, release check. |
 | `src/app/` | Qt Quick app: `AmqController` (bridge to QML) and one controller per feature, `main.cpp`. |
 | `qml/` | User interface, shared by desktop and Android. |
 | `assets/` | Socket command catalog, AMQ's English strings, AMQ's settings code schemas, fonts, app icon. |

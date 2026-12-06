@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(AmqClient VERSION 0.7.0 LANGUAGES CXX)
+project(AmqClient VERSION 0.8.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -58,6 +58,16 @@ add_library(amqcore STATIC
   src/core/SongLibrary.h
   src/core/SongRecords.cpp
   src/core/SongRecords.h
+  src/core/AvatarCatalog.cpp
+  src/core/AvatarCatalog.h
+  src/core/CdnImage.cpp
+  src/core/CdnImage.h
+  src/core/PlayerProgress.cpp
+  src/core/PlayerProgress.h
+  src/core/QuizRules.cpp
+  src/core/QuizRules.h
+  src/core/SeatPages.cpp
+  src/core/SeatPages.h
   src/core/TeamPalette.cpp
   src/core/TeamPalette.h
   src/core/TrainingDeck.cpp
@@ -85,8 +95,16 @@ qt_add_executable(amqclient
   src/app/AppLanguage.h
   src/app/AppSettings.cpp
   src/app/AppSettings.h
+  src/app/AvatarController.cpp
+  src/app/AvatarController.h
+  src/app/AvatarSkinModel.cpp
+  src/app/AvatarSkinModel.h
+  src/app/CdnImages.cpp
+  src/app/CdnImages.h
   src/app/CachedNetworkAccessManager.cpp
   src/app/CachedNetworkAccessManager.h
+  src/app/DisplaySettings.cpp
+  src/app/DisplaySettings.h
   src/app/EventLogModel.cpp
   src/app/EventLogModel.h
   src/app/ChatModel.cpp
@@ -203,6 +221,10 @@ qt_add_qml_module(amqclient
     qml/components/RuNotice.qml
     qml/components/RuPageHeader.qml
     qml/components/RuSurface.qml
+    qml/components/RuPicture.qml
+    qml/components/XpBar.qml
+    qml/components/AvatarFigure.qml
+    qml/components/CurrencyChip.qml
     qml/components/RuPopup.qml
     qml/components/RuPopupBody.qml
     qml/components/RuProgress.qml
@@ -255,7 +277,20 @@ qt_add_qml_module(amqclient
     qml/pages/Lobby/TeamPicker.qml
     qml/pages/Lobby/ThemedTeamMember.qml
     qml/pages/Lobby/ThemedTeamPanel.qml
+    qml/pages/Avatars/AvatarCollection.qml
+    qml/pages/Avatars/AvatarsPage.qml
+    qml/pages/Avatars/GachaPanel.qml
+    qml/pages/Avatars/ResonanceCard.qml
+    qml/pages/Avatars/ResonanceFigure.qml
+    qml/pages/Avatars/RewardCard.qml
+    qml/pages/Avatars/RollButton.qml
+    qml/pages/Avatars/RollShow.qml
+    qml/pages/Avatars/SkinDialog.qml
+    qml/pages/Avatars/SkinTile.qml
     qml/pages/Home/HomePage.qml
+    qml/pages/Home/HomePlayCard.qml
+    qml/pages/Home/HomeProfile.qml
+    qml/pages/Home/HomeTile.qml
     qml/pages/Home/RankedCard.qml
     qml/pages/Home/RankedDayRow.qml
     qml/pages/Home/RankedScheduleDialog.qml
@@ -281,6 +316,12 @@ qt_add_qml_module(amqclient
     qml/pages/Quiz/PlayerAnswerCard.qml
     qml/pages/Quiz/QuizHeader.qml
     qml/pages/Quiz/QuizPage.qml
+    qml/pages/Quiz/AvatarSeat.qml
+    qml/pages/Quiz/SeatStage.qml
+    qml/pages/Quiz/HintBar.qml
+    qml/pages/Quiz/HintMarks.qml
+    qml/pages/Quiz/ChoiceGrid.qml
+    qml/pages/Quiz/QuizTimeBar.qml
     qml/pages/Quiz/QuizStage.qml
     qml/pages/Quiz/QuizThemedTeam.qml
     qml/pages/Quiz/ReturnVoteDialog.qml

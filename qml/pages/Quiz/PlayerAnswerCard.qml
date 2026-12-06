@@ -21,6 +21,7 @@ RuSurface {
   required property bool inGame
   required property int team
   required property string teamColor
+  required property var usedHints
 
   property bool fullAnswer: false
   property bool pickable: false
@@ -95,6 +96,9 @@ RuSurface {
           font.weight: Font.ExtraBold
           color: Theme.readable(card.teamColor)
           wrapMode: Text.NoWrap
+        }
+        HintMarks {
+          hintIds: card.usedHints
         }
         RuIcon {
           visible: card.resultKnown

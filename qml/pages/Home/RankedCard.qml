@@ -26,10 +26,10 @@ RuSurface {
       spacing: Theme.space2
       Layout.fillWidth: true
 
-      RuIcon {
-        name: card.ranked.themed ? "star" : "diamond"
-        size: 22
-        color: card.ranked.themed ? Theme.strawberry : Theme.textMain
+      RuPicture {
+        source: card.ranked.themed ? Cdn.medal("diamond") : Cdn.badge("dia-2025-s.webp")
+        fallbackIcon: "diamond"
+        size: 32
       }
       RuText {
         text: card.ranked.title

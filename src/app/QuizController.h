@@ -61,6 +61,18 @@ class QuizController : public QObject {
   Q_PROPERTY(QString themedTeamCode READ themedTeamCode NOTIFY changed)
   Q_PROPERTY(bool themedTeamHost READ themedTeamHost NOTIFY changed)
   Q_PROPERTY(bool themedTeamPublic READ themedTeamPublic NOTIFY changed)
+  Q_PROPERTY(bool hintsShown READ hintsShown NOTIFY changed)
+  Q_PROPERTY(int songValue READ songValue NOTIFY changed)
+  Q_PROPERTY(QVariantList hints READ hints NOTIFY changed)
+  Q_PROPERTY(QString nameHint READ nameHint NOTIFY changed)
+  Q_PROPERTY(QVariantMap infoHint READ infoHint NOTIFY changed)
+  Q_PROPERTY(QString videoHint READ videoHint NOTIFY changed)
+  Q_PROPERTY(QVariantList choices READ choices NOTIFY changed)
+  Q_PROPERTY(bool livesMode READ livesMode NOTIFY changed)
+  Q_PROPERTY(int maxLives READ maxLives NOTIFY changed)
+  Q_PROPERTY(int seatPage READ seatPage NOTIFY changed)
+  Q_PROPERTY(int seatPageCount READ seatPageCount NOTIFY changed)
+  Q_PROPERTY(QuizPlayerFilter *seats READ seats CONSTANT)
   Q_PROPERTY(QuizPlayerModel *players READ players CONSTANT)
   Q_PROPERTY(QuizPlayerFilter *stage READ stage CONSTANT)
   Q_PROPERTY(QSortFilterProxyModel *scoreboard READ scoreboard CONSTANT)
@@ -103,6 +115,21 @@ public:
   QString themedTeamCode() const;
   bool themedTeamHost() const { return m_quiz && m_quiz->themedTeam && m_quiz->themedTeam->isHost; }
   bool themedTeamPublic() const { return m_quiz && m_quiz->themedTeam && m_quiz->themedTeam->isPublic; }
+  // The hint buttons are there while the player can still answer in a hint room.
+  bool hintsShown() const;
+  int songValue() const { return m_quiz ? m_quiz->hint.songValue : 0; }
+  QVariantList hints() const;
+  QString nameHint() const { return m_quiz ? m_quiz->hint.animeName : QString(); }
+  QVariantMap infoHint() const;
+  // "tiny" or "blur" once the video hint is bought: the video then shows during the guessing.
+  QString videoHint() const;
+  QVariantList choices() const;
+  bool livesMode() const { return m_quiz && m_quiz->rules.livesMode(); }
+  int maxLives() const { return m_quiz ? m_quiz->rules.lives : 0; }
+  // The full avatars show a page of seats at a time: the player's own page unless another was picked.
+  int seatPage() const;
+  int seatPageCount() const { return static_cast<int>(m_seatPages.size()); }
+  QuizPlayerFilter *seats() { return &m_seats; }
   QuizPlayerModel *players() { return &m_players; }
   QuizPlayerFilter *stage() { return &m_stage; }
   QSortFilterProxyModel *scoreboard() { return &m_scoreboard; }
@@ -112,6 +139,7 @@ public:
   Q_INVOKABLE void submitAnswer(const QString &text);
   Q_INVOKABLE QStringList suggest(const QString &query) const;
   Q_INVOKABLE void toggleSkip();
+  Q_INVOKABLE void useHint(int hintId);
   Q_INVOKABLE void joinGame();
   Q_INVOKABLE void voteReturn(bool accept);
   Q_INVOKABLE void askToReturn();
@@ -119,6 +147,7 @@ public:
   Q_INVOKABLE void resume();
   // Shows this group of a big game; the player's own group is then followed when they move.
   Q_INVOKABLE void viewGroup(int group);
+  Q_INVOKABLE void showSeatPage(int page);
   Q_INVOKABLE void setUpThemedTeam();
   Q_INVOKABLE void toggleThemedTeamPublic();
 
@@ -126,11 +155,13 @@ public:
   void setAutoSkip(bool afterAnswer, bool duringReveal);
   void setRoomName(const QString &name) { m_roomName = name; }
   void setGameMode(const QString &mode) { m_gameMode = mode; }
+  void setRoomSettings(const QJsonObject &settings) { m_roomSettings = settings; }
   void setFriends(const QSet<QString> &names) { m_players.setFriends(names); }
   void begin(const QJsonObject &starting, bool spectator, bool host, bool skipGuessing, bool skipReplay,
              const TeamPalette &palette);
   void resume(const QJsonObject &joined, bool host, bool skipGuessing, bool skipReplay, const TeamPalette &palette);
   void handleCommand(const QString &name, const QJsonValue &data);
+  bool isSelfPlayer(int gamePlayerId) const;
   void reset();
   // Fetches the anime names for the answer suggestions, or only what changed since the cached list.
   void requestNames();
@@ -154,6 +185,7 @@ private:
   void startRecord();
   void recordSong();
   const Quiz::Player *selfPlayer() const;
+  void splitSeats();
   int otherPlayerCount() const;
   void startCountdown(qreal elapsedSeconds);
   void onMediaReady(int songId);
@@ -165,6 +197,10 @@ private:
   std::optional<Quiz> m_quiz;
   QuizPlayerModel m_players;
   QuizPlayerFilter m_stage;
+  QuizPlayerFilter m_seats;
+  QList<QList<int>> m_seatPages;
+  // -1 follows the player's own page.
+  int m_pickedSeatPage = -1;
   QSortFilterProxyModel m_scoreboard;
   QuizPlayerFilter m_friendBoard;
   QuizPlayback m_playback;
@@ -180,6 +216,7 @@ private:
   std::optional<GameHistory::Game> m_record;
   QString m_roomName;
   QString m_gameMode;
+  QJsonObject m_roomSettings;
   // 0 follows the player's own group.
   int m_pickedGroup = 0;
   qreal m_secondsLeft = 0;

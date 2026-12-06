@@ -12,6 +12,7 @@
 // Songs to learn, scheduled like flash cards. A new song comes in a few a day; a song guessed right comes back after
 // a wait that grows with each right guess; a song missed comes back in the next run until it is guessed again. Even
 // a song always guessed comes back, at most every MaxIntervalDays, so it isn't forgotten.
+// The deck sets its own daily goal: fewer new songs on a day with many reviews, or while too many are missed.
 class TrainingDeck {
 public:
   enum class State { New, Learning, Review };
@@ -22,10 +23,15 @@ public:
   static constexpr int MaxIntervalDays = 120;
   // A song waiting this long between two runs counts as learned for good.
   static constexpr int MatureDays = 21;
-  // A run is one AMQ custom quiz, which holds 250 songs at most.
+  // A run is one AMQ custom quiz, which holds 250 songs at most: a day's songs fit in one game.
   static constexpr int MaxRunSize = 250;
-  static constexpr int DefaultRunSize = 20;
-  static constexpr int DefaultNewPerDay = 20;
+  static constexpr int MaxNewPerDay = 20;
+  static constexpr int MinNewPerDay = 5;
+  // Each batch of this many reviews due takes one new song off the day.
+  static constexpr int ReviewsPerNewSong = 10;
+  // Below this share of right answers (in percent), new songs are halved until the deck catches up.
+  static constexpr int StrugglingRetention = 80;
+  static constexpr int RetentionSample = 20;
 
   struct Card {
     SongInfo song;
@@ -45,6 +51,13 @@ public:
     int learning = 0;
     int review = 0;
     int total() const { return newCards + learning + review; }
+  };
+
+  // Today's goal: the songs done today and those still due.
+  struct Goal {
+    int done = 0;
+    int left = 0;
+    int total() const { return done + left; }
   };
 
   struct Stats {
@@ -78,21 +91,24 @@ public:
   // The songs of the next run, in the order to play them: missed songs first, then the most overdue, then new ones.
   QList<int> nextRun(const QDateTime &now) const;
   Due due(const QDateTime &now) const;
+  Goal goal(const QDateTime &now) const;
+  // How many new songs today brings, set from the reviews due and how well the deck is known.
+  int newLimit(const QDateTime &now) const;
   Stats stats() const;
 
   QString id;
   QString name;
   QDateTime created;
-  int runSize = DefaultRunSize;
-  int newPerDay = DefaultNewPerDay;
   QList<Card> cards;
 
 private:
-  int newLeftToday(const QDate &today) const;
-  void countNewSeen(const QDate &today);
+  int newLeftToday(const QDateTime &now) const;
+  void countReview(const QDate &today, bool wasNew);
+  void shuffleNewCards();
 
-  QDate m_newDay;
+  QDate m_day;
   int m_newSeen = 0;
+  int m_reviewedToday = 0;
 };
 
 // Every deck of the player, kept in one file, and the one custom quiz on AMQ that every run is saved into: a quiz

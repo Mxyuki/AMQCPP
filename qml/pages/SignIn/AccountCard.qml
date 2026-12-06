@@ -7,6 +7,7 @@ RuSurface {
   id: card
 
   required property string username
+  required property url avatar
   property bool busy: false
 
   signal chosen
@@ -52,6 +53,7 @@ RuSurface {
 
     RuAvatar {
       name: card.username
+      source: card.avatar
       size: 40
     }
     ColumnLayout {
@@ -69,6 +71,8 @@ RuSurface {
       RuText {
         text: qsTr("Tap to sign in")
         kind: "meta"
+        wrapMode: Text.NoWrap
+        elide: Text.ElideRight
         Layout.fillWidth: true
       }
     }

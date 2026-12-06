@@ -2,6 +2,28 @@
 
 #include <algorithm>
 
+namespace {
+
+// Seats are about 200 pixels wide: the next sizes up stay sharp on a high-density screen.
+constexpr int PoseSize = 350;
+constexpr int BackgroundSize = 400;
+
+QUrl poseUrlOf(const Quiz::Player &player) {
+  if (!player.avatar.isValid() || player.avatar.pictureColor().isEmpty())
+    return {};
+  return CdnImage::pose(player.avatar, player.pose, PoseSize);
+}
+
+QVariantList hintIdsOf(const QSet<QuizRules::HintId> &hints) {
+  QList<int> ids;
+  for (const QuizRules::HintId hint : hints)
+    ids.append(int(hint));
+  std::sort(ids.begin(), ids.end());
+  return QVariantList(ids.begin(), ids.end());
+}
+
+}  // namespace
+
 int QuizPlayerModel::rowCount(const QModelIndex &parent) const {
   return parent.isValid() ? 0 : static_cast<int>(m_players.size());
 }
@@ -29,6 +51,12 @@ QVariant QuizPlayerModel::data(const QModelIndex &index, int role) const {
     case LastKnownRole: return player.lastKnown;
     case LastCorrectRole: return player.lastCorrect;
     case FriendRole: return m_friends.contains(player.name);
+    case UsedHintsRole: return hintIdsOf(player.usedHints);
+    case PlayerIdRole: return player.id;
+    case PoseUrlRole: return poseUrlOf(player);
+    case SizeModifierRole: return player.avatar.sizeModifier;
+    case BackgroundUrlRole:
+      return player.background.isEmpty() ? QUrl() : CdnImage::background(player.background, BackgroundSize);
     default: return {};
   }
 }
@@ -51,7 +79,12 @@ QHash<int, QByteArray> QuizPlayerModel::roleNames() const {
           {LastAnswerRole, "lastAnswer"},
           {LastKnownRole, "lastKnown"},
           {LastCorrectRole, "lastCorrect"},
-          {FriendRole, "isFriend"}};
+          {FriendRole, "isFriend"},
+          {UsedHintsRole, "usedHints"},
+          {PlayerIdRole, "playerId"},
+          {PoseUrlRole, "poseUrl"},
+          {BackgroundUrlRole, "backgroundUrl"},
+          {SizeModifierRole, "sizeModifier"}};
 }
 
 // Your own team comes first, then the other teams in order, then the players without a team.

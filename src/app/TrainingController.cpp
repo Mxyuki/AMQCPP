@@ -47,6 +47,7 @@ QString dueText(const TrainingDeck::Card &card, const QDate &today) {
 
 QVariantMap deckToVariant(const TrainingDeck &deck, const QDateTime &now) {
   const TrainingDeck::Due due = deck.due(now);
+  const TrainingDeck::Goal goal = deck.goal(now);
   const TrainingDeck::Stats stats = deck.stats();
   return {{"id", deck.id},
           {"name", deck.name},
@@ -61,8 +62,9 @@ QVariantMap deckToVariant(const TrainingDeck &deck, const QDateTime &now) {
           {"mature", stats.mature},
           {"learned", stats.learned},
           {"retention", stats.retention},
-          {"runSize", deck.runSize},
-          {"newPerDay", deck.newPerDay}};
+          {"goalDone", goal.done},
+          {"goalTotal", goal.total()},
+          {"newLimit", deck.newLimit(now)}};
 }
 
 }  // namespace
@@ -113,24 +115,6 @@ void TrainingController::deleteDeck(const QString &deckId) {
     deleteQuiz(m_decks.quizId);
     m_decks.quizId = 0;
   }
-  store();
-  emit decksChanged();
-}
-
-void TrainingController::setRunSize(const QString &deckId, int runSize) {
-  TrainingDeck *deck = m_decks.find(deckId);
-  if (!deck)
-    return;
-  deck->runSize = std::clamp(runSize, 1, TrainingDeck::MaxRunSize);
-  store();
-  emit decksChanged();
-}
-
-void TrainingController::setNewPerDay(const QString &deckId, int newPerDay) {
-  TrainingDeck *deck = m_decks.find(deckId);
-  if (!deck)
-    return;
-  deck->newPerDay = std::max(0, newPerDay);
   store();
   emit decksChanged();
 }

@@ -18,6 +18,10 @@ ColumnLayout {
   property int highlighted: -1
 
   readonly property var quiz: amq.quiz
+  // On the seat layout the sent line and the field keep their place while hidden, so nothing above them moves.
+  property bool steadyLayout: false
+  readonly property bool sentShown: quiz.canAnswer && quiz.myAnswer.length > 0
+  readonly property real steadyHeight: sentRow.implicitHeight + spacing + fieldRow.implicitHeight
   readonly property bool showSuggestions: quiz.canAnswer && suggestions.length > 0 && field.inputItem.activeFocus
 
   function send() {
@@ -56,7 +60,9 @@ ColumnLayout {
   spacing: Theme.space1
 
   RowLayout {
-    visible: box.quiz.canAnswer && box.quiz.myAnswer.length > 0
+    id: sentRow
+    visible: box.steadyLayout || box.sentShown
+    opacity: box.sentShown ? 1 : 0
     spacing: Theme.space1
     Layout.fillWidth: true
 
@@ -76,7 +82,9 @@ ColumnLayout {
   }
   // The suggestions float over what is above the field, so opening them never moves it.
   Item {
-    visible: box.quiz.canAnswer
+    visible: box.steadyLayout || box.quiz.canAnswer
+    opacity: box.quiz.canAnswer ? 1 : 0
+    enabled: box.quiz.canAnswer
     implicitHeight: fieldRow.implicitHeight
     Layout.fillWidth: true
 

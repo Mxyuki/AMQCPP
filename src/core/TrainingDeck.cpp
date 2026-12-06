@@ -2,6 +2,7 @@
 
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QRandomGenerator>
 #include <QUuid>
 
 #include <algorithm>
@@ -58,6 +59,28 @@ QDateTime endOfDay(const QDateTime &now) {
   return QDateTime(now.date().addDays(1), QTime(0, 0));
 }
 
+// Songs of one anime share the anime's id; a song imported by id alone falls back on its name.
+QString animeKey(const SongInfo &song) {
+  return song.annId >= 0 ? QString::number(song.annId) : song.anime();
+}
+
+// Shuffles, then moves a song away from an identical neighbour when a later song of another anime can take its
+// place, so one anime's songs don't play back to back.
+QList<const TrainingDeck::Card *> spreadOut(QList<const TrainingDeck::Card *> run) {
+  std::shuffle(run.begin(), run.end(), *QRandomGenerator::global());
+  for (qsizetype i = 1; i < run.size(); ++i) {
+    if (animeKey(run[i]->song) != animeKey(run[i - 1]->song))
+      continue;
+    for (qsizetype j = i + 1; j < run.size(); ++j) {
+      if (animeKey(run[j]->song) != animeKey(run[i - 1]->song)) {
+        std::swap(run[i], run[j]);
+        break;
+      }
+    }
+  }
+  return run;
+}
+
 // A song for which only the id was imported is named after it until the library fills it in.
 bool lacksNames(const SongInfo &song) {
   return song.name.isEmpty() && song.anime().isEmpty();
@@ -79,12 +102,14 @@ TrainingDeck TrainingDeck::fromJson(const QJsonObject &json) {
   deck.id = json.value("id").toString();
   deck.name = json.value("name").toString();
   deck.created = dateOf(json.value("created"));
-  deck.runSize = std::clamp(json.value("runSize").toInt(DefaultRunSize), 1, MaxRunSize);
-  deck.newPerDay = std::max(0, json.value("newPerDay").toInt(DefaultNewPerDay));
-  deck.m_newDay = QDate::fromString(json.value("newDay").toString(), Qt::ISODate);
+  deck.m_day = QDate::fromString(json.value("newDay").toString(), Qt::ISODate);
   deck.m_newSeen = json.value("newSeen").toInt();
+  deck.m_reviewedToday = json.value("reviewedToday").toInt();
   for (const QJsonValue &card : json.value("cards").toArray())
     deck.cards.append(cardFromJson(card.toObject()));
+  // Decks of older versions kept their new songs in the order they were imported (often one anime after another).
+  if (!json.value("shuffled").toBool())
+    deck.shuffleNewCards();
   return deck;
 }
 
@@ -95,10 +120,10 @@ QJsonObject TrainingDeck::toJson() const {
   return {{"id", id},
           {"name", name},
           {"created", dateText(created)},
-          {"runSize", runSize},
-          {"newPerDay", newPerDay},
-          {"newDay", m_newDay.toString(Qt::ISODate)},
+          {"newDay", m_day.toString(Qt::ISODate)},
           {"newSeen", m_newSeen},
+          {"reviewedToday", m_reviewedToday},
+          {"shuffled", true},
           {"cards", list}};
 }
 
@@ -121,9 +146,12 @@ QJsonObject TrainingDeck::quizSave(const QString &name, const QList<int> &annSon
           {"ruleBlockRandomOrder", false}};
 }
 
+// New songs join in random order: an import is often sorted by anime, which would teach one anime at a time.
 int TrainingDeck::add(const QList<SongInfo> &songs) {
+  QList<SongInfo> shuffled = songs;
+  std::shuffle(shuffled.begin(), shuffled.end(), *QRandomGenerator::global());
   int added = 0;
-  for (const SongInfo &song : songs) {
+  for (const SongInfo &song : shuffled) {
     if (song.annSongId < 0 || find(song.annSongId))
       continue;
     cards.append(Card{song});
@@ -161,8 +189,7 @@ void TrainingDeck::review(int annSongId, bool correct, const QDateTime &now) {
   if (it == cards.end())
     return;
   Card &card = *it;
-  if (card.state == State::New)
-    countNewSeen(now.date());
+  countReview(now.date(), card.state == State::New);
   ++card.reviews;
   card.lastReview = now;
   if (!correct) {
@@ -200,16 +227,19 @@ QList<int> TrainingDeck::nextRun(const QDateTime &now) const {
                    [](const Card *left, const Card *right) { return left->lastReview < right->lastReview; });
   std::stable_sort(review.begin(), review.end(),
                    [](const Card *left, const Card *right) { return left->due < right->due; });
-  fresh = fresh.mid(0, newLeftToday(now.date()));
+  fresh = fresh.mid(0, newLeftToday(now));
 
-  QList<int> run;
+  // Missed songs first, then the most overdue, then new ones, until the quiz is full; then mixed.
+  QList<const Card *> picked;
   for (const QList<const Card *> *group : {&learning, &review, &fresh}) {
     for (const Card *card : *group) {
-      if (run.size() >= runSize)
-        return run;
-      run.append(card->song.annSongId);
+      if (picked.size() < MaxRunSize)
+        picked.append(card);
     }
   }
+  QList<int> run;
+  for (const Card *card : spreadOut(picked))
+    run.append(card->song.annSongId);
   return run;
 }
 
@@ -225,8 +255,33 @@ TrainingDeck::Due TrainingDeck::due(const QDateTime &now) const {
     else if (card.state == State::New)
       ++fresh;
   }
-  due.newCards = std::min(fresh, newLeftToday(now.date()));
+  due.newCards = std::min(fresh, newLeftToday(now));
   return due;
+}
+
+TrainingDeck::Goal TrainingDeck::goal(const QDateTime &now) const {
+  const bool today = m_day == now.date();
+  return {today ? m_newSeen + m_reviewedToday : 0, std::min(MaxRunSize, due(now).total())};
+}
+
+// Counted from the reviews the day started with, so the limit holds still while they are done.
+int TrainingDeck::newLimit(const QDateTime &now) const {
+  const QDateTime dayEnd = endOfDay(now);
+  int reviews = m_day == now.date() ? m_reviewedToday : 0;
+  for (const Card &card : cards) {
+    if (card.state == State::Learning || (card.state == State::Review && card.due < dayEnd))
+      ++reviews;
+  }
+  int limit = std::clamp(MaxNewPerDay - reviews / ReviewsPerNewSong, MinNewPerDay, MaxNewPerDay);
+  int answers = 0;
+  int right = 0;
+  for (const Card &card : cards) {
+    answers += card.reviews;
+    right += card.correct;
+  }
+  if (answers >= RetentionSample && 100 * right < StrugglingRetention * answers)
+    limit = std::max(MinNewPerDay, limit / 2);
+  return limit;
 }
 
 TrainingDeck::Stats TrainingDeck::stats() const {
@@ -253,16 +308,34 @@ TrainingDeck::Stats TrainingDeck::stats() const {
   return stats;
 }
 
-int TrainingDeck::newLeftToday(const QDate &today) const {
-  return std::max(0, newPerDay - (m_newDay == today ? m_newSeen : 0));
+int TrainingDeck::newLeftToday(const QDateTime &now) const {
+  return std::max(0, newLimit(now) - (m_day == now.date() ? m_newSeen : 0));
 }
 
-void TrainingDeck::countNewSeen(const QDate &today) {
-  if (m_newDay != today) {
-    m_newDay = today;
+void TrainingDeck::countReview(const QDate &today, bool wasNew) {
+  if (m_day != today) {
+    m_day = today;
     m_newSeen = 0;
+    m_reviewedToday = 0;
   }
-  ++m_newSeen;
+  if (wasNew)
+    ++m_newSeen;
+  else
+    ++m_reviewedToday;
+}
+
+void TrainingDeck::shuffleNewCards() {
+  QList<qsizetype> positions;
+  QList<Card> fresh;
+  for (qsizetype i = 0; i < cards.size(); ++i) {
+    if (cards[i].state == State::New) {
+      positions.append(i);
+      fresh.append(cards[i]);
+    }
+  }
+  std::shuffle(fresh.begin(), fresh.end(), *QRandomGenerator::global());
+  for (qsizetype i = 0; i < positions.size(); ++i)
+    cards[positions[i]] = fresh[i];
 }
 
 // Files from before the shared quiz hold a bare list of decks, each with its own quiz: the first one becomes the

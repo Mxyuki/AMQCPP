@@ -3,13 +3,15 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Amq
 
-// Desktop draws its own Ruruka title bar; on a phone the system already provides the frame.
+// On Windows the system keeps the frame, its caption buttons and its snapping, drawn over the Ruruka title bar;
+// other desktops get a frameless window with the app's own buttons; a phone has the system frame.
 ApplicationWindow {
   id: window
 
   required property AmqController amq
 
   readonly property bool framed: !Theme.touch
+  readonly property bool systemCaption: framed && Qt.platform.os === "windows"
   readonly property real keyboardShelter: page.item && page.item.keyboardShelter ? page.item.keyboardShelter : 0
 
   width: 1100
@@ -21,7 +23,13 @@ ApplicationWindow {
   color: Theme.milk
   // On a phone the window spans the whole screen on every Android version, so the keyboard never resizes it: the
   // paddings follow the keyboard frame by frame instead.
-  flags: framed ? (Qt.Window | Qt.FramelessWindowHint) : (Qt.Window | Qt.ExpandedClientAreaHint)
+  flags: {
+    if (!framed)
+      return Qt.Window | Qt.ExpandedClientAreaHint
+    if (systemCaption)
+      return Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint
+    return Qt.Window | Qt.FramelessWindowHint
+  }
   // Measured by the app itself: Qt's own keyboard padding misbehaves on some phones (Samsung).
   topPadding: SystemInsets.top
   leftPadding: SystemInsets.left
@@ -45,6 +53,7 @@ ApplicationWindow {
     RuTitleBar {
       visible: window.framed
       title: window.title
+      systemCaption: window.systemCaption
       Layout.fillWidth: true
     }
     Loader {
@@ -56,12 +65,12 @@ ApplicationWindow {
   }
 
   Loader {
-    active: window.framed
+    active: window.framed && !window.systemCaption
     anchors.fill: parent
     sourceComponent: RuWindowEdges {}
   }
   Rectangle {
-    visible: window.framed && window.visibility === Window.Windowed
+    visible: window.framed && !window.systemCaption && window.visibility === Window.Windowed
     anchors.fill: parent
     color: "transparent"
     border.width: Theme.outline

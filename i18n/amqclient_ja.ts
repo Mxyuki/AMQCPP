@@ -4,17 +4,17 @@
 <context>
     <name>AccountCard</name>
     <message>
-        <location filename="../qml/pages/SignIn/AccountCard.qml" line="22"/>
+        <location filename="../qml/pages/SignIn/AccountCard.qml" line="23"/>
         <source>Sign in as %1</source>
         <translation>%1でログイン</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SignIn/AccountCard.qml" line="70"/>
+        <location filename="../qml/pages/SignIn/AccountCard.qml" line="72"/>
         <source>Tap to sign in</source>
         <translation>タップしてログイン</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SignIn/AccountCard.qml" line="76"/>
+        <location filename="../qml/pages/SignIn/AccountCard.qml" line="80"/>
         <source>Remove</source>
         <translation>削除</translation>
     </message>
@@ -357,67 +357,67 @@
 <context>
     <name>AmqController</name>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="93"/>
+        <location filename="../src/app/AmqController.cpp" line="94"/>
         <source>This account is already online</source>
         <translation>このアカウントはすでにログイン中です</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="96"/>
+        <location filename="../src/app/AmqController.cpp" line="97"/>
         <source>Opening socket</source>
         <translation>サーバーに接続中…</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="106"/>
+        <location filename="../src/app/AmqController.cpp" line="107"/>
         <source>Connected</source>
         <translation>接続済み</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="108"/>
+        <location filename="../src/app/AmqController.cpp" line="109"/>
         <source>Connected, but the account could not be saved</source>
         <translation>接続しましたが、アカウントを保存できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="123"/>
+        <location filename="../src/app/AmqController.cpp" line="125"/>
         <source>Disconnected</source>
         <translation>切断されました</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="142"/>
+        <location filename="../src/app/AmqController.cpp" line="144"/>
         <source>Unlock your saved accounts before saving another one</source>
         <translation>別のアカウントを保存する前に、保存済みアカウントのロックを解除してください</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="154"/>
+        <location filename="../src/app/AmqController.cpp" line="156"/>
         <source>This saved account is no longer available</source>
         <translation>この保存済みアカウントは使えなくなりました</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="165"/>
+        <location filename="../src/app/AmqController.cpp" line="167"/>
         <source>Signing in</source>
         <translation>ログイン中…</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="172"/>
+        <location filename="../src/app/AmqController.cpp" line="174"/>
         <source>Taking over session</source>
         <translation>セッションを引き継いでいます…</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="183"/>
+        <location filename="../src/app/AmqController.cpp" line="185"/>
         <source>Unknown command: %1</source>
         <translation>不明なコマンド：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="184"/>
+        <location filename="../src/app/AmqController.cpp" line="186"/>
         <source>This command is not in the list.</source>
         <translation>このコマンドはリストにありません。</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="209"/>
+        <location filename="../src/app/AmqController.cpp" line="211"/>
         <source>Couldn&apos;t read %1</source>
         <translation>%1を読み込めませんでした</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.h" line="171"/>
+        <location filename="../src/app/AmqController.h" line="175"/>
         <source>Not connected</source>
         <translation>未接続</translation>
     </message>
@@ -476,42 +476,42 @@
 <context>
     <name>AnswerBox</name>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="69"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="75"/>
         <source>Sent: %1</source>
         <translation>送信済み：%1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="90"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="98"/>
         <source>Your answer</source>
         <translation>あなたの回答</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="92"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="100"/>
         <source>Type the anime name</source>
         <translation>アニメ名を入力</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="102"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="110"/>
         <source>Answer</source>
         <translation>回答</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="171"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="179"/>
         <source>Joining the game…</source>
         <translation>ゲームに参加中…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="171"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="179"/>
         <source>Late join open.</source>
         <translation>途中参加できます。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="176"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="184"/>
         <source>Join the game</source>
         <translation>ゲームに参加</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="186"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="194"/>
         <source>Watching.</source>
         <translation>観戦中。</translation>
     </message>
@@ -519,89 +519,291 @@
 <context>
     <name>AppShell</name>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="129"/>
+        <location filename="../qml/pages/AppShell.qml" line="133"/>
         <source>AMQ Client</source>
         <translation>AMQ Client</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="136"/>
-        <location filename="../qml/pages/AppShell.qml" line="267"/>
+        <location filename="../qml/pages/AppShell.qml" line="140"/>
+        <location filename="../qml/pages/AppShell.qml" line="282"/>
         <source>Home</source>
         <translation>ホーム</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="143"/>
-        <location filename="../qml/pages/AppShell.qml" line="275"/>
+        <location filename="../qml/pages/AppShell.qml" line="147"/>
+        <location filename="../qml/pages/AppShell.qml" line="290"/>
         <source>Rooms</source>
         <translation>ルーム</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="150"/>
+        <location filename="../qml/pages/AppShell.qml" line="154"/>
         <source>Training</source>
         <translation>トレーニング</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="157"/>
+        <location filename="../qml/pages/AppShell.qml" line="161"/>
+        <source>Avatars</source>
+        <translation>アバター</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppShell.qml" line="168"/>
         <source>Library</source>
         <translation>ライブラリ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="164"/>
+        <location filename="../qml/pages/AppShell.qml" line="175"/>
         <source>History</source>
         <translation>履歴</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="172"/>
-        <location filename="../qml/pages/AppShell.qml" line="284"/>
+        <location filename="../qml/pages/AppShell.qml" line="183"/>
+        <location filename="../qml/pages/AppShell.qml" line="299"/>
         <source>Room</source>
         <translation>ルーム</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="183"/>
-        <location filename="../qml/pages/AppShell.qml" line="293"/>
+        <location filename="../qml/pages/AppShell.qml" line="194"/>
+        <location filename="../qml/pages/AppShell.qml" line="308"/>
         <source>Friends</source>
         <translation>フレンド</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="192"/>
-        <location filename="../qml/pages/AppShell.qml" line="303"/>
+        <location filename="../qml/pages/AppShell.qml" line="203"/>
+        <location filename="../qml/pages/AppShell.qml" line="318"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="356"/>
+        <location filename="../qml/pages/AppShell.qml" line="371"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="364"/>
+        <location filename="../qml/pages/AppShell.qml" line="379"/>
         <source>Leave the quiz?</source>
         <translation>クイズを抜けますか？</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="364"/>
+        <location filename="../qml/pages/AppShell.qml" line="379"/>
         <source>Leave the room?</source>
         <translation>ルームを出ますか？</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="365"/>
+        <location filename="../qml/pages/AppShell.qml" line="380"/>
         <source>Stay</source>
         <translation>とどまる</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="366"/>
+        <location filename="../qml/pages/AppShell.qml" line="381"/>
         <source>Leave</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="394"/>
+        <location filename="../qml/pages/AppShell.qml" line="409"/>
         <source>Watch</source>
         <translation>観戦</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="394"/>
+        <location filename="../qml/pages/AppShell.qml" line="409"/>
         <source>Join</source>
         <translation>参加</translation>
+    </message>
+</context>
+<context>
+    <name>AvatarCollection</name>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="16"/>
+        <source>All tiers</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="17"/>
+        <source>Legendary</source>
+        <translation>レジェンド</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="18"/>
+        <source>Epic</source>
+        <translation>エピック</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="19"/>
+        <source>Rare</source>
+        <translation>レア</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="20"/>
+        <source>Common</source>
+        <translation>コモン</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="21"/>
+        <source>Shop only</source>
+        <translation>ショップ限定</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="30"/>
+        <source>Search avatars</source>
+        <translation>アバターを検索</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="37"/>
+        <source>Owned</source>
+        <translation>所持</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="37"/>
+        <source>Favorites</source>
+        <translation>お気に入り</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="37"/>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="37"/>
+        <source>Missing</source>
+        <translation>未所持</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="94"/>
+        <source>%n skin(s)</source>
+        <translation>
+            <numerusform>スキン %n 個</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="105"/>
+        <source>No skin here.</source>
+        <translation>スキンなし</translation>
+    </message>
+</context>
+<context>
+    <name>AvatarController</name>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="57"/>
+        <source>Roll failed.</source>
+        <translation>ガチャ失敗</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="67"/>
+        <source>Target not set.</source>
+        <translation>ターゲット未設定</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="97"/>
+        <source>Avatar not changed.</source>
+        <translation>アバター変更失敗</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="254"/>
+        <source>Skin</source>
+        <translation>スキン</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="254"/>
+        <source>Color</source>
+        <translation>カラー</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="260"/>
+        <source>Background</source>
+        <translation>背景</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="264"/>
+        <source>Decoration</source>
+        <translation>デコ</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="268"/>
+        <source>Emote</source>
+        <translation>エモート</translation>
+    </message>
+</context>
+<context>
+    <name>AvatarSeat</name>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="45"/>
+        <source>%1, level %2: %3</source>
+        <translation>%1、レベル%2：%3</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="46"/>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="190"/>
+        <source>No answer</source>
+        <translation>未回答</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="46"/>
+        <source>Answered</source>
+        <translation>回答済み</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="46"/>
+        <source>Thinking…</source>
+        <translation>考え中…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="122"/>
+        <source>Lv %1</source>
+        <translation>Lv %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="136"/>
+        <source>%1 points</source>
+        <translation>%1 ポイント</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="147"/>
+        <source>%n life(s) left</source>
+        <translation>
+            <numerusform>残りライフ %n</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AvatarsPage</name>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="35"/>
+        <source>Avatars</source>
+        <translation>アバター</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="36"/>
+        <source>%1 / %2 skins</source>
+        <translation>スキン %1 / %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="48"/>
+        <source>Tickets</source>
+        <translation>チケット</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="54"/>
+        <source>Avatar tokens</source>
+        <translation>アバタートークン</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="60"/>
+        <source>Notes</source>
+        <translation>ノート</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="66"/>
+        <source>Rhythm</source>
+        <translation>リズム</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="73"/>
+        <source>Collection</source>
+        <translation>コレクション</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="73"/>
+        <source>Rolls</source>
+        <translation>ガチャ</translation>
     </message>
 </context>
 <context>
@@ -1092,34 +1294,49 @@
         <translation>デッキの曲</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckCard.qml" line="86"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="90"/>
+        <source>Today&apos;s goal reached</source>
+        <translation>今日の目標達成</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="91"/>
+        <source>Today&apos;s goal</source>
+        <translation>今日の目標</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="97"/>
+        <source>%1/%2</source>
+        <translation>%1/%2</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="114"/>
         <source>New</source>
         <translation>新規</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckCard.qml" line="91"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="119"/>
         <source>Missed</source>
         <translation>ミス</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckCard.qml" line="96"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="124"/>
         <source>Review</source>
         <translation>復習</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/Training/DeckCard.qml" line="113"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="141"/>
         <source>%1% learned · %n mature</source>
         <translation>
             <numerusform>習得%1% · 定着%n曲</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckCard.qml" line="124"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="152"/>
         <source>Train · %1</source>
         <translation>練習 · %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckCard.qml" line="124"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="152"/>
         <source>Done today</source>
         <translation>今日は完了</translation>
     </message>
@@ -1167,40 +1384,30 @@
         <source>Delete deck</source>
         <translation>デッキを削除</translation>
     </message>
-    <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="103"/>
-        <source>Songs per run</source>
-        <translation>1回の曲数</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="112"/>
-        <source>New songs a day</source>
-        <translation>1日の新規曲数</translation>
-    </message>
     <message numerus="yes">
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="121"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="103"/>
         <source>%n song(s)</source>
         <translation>
             <numerusform>%n曲</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="188"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="169"/>
         <source>Remove %1</source>
         <translation>%1を削除</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="200"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="181"/>
         <source>No songs yet.</source>
         <translation>まだ曲がありません。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="205"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="186"/>
         <source>Search the library</source>
         <translation>ライブラリで探す</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="233"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="214"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
@@ -1528,6 +1735,35 @@
     </message>
 </context>
 <context>
+    <name>GachaPanel</name>
+    <message>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="46"/>
+        <source>Token focus</source>
+        <translation>トークン指定</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="47"/>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="56"/>
+        <source>No focus</source>
+        <translation>指定なし</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="63"/>
+        <source>Half the rolls land on it.</source>
+        <translation>2回に1回はこれが出る</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="63"/>
+        <source>Tokens aim the rolls.</source>
+        <translation>トークンで狙い撃ち</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="94"/>
+        <source>Avatars</source>
+        <translation>アバター</translation>
+    </message>
+</context>
+<context>
     <name>GameSettings</name>
     <message>
         <location filename="../qml/pages/Settings/GameSettings.qml" line="27"/>
@@ -1548,6 +1784,21 @@
         <location filename="../qml/pages/Settings/GameSettings.qml" line="44"/>
         <source>Needs everyone&apos;s vote.</source>
         <translation>全員の投票が必要です。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Settings/GameSettings.qml" line="67"/>
+        <source>Display</source>
+        <translation>表示</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Settings/GameSettings.qml" line="72"/>
+        <source>Animate avatars</source>
+        <translation>アバターを動かす</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Settings/GameSettings.qml" line="78"/>
+        <source>Turn off if the quiz lags.</source>
+        <translation>重いときはオフに</translation>
     </message>
 </context>
 <context>
@@ -1581,6 +1832,68 @@
         <location filename="../qml/pages/Quiz/GroupBar.qml" line="52"/>
         <source>My group</source>
         <translation>自分のグループ</translation>
+    </message>
+</context>
+<context>
+    <name>HintBar</name>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="13"/>
+        <source>Name</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="14"/>
+        <source>Info</source>
+        <translation>情報</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="15"/>
+        <source>Choices</source>
+        <translation>選択肢</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="16"/>
+        <source>Tiny video</source>
+        <translation>小さい動画</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="17"/>
+        <source>Blur video</source>
+        <translation>ぼかし動画</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="18"/>
+        <source>Audio</source>
+        <translation>音声</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="37"/>
+        <source>%n pt(s)</source>
+        <translation>
+            <numerusform>%n pt</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="50"/>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="54"/>
+        <source>%1 hint, costs %n point(s)</source>
+        <translation>
+            <numerusform>ヒント「%1」、%n ポイント消費</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>HintMarks</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/HintMarks.qml" line="16"/>
+        <source>%n hint(s) used</source>
+        <translation>
+            <numerusform>ヒント %n 回使用</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -1674,64 +1987,110 @@
 <context>
     <name>HomePage</name>
     <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="46"/>
-        <source>Home</source>
-        <translation>ホーム</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="47"/>
-        <source>Welcome back, %1.</source>
-        <translation>おかえりなさい、%1さん。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="85"/>
-        <source>Connected</source>
-        <translation>接続済み</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="91"/>
-        <source>Ready to join a room?</source>
-        <translation>ルームに参加しよう！</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="96"/>
-        <source>Join or host a room.</source>
-        <translation>ルームに参加するか、作成しよう。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="106"/>
-        <source>Browse rooms</source>
-        <translation>ルームを探す</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="112"/>
-        <source>Host a room</source>
-        <translation>ルームを作成</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="117"/>
+        <location filename="../qml/pages/Home/HomePage.qml" line="70"/>
         <source>Custom quiz</source>
         <translation>カスタムクイズ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="122"/>
+        <location filename="../qml/pages/Home/HomePage.qml" line="71"/>
+        <source>Official and community quizzes</source>
+        <translation>公式とコミュニティのクイズ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="78"/>
         <source>Training</source>
         <translation>トレーニング</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="127"/>
+        <location filename="../qml/pages/Home/HomePage.qml" line="79"/>
+        <source>Your songs due today</source>
+        <translation>今日の復習曲</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="86"/>
+        <source>Avatars</source>
+        <translation>アバター</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="87"/>
+        <source>Skins, rolls and favorites</source>
+        <translation>スキン、ガチャ、お気に入り</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="95"/>
         <source>Library</source>
         <translation>ライブラリ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="132"/>
+        <location filename="../qml/pages/Home/HomePage.qml" line="96"/>
+        <source>Every song in AMQ</source>
+        <translation>AMQの全曲</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="103"/>
         <source>History</source>
         <translation>履歴</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="137"/>
+        <location filename="../qml/pages/Home/HomePage.qml" line="104"/>
+        <source>Your last games</source>
+        <translation>最近のゲーム</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="111"/>
         <source>Developer tools</source>
         <translation>開発者ツール</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="112"/>
+        <source>Socket commands</source>
+        <translation>ソケットコマンド</translation>
+    </message>
+</context>
+<context>
+    <name>HomePlayCard</name>
+    <message>
+        <location filename="../qml/pages/Home/HomePlayCard.qml" line="62"/>
+        <source>Connected</source>
+        <translation>接続中</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePlayCard.qml" line="68"/>
+        <source>Ready to join a room?</source>
+        <translation>ルームに参加する？</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePlayCard.qml" line="77"/>
+        <source>Browse rooms</source>
+        <translation>ルーム一覧</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePlayCard.qml" line="83"/>
+        <source>Host a room</source>
+        <translation>ルームを作成</translation>
+    </message>
+</context>
+<context>
+    <name>HomeProfile</name>
+    <message>
+        <location filename="../qml/pages/Home/HomeProfile.qml" line="32"/>
+        <source>Welcome back, %1</source>
+        <translation>おかえり、%1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomeProfile.qml" line="58"/>
+        <source>Tickets</source>
+        <translation>チケット</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomeProfile.qml" line="64"/>
+        <source>Notes</source>
+        <translation>ノート</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomeProfile.qml" line="70"/>
+        <source>Rhythm</source>
+        <translation>リズム</translation>
     </message>
 </context>
 <context>
@@ -1773,38 +2132,38 @@
 <context>
     <name>LibraryController</name>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="52"/>
+        <location filename="../src/app/LibraryController.cpp" line="60"/>
         <source>Winter %1</source>
         <translation>%1年冬</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="53"/>
+        <location filename="../src/app/LibraryController.cpp" line="61"/>
         <source>Spring %1</source>
         <translation>%1年春</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="54"/>
+        <location filename="../src/app/LibraryController.cpp" line="62"/>
         <source>Summer %1</source>
         <translation>%1年夏</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="55"/>
+        <location filename="../src/app/LibraryController.cpp" line="63"/>
         <source>Fall %1</source>
         <translation>%1年秋</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="64"/>
+        <location filename="../src/app/LibraryController.cpp" line="72"/>
         <source>%1% guess rate</source>
         <translation>正答率 %1%</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="328"/>
-        <location filename="../src/app/LibraryController.cpp" line="348"/>
+        <location filename="../src/app/LibraryController.cpp" line="342"/>
+        <location filename="../src/app/LibraryController.cpp" line="362"/>
         <source>Song list unavailable.</source>
         <translation>曲リストを取得できません。</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="338"/>
+        <location filename="../src/app/LibraryController.cpp" line="352"/>
         <source>Couldn&apos;t save the song list.</source>
         <translation>曲リストを保存できませんでした。</translation>
     </message>
@@ -1812,167 +2171,172 @@
 <context>
     <name>LibraryFilters</name>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="29"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="35"/>
         <source>Search in</source>
         <translation>検索対象</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
         <source>All</source>
         <translation>すべて</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="144"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="172"/>
         <source>Anime</source>
         <translation>アニメ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
         <source>Song</source>
         <translation>曲</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
         <source>Artist</source>
         <translation>アーティスト</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
         <source>Composer</source>
         <translation>作曲</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
         <source>Arranger</source>
         <translation>編曲</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="49"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="55"/>
         <source>Types</source>
         <translation>種類</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="56"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="62"/>
         <source>OP</source>
         <translation>OP</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="61"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="67"/>
         <source>ED</source>
         <translation>ED</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="66"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="72"/>
         <source>INS</source>
         <translation>INS</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="73"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="79"/>
         <source>Heard in my games</source>
         <translation>プレイ中に出た曲</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="42"/>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="77"/>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="108"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="48"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="83"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="114"/>
         <source>Any</source>
         <translation>すべて</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="45"/>
         <source>Singers at most</source>
         <translation>歌手の最大人数</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="77"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="83"/>
         <source>Heard</source>
         <translation>出た曲</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="77"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="83"/>
         <source>Never</source>
         <translation>未出題</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="84"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="90"/>
         <source>Played with</source>
         <translation>一緒に遊んだ人数</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="88"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="94"/>
         <source>Anyone</source>
         <translation>誰とでも</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="88"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="94"/>
         <source>Solo</source>
         <translation>ソロ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="88"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="94"/>
         <source>Few players</source>
         <translation>少人数</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="95"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="101"/>
         <source>Others at most</source>
         <translation>他のプレイヤー最大</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="104"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="110"/>
         <source>My anime list</source>
         <translation>自分のアニメリスト</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="108"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="114"/>
         <source>On it</source>
         <translation>リストにある</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="108"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="114"/>
         <source>Not on it</source>
         <translation>リストにない</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="115"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="143"/>
         <source>Last 5 solo answers</source>
         <translation>ソロの直近5回</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="119"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="147"/>
         <source>At least</source>
         <translation>最低</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="129"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="157"/>
         <source>At most</source>
         <translation>最高</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="140"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="168"/>
         <source>Sort by</source>
         <translation>並び順</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="144"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="172"/>
         <source>Most played</source>
         <translation>よく出た順</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="144"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="172"/>
         <source>Worst rate</source>
         <translation>正答率が低い順</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="144"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="172"/>
         <source>Last played</source>
         <translation>最近出た順</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="152"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="185"/>
         <source>Clear filters</source>
         <translation>フィルターを解除</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="190"/>
+        <source>Apply</source>
+        <translation>適用</translation>
     </message>
 </context>
 <context>
@@ -2295,7 +2659,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="20"/>
+        <location filename="../qml/Main.qml" line="22"/>
         <source>AMQ Client</source>
         <translation>AMQ Client</translation>
     </message>
@@ -2438,52 +2802,52 @@
 <context>
     <name>PlayerAnswerCard</name>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="35"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="36"/>
         <source>Left the game</source>
         <translation>ゲームを抜けました</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="37"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="38"/>
         <source>No answer</source>
         <translation>回答なし</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="38"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="39"/>
         <source>Answered</source>
         <translation>回答済み</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="38"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="39"/>
         <source>Thinking…</source>
         <translation>考え中…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="54"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="55"/>
         <source>%1: %2%3</source>
         <translation>%1：%2%3</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="55"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="56"/>
         <source>, correct</source>
         <translation>、正解</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="55"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="56"/>
         <source>, wrong</source>
         <translation>、不正解</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="92"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="93"/>
         <source>T%1</source>
         <translation>T%1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="93"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="94"/>
         <source>Team %1</source>
         <translation>チーム%1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="131"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="135"/>
         <source>%1 points</source>
         <translation>%1ポイント</translation>
     </message>
@@ -2819,29 +3183,49 @@
         <translation>AnimeOshi</translation>
     </message>
     <message>
-        <location filename="../src/app/UserSettingsController.cpp" line="27"/>
+        <location filename="../src/app/UserSettingsController.cpp" line="29"/>
         <source>Watching</source>
         <translation>視聴中</translation>
     </message>
     <message>
-        <location filename="../src/app/UserSettingsController.cpp" line="28"/>
+        <location filename="../src/app/UserSettingsController.cpp" line="30"/>
         <source>Completed</source>
         <translation>視聴完了</translation>
     </message>
     <message>
-        <location filename="../src/app/UserSettingsController.cpp" line="29"/>
+        <location filename="../src/app/UserSettingsController.cpp" line="31"/>
         <source>On hold</source>
         <translation>一時中断</translation>
     </message>
     <message>
-        <location filename="../src/app/UserSettingsController.cpp" line="30"/>
+        <location filename="../src/app/UserSettingsController.cpp" line="32"/>
         <source>Dropped</source>
         <translation>視聴中止</translation>
     </message>
     <message>
-        <location filename="../src/app/UserSettingsController.cpp" line="31"/>
+        <location filename="../src/app/UserSettingsController.cpp" line="33"/>
         <source>Plan to watch</source>
         <translation>視聴予定</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="31"/>
+        <source>Common</source>
+        <translation>コモン</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="32"/>
+        <source>Rare</source>
+        <translation>レア</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="33"/>
+        <source>Epic</source>
+        <translation>エピック</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="34"/>
+        <source>Legendary</source>
+        <translation>レジェンド</translation>
     </message>
 </context>
 <context>
@@ -2866,81 +3250,81 @@
         <source>Resume</source>
         <translation>再開</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizActions.qml" line="48"/>
+        <source>%1 s</source>
+        <translation>%1秒</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizActions.qml" line="53"/>
+        <source>%1 s left</source>
+        <translation>残り%1秒</translation>
+    </message>
 </context>
 <context>
     <name>QuizHeader</name>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="36"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="34"/>
         <source>Song %1/%2</source>
         <translation>%1/%2曲目</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="37"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="35"/>
         <source>Getting ready</source>
         <translation>準備中</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="45"/>
-        <source>%1 s left</source>
-        <translation>残り%1秒</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="56"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="54"/>
         <source>Pause after this song</source>
         <translation>この曲のあとで一時停止</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="63"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="61"/>
         <source>Back to lobby</source>
         <translation>ロビーに戻る</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="68"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="66"/>
         <source>Vote back to lobby?</source>
         <translation>ロビーに戻る投票をしますか？</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="69"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="67"/>
         <source>Vote</source>
         <translation>投票</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="76"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="74"/>
         <source>Scores</source>
         <translation>スコア</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="93"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="90"/>
         <source>Sound, picture and leaving</source>
         <translation>サウンド・映像・退出</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="116"/>
-        <source>Time left</source>
-        <translation>残り時間</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="130"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="105"/>
         <source>Guess now</source>
         <translation>今すぐ回答</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="131"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="106"/>
         <source>Time&apos;s up</source>
         <translation>時間切れ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="132"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="107"/>
         <source>The answer</source>
         <translation>正解</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="133"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="108"/>
         <source>Finished</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="134"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="109"/>
         <source>Loading the song</source>
         <translation>曲を読み込み中</translation>
     </message>
@@ -2948,7 +3332,7 @@
 <context>
     <name>QuizPage</name>
     <message>
-        <location filename="../qml/pages/Quiz/QuizPage.qml" line="115"/>
+        <location filename="../qml/pages/Quiz/QuizPage.qml" line="179"/>
         <source>Chat</source>
         <translation>チャット</translation>
     </message>
@@ -2956,67 +3340,88 @@
 <context>
     <name>QuizStage</name>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="16"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="17"/>
         <source>Song</source>
         <translation>曲</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="16"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="17"/>
         <source>Opening</source>
         <translation>OP</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="16"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="17"/>
         <source>Ending</source>
         <translation>ED</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="16"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="17"/>
         <source>Insert song</source>
         <translation>挿入歌</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="19"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="22"/>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="72"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="26"/>
+        <source>Winter</source>
+        <translation>冬</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="26"/>
+        <source>Spring</source>
+        <translation>春</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="26"/>
+        <source>Summer</source>
+        <translation>夏</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="26"/>
+        <source>Fall</source>
+        <translation>秋</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="92"/>
         <source>Which anime?</source>
         <translation>どのアニメ？</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="73"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="93"/>
         <source>Guessing…</source>
         <translation>回答タイム…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="74"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="94"/>
         <source>Time&apos;s up.</source>
         <translation>時間切れ。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="75"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="95"/>
         <source>The quiz is over.</source>
         <translation>クイズが終わりました。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="76"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="96"/>
         <source>Loading…</source>
         <translation>読み込み中…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="95"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="148"/>
         <source>Resuming…</source>
         <translation>再開中…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="96"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="149"/>
         <source>Pausing after this song.</source>
         <translation>この曲のあとで一時停止します。</translation>
     </message>
     <message>
         <location filename="../qml/pages/Quiz/QuizStage.qml" line="120"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="173"/>
         <source>%1 · %2 · %3</source>
         <translation>%1 · %2 · %3</translation>
     </message>
@@ -3052,6 +3457,14 @@
         <location filename="../qml/pages/Quiz/QuizThemedTeam.qml" line="38"/>
         <source>New team</source>
         <translation>チーム作成</translation>
+    </message>
+</context>
+<context>
+    <name>QuizTimeBar</name>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizTimeBar.qml" line="20"/>
+        <source>Time left</source>
+        <translation>残り時間</translation>
     </message>
 </context>
 <context>
@@ -3204,6 +3617,61 @@
     </message>
 </context>
 <context>
+    <name>ResonanceCard</name>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="73"/>
+        <source>Resonance</source>
+        <translation>レゾナンス</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="78"/>
+        <source>No target</source>
+        <translation>ターゲットなし</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="91"/>
+        <source>%1 / %2 points</source>
+        <translation>%1 / %2 ポイント</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="92"/>
+        <source>%1 / %2 points, extra lost</source>
+        <translation>%1 / %2 ポイント、超過分は消滅</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="99"/>
+        <source>Target an epic skin.</source>
+        <translation>エピックをターゲットに</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="112"/>
+        <source>%n roll(s)</source>
+        <translation>
+            <numerusform>%n 回</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="113"/>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="119"/>
+        <source>%n with tokens</source>
+        <translation>
+            <numerusform>トークンで %n</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="117"/>
+        <source>Enough tickets</source>
+        <translation>チケット十分</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="118"/>
+        <source>%n level(s)</source>
+        <translation>
+            <numerusform>%n レベル</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ReturnVoteDialog</name>
     <message>
         <location filename="../qml/pages/Quiz/ReturnVoteDialog.qml" line="46"/>
@@ -3225,6 +3693,34 @@
         <location filename="../qml/pages/Quiz/ReturnVoteDialog.qml" line="77"/>
         <source>Yes, go back</source>
         <translation>はい、戻る</translation>
+    </message>
+</context>
+<context>
+    <name>RollButton</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/RollButton.qml" line="44"/>
+        <source>%n roll(s)</source>
+        <translation>
+            <numerusform>%n 回</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>RollShow</name>
+    <message>
+        <location filename="../qml/pages/Avatars/RollShow.qml" line="284"/>
+        <source>Tap to skip</source>
+        <translation>タップでスキップ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/RollShow.qml" line="328"/>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/RollShow.qml" line="332"/>
+        <source>Roll again</source>
+        <translation>もう一度</translation>
     </message>
 </context>
 <context>
@@ -4435,22 +4931,22 @@
 <context>
     <name>RuTitleBar</name>
     <message>
-        <location filename="../qml/components/RuTitleBar.qml" line="53"/>
+        <location filename="../qml/components/RuTitleBar.qml" line="61"/>
         <source>Minimize</source>
         <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../qml/components/RuTitleBar.qml" line="59"/>
+        <location filename="../qml/components/RuTitleBar.qml" line="67"/>
         <source>Restore</source>
         <translation>元に戻す</translation>
     </message>
     <message>
-        <location filename="../qml/components/RuTitleBar.qml" line="59"/>
+        <location filename="../qml/components/RuTitleBar.qml" line="67"/>
         <source>Maximize</source>
         <translation>最大化</translation>
     </message>
     <message>
-        <location filename="../qml/components/RuTitleBar.qml" line="65"/>
+        <location filename="../qml/components/RuTitleBar.qml" line="73"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
@@ -4476,14 +4972,32 @@
         <translation>スコア</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/ScoreboardPopup.qml" line="43"/>
+        <location filename="../qml/pages/Quiz/ScoreboardPopup.qml" line="42"/>
         <source>All</source>
         <translation>全員</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/ScoreboardPopup.qml" line="43"/>
+        <location filename="../qml/pages/Quiz/ScoreboardPopup.qml" line="42"/>
         <source>Friends</source>
         <translation>フレンド</translation>
+    </message>
+</context>
+<context>
+    <name>SeatStage</name>
+    <message>
+        <location filename="../qml/pages/Quiz/SeatStage.qml" line="37"/>
+        <source>Previous page</source>
+        <translation>前のページ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/SeatStage.qml" line="42"/>
+        <source>Page %1/%2</source>
+        <translation>%1/%2 ページ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/SeatStage.qml" line="50"/>
+        <source>Next page</source>
+        <translation>次のページ</translation>
     </message>
 </context>
 <context>
@@ -4558,6 +5072,65 @@
         <location filename="../qml/pages/SignIn/SignInStatus.qml" line="42"/>
         <source>Couldn&apos;t sign in</source>
         <translation>ログインできませんでした</translation>
+    </message>
+</context>
+<context>
+    <name>SkinDialog</name>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="135"/>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="163"/>
+        <source>Worn</source>
+        <translation>着用中</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="141"/>
+        <source>Resonance target</source>
+        <translation>レゾナンス対象</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="147"/>
+        <source>%1 notes</source>
+        <translation>%1 ノート</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="163"/>
+        <source>Wear</source>
+        <translation>着る</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="172"/>
+        <source>Unfavorite</source>
+        <translation>解除</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="172"/>
+        <source>Favorite</source>
+        <translation>お気に入り</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="179"/>
+        <source>Set as target</source>
+        <translation>ターゲットに</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="188"/>
+        <source>Swapping costs half your points.</source>
+        <translation>変更するとポイント半減</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="189"/>
+        <source>Every roll counts toward it.</source>
+        <translation>毎回ポイントがたまる</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="190"/>
+        <source>Set target</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="197"/>
+        <source>Not owned.</source>
+        <translation>未所持</translation>
     </message>
 </context>
 <context>
@@ -4814,43 +5387,43 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="176"/>
+        <location filename="../src/app/TrainingController.cpp" line="160"/>
         <source>Song %1</source>
         <translation>曲 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="195"/>
+        <location filename="../src/app/TrainingController.cpp" line="179"/>
         <source>Nothing due today.</source>
         <translation>今日の復習はありません。</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="202"/>
-        <location filename="../src/app/TrainingController.cpp" line="206"/>
+        <location filename="../src/app/TrainingController.cpp" line="186"/>
+        <location filename="../src/app/TrainingController.cpp" line="190"/>
         <source>Preparing the quiz…</source>
         <translation>クイズを準備中…</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="232"/>
+        <location filename="../src/app/TrainingController.cpp" line="216"/>
         <source>All done for today.</source>
         <translation>今日の分は完了！</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="236"/>
+        <location filename="../src/app/TrainingController.cpp" line="220"/>
         <source>Updating the quiz…</source>
         <translation>クイズを更新中…</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="332"/>
+        <location filename="../src/app/TrainingController.cpp" line="316"/>
         <source>Couldn&apos;t save the quiz.</source>
         <translation>クイズを保存できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="332"/>
+        <location filename="../src/app/TrainingController.cpp" line="316"/>
         <source>Free a custom quiz slot.</source>
         <translation>カスタムクイズの枠を空けてください。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/TrainingController.cpp" line="345"/>
+        <location filename="../src/app/TrainingController.cpp" line="329"/>
         <source>%n song(s) to train.</source>
         <translation>
             <numerusform>練習する曲：%n曲</numerusform>
@@ -5013,6 +5586,14 @@
         <location filename="../qml/UpdateDialog.qml" line="97"/>
         <source>Update</source>
         <translation>更新</translation>
+    </message>
+</context>
+<context>
+    <name>XpBar</name>
+    <message>
+        <location filename="../qml/components/XpBar.qml" line="44"/>
+        <source>%1 / %2 XP</source>
+        <translation>%1 / %2 XP</translation>
     </message>
 </context>
 </TS>

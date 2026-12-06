@@ -4,17 +4,17 @@
 <context>
     <name>AccountCard</name>
     <message>
-        <location filename="../qml/pages/SignIn/AccountCard.qml" line="22"/>
+        <location filename="../qml/pages/SignIn/AccountCard.qml" line="23"/>
         <source>Sign in as %1</source>
         <translation>Se connecter en tant que %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SignIn/AccountCard.qml" line="70"/>
+        <location filename="../qml/pages/SignIn/AccountCard.qml" line="72"/>
         <source>Tap to sign in</source>
         <translation>Touche pour te connecter</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SignIn/AccountCard.qml" line="76"/>
+        <location filename="../qml/pages/SignIn/AccountCard.qml" line="80"/>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>
@@ -359,67 +359,67 @@
 <context>
     <name>AmqController</name>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="93"/>
+        <location filename="../src/app/AmqController.cpp" line="94"/>
         <source>This account is already online</source>
         <translation>Ce compte est déjà connecté</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="96"/>
+        <location filename="../src/app/AmqController.cpp" line="97"/>
         <source>Opening socket</source>
         <translation>Connexion au serveur…</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="106"/>
+        <location filename="../src/app/AmqController.cpp" line="107"/>
         <source>Connected</source>
         <translation>Connecté</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="108"/>
+        <location filename="../src/app/AmqController.cpp" line="109"/>
         <source>Connected, but the account could not be saved</source>
         <translation>Connecté, mais le compte n&apos;a pas pu être enregistré</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="123"/>
+        <location filename="../src/app/AmqController.cpp" line="125"/>
         <source>Disconnected</source>
         <translation>Déconnecté</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="142"/>
+        <location filename="../src/app/AmqController.cpp" line="144"/>
         <source>Unlock your saved accounts before saving another one</source>
         <translation>Déverrouille tes comptes enregistrés avant d&apos;en ajouter un autre</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="154"/>
+        <location filename="../src/app/AmqController.cpp" line="156"/>
         <source>This saved account is no longer available</source>
         <translation>Ce compte enregistré n&apos;est plus disponible</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="165"/>
+        <location filename="../src/app/AmqController.cpp" line="167"/>
         <source>Signing in</source>
         <translation>Connexion…</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="172"/>
+        <location filename="../src/app/AmqController.cpp" line="174"/>
         <source>Taking over session</source>
         <translation>Reprise de la session…</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="183"/>
+        <location filename="../src/app/AmqController.cpp" line="185"/>
         <source>Unknown command: %1</source>
         <translation>Commande inconnue : %1</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="184"/>
+        <location filename="../src/app/AmqController.cpp" line="186"/>
         <source>This command is not in the list.</source>
         <translation>Cette commande n&apos;est pas dans la liste.</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.cpp" line="209"/>
+        <location filename="../src/app/AmqController.cpp" line="211"/>
         <source>Couldn&apos;t read %1</source>
         <translation>Impossible de lire %1</translation>
     </message>
     <message>
-        <location filename="../src/app/AmqController.h" line="171"/>
+        <location filename="../src/app/AmqController.h" line="175"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
@@ -478,42 +478,42 @@
 <context>
     <name>AnswerBox</name>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="69"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="75"/>
         <source>Sent: %1</source>
         <translation>Envoyé : %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="90"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="98"/>
         <source>Your answer</source>
         <translation>Ta réponse</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="92"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="100"/>
         <source>Type the anime name</source>
         <translation>Écris le nom de l&apos;anime</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="102"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="110"/>
         <source>Answer</source>
         <translation>Répondre</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="171"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="179"/>
         <source>Joining the game…</source>
         <translation>Tu rejoins la partie…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="171"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="179"/>
         <source>Late join open.</source>
         <translation>Tu peux encore rejoindre.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="176"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="184"/>
         <source>Join the game</source>
         <translation>Rejoindre la partie</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="186"/>
+        <location filename="../qml/pages/Quiz/AnswerBox.qml" line="194"/>
         <source>Watching.</source>
         <translation>Tu regardes.</translation>
     </message>
@@ -521,89 +521,293 @@
 <context>
     <name>AppShell</name>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="129"/>
+        <location filename="../qml/pages/AppShell.qml" line="133"/>
         <source>AMQ Client</source>
         <translation>AMQ Client</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="136"/>
-        <location filename="../qml/pages/AppShell.qml" line="267"/>
+        <location filename="../qml/pages/AppShell.qml" line="140"/>
+        <location filename="../qml/pages/AppShell.qml" line="282"/>
         <source>Home</source>
         <translation>Accueil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="143"/>
-        <location filename="../qml/pages/AppShell.qml" line="275"/>
+        <location filename="../qml/pages/AppShell.qml" line="147"/>
+        <location filename="../qml/pages/AppShell.qml" line="290"/>
         <source>Rooms</source>
         <translation>Salons</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="150"/>
+        <location filename="../qml/pages/AppShell.qml" line="154"/>
         <source>Training</source>
         <translation>Entraînement</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="157"/>
+        <location filename="../qml/pages/AppShell.qml" line="161"/>
+        <source>Avatars</source>
+        <translation>Avatars</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppShell.qml" line="168"/>
         <source>Library</source>
         <translation>Bibliothèque</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="164"/>
+        <location filename="../qml/pages/AppShell.qml" line="175"/>
         <source>History</source>
         <translation>Historique</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="172"/>
-        <location filename="../qml/pages/AppShell.qml" line="284"/>
+        <location filename="../qml/pages/AppShell.qml" line="183"/>
+        <location filename="../qml/pages/AppShell.qml" line="299"/>
         <source>Room</source>
         <translation>Salon</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="183"/>
-        <location filename="../qml/pages/AppShell.qml" line="293"/>
+        <location filename="../qml/pages/AppShell.qml" line="194"/>
+        <location filename="../qml/pages/AppShell.qml" line="308"/>
         <source>Friends</source>
         <translation>Amis</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="192"/>
-        <location filename="../qml/pages/AppShell.qml" line="303"/>
+        <location filename="../qml/pages/AppShell.qml" line="203"/>
+        <location filename="../qml/pages/AppShell.qml" line="318"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="356"/>
+        <location filename="../qml/pages/AppShell.qml" line="371"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="364"/>
+        <location filename="../qml/pages/AppShell.qml" line="379"/>
         <source>Leave the quiz?</source>
         <translation>Quitter le quiz ?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="364"/>
+        <location filename="../qml/pages/AppShell.qml" line="379"/>
         <source>Leave the room?</source>
         <translation>Quitter le salon ?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="365"/>
+        <location filename="../qml/pages/AppShell.qml" line="380"/>
         <source>Stay</source>
         <translation>Rester</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="366"/>
+        <location filename="../qml/pages/AppShell.qml" line="381"/>
         <source>Leave</source>
         <translation>Quitter</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="394"/>
+        <location filename="../qml/pages/AppShell.qml" line="409"/>
         <source>Watch</source>
         <translation>Regarder</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppShell.qml" line="394"/>
+        <location filename="../qml/pages/AppShell.qml" line="409"/>
         <source>Join</source>
         <translation>Rejoindre</translation>
+    </message>
+</context>
+<context>
+    <name>AvatarCollection</name>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="16"/>
+        <source>All tiers</source>
+        <translation>Tous rangs</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="17"/>
+        <source>Legendary</source>
+        <translation>Légendaire</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="18"/>
+        <source>Epic</source>
+        <translation>Épique</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="19"/>
+        <source>Rare</source>
+        <translation>Rare</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="20"/>
+        <source>Common</source>
+        <translation>Commun</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="21"/>
+        <source>Shop only</source>
+        <translation>Boutique</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="30"/>
+        <source>Search avatars</source>
+        <translation>Chercher un avatar</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="37"/>
+        <source>Owned</source>
+        <translation>À moi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="37"/>
+        <source>Favorites</source>
+        <translation>Favoris</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="37"/>
+        <source>All</source>
+        <translation>Tous</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="37"/>
+        <source>Missing</source>
+        <translation>Manquants</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="94"/>
+        <source>%n skin(s)</source>
+        <translation>
+            <numerusform>%n skin</numerusform>
+            <numerusform>%n skins</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarCollection.qml" line="105"/>
+        <source>No skin here.</source>
+        <translation>Aucun skin ici.</translation>
+    </message>
+</context>
+<context>
+    <name>AvatarController</name>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="57"/>
+        <source>Roll failed.</source>
+        <translation>Tirage raté.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="67"/>
+        <source>Target not set.</source>
+        <translation>Cible non définie.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="97"/>
+        <source>Avatar not changed.</source>
+        <translation>Avatar inchangé.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="254"/>
+        <source>Skin</source>
+        <translation>Skin</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="254"/>
+        <source>Color</source>
+        <translation>Couleur</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="260"/>
+        <source>Background</source>
+        <translation>Fond</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="264"/>
+        <source>Decoration</source>
+        <translation>Décoration</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="268"/>
+        <source>Emote</source>
+        <translation>Emote</translation>
+    </message>
+</context>
+<context>
+    <name>AvatarSeat</name>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="45"/>
+        <source>%1, level %2: %3</source>
+        <translation>%1, niveau %2 : %3</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="46"/>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="190"/>
+        <source>No answer</source>
+        <translation>Pas de réponse</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="46"/>
+        <source>Answered</source>
+        <translation>A répondu</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="46"/>
+        <source>Thinking…</source>
+        <translation>Réfléchit…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="122"/>
+        <source>Lv %1</source>
+        <translation>Niv %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="136"/>
+        <source>%1 points</source>
+        <translation>%1 points</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/AvatarSeat.qml" line="147"/>
+        <source>%n life(s) left</source>
+        <translation>
+            <numerusform>%n vie restante</numerusform>
+            <numerusform>%n vies restantes</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AvatarsPage</name>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="35"/>
+        <source>Avatars</source>
+        <translation>Avatars</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="36"/>
+        <source>%1 / %2 skins</source>
+        <translation>%1 / %2 skins</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="48"/>
+        <source>Tickets</source>
+        <translation>Tickets</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="54"/>
+        <source>Avatar tokens</source>
+        <translation>Jetons avatar</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="60"/>
+        <source>Notes</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="66"/>
+        <source>Rhythm</source>
+        <translation>Rythme</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="73"/>
+        <source>Collection</source>
+        <translation>Collection</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/AvatarsPage.qml" line="73"/>
+        <source>Rolls</source>
+        <translation>Tirages</translation>
     </message>
 </context>
 <context>
@@ -1100,22 +1304,37 @@
         <translation>Musiques du paquet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckCard.qml" line="86"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="90"/>
+        <source>Today&apos;s goal reached</source>
+        <translation>Objectif du jour atteint</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="91"/>
+        <source>Today&apos;s goal</source>
+        <translation>Objectif du jour</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="97"/>
+        <source>%1/%2</source>
+        <translation>%1/%2</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="114"/>
         <source>New</source>
         <translation>Nouvelles</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckCard.qml" line="91"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="119"/>
         <source>Missed</source>
         <translation>Ratées</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckCard.qml" line="96"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="124"/>
         <source>Review</source>
         <translation>À revoir</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/Training/DeckCard.qml" line="113"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="141"/>
         <source>%1% learned · %n mature</source>
         <translation>
             <numerusform>%1 % appris · %n acquise</numerusform>
@@ -1123,12 +1342,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckCard.qml" line="124"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="152"/>
         <source>Train · %1</source>
         <translation>Réviser · %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckCard.qml" line="124"/>
+        <location filename="../qml/pages/Training/DeckCard.qml" line="152"/>
         <source>Done today</source>
         <translation>Fini pour aujourd&apos;hui</translation>
     </message>
@@ -1176,18 +1395,8 @@
         <source>Delete deck</source>
         <translation>Supprimer le paquet</translation>
     </message>
-    <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="103"/>
-        <source>Songs per run</source>
-        <translation>Musiques par session</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="112"/>
-        <source>New songs a day</source>
-        <translation>Nouvelles par jour</translation>
-    </message>
     <message numerus="yes">
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="121"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="103"/>
         <source>%n song(s)</source>
         <translation>
             <numerusform>%n musique</numerusform>
@@ -1195,22 +1404,22 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="188"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="169"/>
         <source>Remove %1</source>
         <translation>Retirer %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="200"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="181"/>
         <source>No songs yet.</source>
         <translation>Pas encore de musiques.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="205"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="186"/>
         <source>Search the library</source>
         <translation>Chercher en bibliothèque</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Training/DeckDialog.qml" line="233"/>
+        <location filename="../qml/pages/Training/DeckDialog.qml" line="214"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
@@ -1539,6 +1748,35 @@
     </message>
 </context>
 <context>
+    <name>GachaPanel</name>
+    <message>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="46"/>
+        <source>Token focus</source>
+        <translation>Ciblage par jeton</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="47"/>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="56"/>
+        <source>No focus</source>
+        <translation>Aucune cible</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="63"/>
+        <source>Half the rolls land on it.</source>
+        <translation>Un tirage sur deux tombe dessus.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="63"/>
+        <source>Tokens aim the rolls.</source>
+        <translation>Les jetons ciblent les tirages.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/GachaPanel.qml" line="94"/>
+        <source>Avatars</source>
+        <translation>Avatars</translation>
+    </message>
+</context>
+<context>
     <name>GameSettings</name>
     <message>
         <location filename="../qml/pages/Settings/GameSettings.qml" line="27"/>
@@ -1559,6 +1797,21 @@
         <location filename="../qml/pages/Settings/GameSettings.qml" line="44"/>
         <source>Needs everyone&apos;s vote.</source>
         <translation>Il faut que tout le monde vote.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Settings/GameSettings.qml" line="67"/>
+        <source>Display</source>
+        <translation>Affichage</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Settings/GameSettings.qml" line="72"/>
+        <source>Animate avatars</source>
+        <translation>Animer les avatars</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Settings/GameSettings.qml" line="78"/>
+        <source>Turn off if the quiz lags.</source>
+        <translation>Désactive si le quiz rame.</translation>
     </message>
 </context>
 <context>
@@ -1592,6 +1845,71 @@
         <location filename="../qml/pages/Quiz/GroupBar.qml" line="52"/>
         <source>My group</source>
         <translation>Mon groupe</translation>
+    </message>
+</context>
+<context>
+    <name>HintBar</name>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="13"/>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="14"/>
+        <source>Info</source>
+        <translation>Infos</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="15"/>
+        <source>Choices</source>
+        <translation>Choix</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="16"/>
+        <source>Tiny video</source>
+        <translation>Mini vidéo</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="17"/>
+        <source>Blur video</source>
+        <translation>Vidéo floue</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="18"/>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="37"/>
+        <source>%n pt(s)</source>
+        <translation>
+            <numerusform>%n pt</numerusform>
+            <numerusform>%n pts</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="50"/>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/HintBar.qml" line="54"/>
+        <source>%1 hint, costs %n point(s)</source>
+        <translation>
+            <numerusform>Indice %1, coûte %n point</numerusform>
+            <numerusform>Indice %1, coûte %n points</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>HintMarks</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Quiz/HintMarks.qml" line="16"/>
+        <source>%n hint(s) used</source>
+        <translation>
+            <numerusform>%n indice utilisé</numerusform>
+            <numerusform>%n indices utilisés</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -1686,64 +2004,110 @@
 <context>
     <name>HomePage</name>
     <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="46"/>
-        <source>Home</source>
-        <translation>Accueil</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="47"/>
-        <source>Welcome back, %1.</source>
-        <translation>Bon retour, %1 !</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="85"/>
-        <source>Connected</source>
-        <translation>Connecté</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="91"/>
-        <source>Ready to join a room?</source>
-        <translation>Prêt à rejoindre un salon ?</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="96"/>
-        <source>Join or host a room.</source>
-        <translation>Rejoins ou crée un salon.</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="106"/>
-        <source>Browse rooms</source>
-        <translation>Voir les salons</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="112"/>
-        <source>Host a room</source>
-        <translation>Créer un salon</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="117"/>
+        <location filename="../qml/pages/Home/HomePage.qml" line="70"/>
         <source>Custom quiz</source>
         <translation>Quiz perso</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="122"/>
+        <location filename="../qml/pages/Home/HomePage.qml" line="71"/>
+        <source>Official and community quizzes</source>
+        <translation>Quiz officiels et de la communauté</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="78"/>
         <source>Training</source>
         <translation>Entraînement</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="127"/>
+        <location filename="../qml/pages/Home/HomePage.qml" line="79"/>
+        <source>Your songs due today</source>
+        <translation>Tes musiques du jour</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="86"/>
+        <source>Avatars</source>
+        <translation>Avatars</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="87"/>
+        <source>Skins, rolls and favorites</source>
+        <translation>Skins, tirages et favoris</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="95"/>
         <source>Library</source>
         <translation>Bibliothèque</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="132"/>
+        <location filename="../qml/pages/Home/HomePage.qml" line="96"/>
+        <source>Every song in AMQ</source>
+        <translation>Toutes les musiques d’AMQ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="103"/>
         <source>History</source>
         <translation>Historique</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Home/HomePage.qml" line="137"/>
+        <location filename="../qml/pages/Home/HomePage.qml" line="104"/>
+        <source>Your last games</source>
+        <translation>Tes dernières parties</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="111"/>
         <source>Developer tools</source>
         <translation>Outils développeur</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePage.qml" line="112"/>
+        <source>Socket commands</source>
+        <translation>Commandes socket</translation>
+    </message>
+</context>
+<context>
+    <name>HomePlayCard</name>
+    <message>
+        <location filename="../qml/pages/Home/HomePlayCard.qml" line="62"/>
+        <source>Connected</source>
+        <translation>Connecté</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePlayCard.qml" line="68"/>
+        <source>Ready to join a room?</source>
+        <translation>Prêt à rejoindre un salon ?</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePlayCard.qml" line="77"/>
+        <source>Browse rooms</source>
+        <translation>Voir les salons</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomePlayCard.qml" line="83"/>
+        <source>Host a room</source>
+        <translation>Créer un salon</translation>
+    </message>
+</context>
+<context>
+    <name>HomeProfile</name>
+    <message>
+        <location filename="../qml/pages/Home/HomeProfile.qml" line="32"/>
+        <source>Welcome back, %1</source>
+        <translation>Bon retour, %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomeProfile.qml" line="58"/>
+        <source>Tickets</source>
+        <translation>Tickets</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomeProfile.qml" line="64"/>
+        <source>Notes</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Home/HomeProfile.qml" line="70"/>
+        <source>Rhythm</source>
+        <translation>Rythme</translation>
     </message>
 </context>
 <context>
@@ -1785,38 +2149,38 @@
 <context>
     <name>LibraryController</name>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="52"/>
+        <location filename="../src/app/LibraryController.cpp" line="60"/>
         <source>Winter %1</source>
         <translation>Hiver %1</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="53"/>
+        <location filename="../src/app/LibraryController.cpp" line="61"/>
         <source>Spring %1</source>
         <translation>Printemps %1</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="54"/>
+        <location filename="../src/app/LibraryController.cpp" line="62"/>
         <source>Summer %1</source>
         <translation>Été %1</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="55"/>
+        <location filename="../src/app/LibraryController.cpp" line="63"/>
         <source>Fall %1</source>
         <translation>Automne %1</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="64"/>
+        <location filename="../src/app/LibraryController.cpp" line="72"/>
         <source>%1% guess rate</source>
         <translation>%1 % de réussite</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="328"/>
-        <location filename="../src/app/LibraryController.cpp" line="348"/>
+        <location filename="../src/app/LibraryController.cpp" line="342"/>
+        <location filename="../src/app/LibraryController.cpp" line="362"/>
         <source>Song list unavailable.</source>
         <translation>Liste des musiques indisponible.</translation>
     </message>
     <message>
-        <location filename="../src/app/LibraryController.cpp" line="338"/>
+        <location filename="../src/app/LibraryController.cpp" line="352"/>
         <source>Couldn&apos;t save the song list.</source>
         <translation>Impossible d&apos;enregistrer la liste.</translation>
     </message>
@@ -1824,167 +2188,172 @@
 <context>
     <name>LibraryFilters</name>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="29"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="35"/>
         <source>Search in</source>
         <translation>Chercher dans</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
         <source>All</source>
         <translation>Tout</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="144"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="172"/>
         <source>Anime</source>
         <translation>Anime</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
         <source>Song</source>
         <translation>Musique</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
         <source>Artist</source>
         <translation>Artiste</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
         <source>Composer</source>
         <translation>Compositeur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="33"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
         <source>Arranger</source>
         <translation>Arrangeur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="49"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="55"/>
         <source>Types</source>
         <translation>Types</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="56"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="62"/>
         <source>OP</source>
         <translation>OP</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="61"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="67"/>
         <source>ED</source>
         <translation>ED</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="66"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="72"/>
         <source>INS</source>
         <translation>INS</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="73"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="79"/>
         <source>Heard in my games</source>
         <translation>Entendue en partie</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="42"/>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="77"/>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="108"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="48"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="83"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="114"/>
         <source>Any</source>
         <translation>Toutes</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="39"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="45"/>
         <source>Singers at most</source>
         <translation>Chanteurs max</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="77"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="83"/>
         <source>Heard</source>
         <translation>Entendues</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="77"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="83"/>
         <source>Never</source>
         <translation>Jamais</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="84"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="90"/>
         <source>Played with</source>
         <translation>Jouée avec</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="88"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="94"/>
         <source>Anyone</source>
         <translation>Tous</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="88"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="94"/>
         <source>Solo</source>
         <translation>Solo</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="88"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="94"/>
         <source>Few players</source>
         <translation>Peu de joueurs</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="95"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="101"/>
         <source>Others at most</source>
         <translation>Autres joueurs max</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="104"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="110"/>
         <source>My anime list</source>
         <translation>Ma liste d&apos;anime</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="108"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="114"/>
         <source>On it</source>
         <translation>Dedans</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="108"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="114"/>
         <source>Not on it</source>
         <translation>Pas dedans</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="115"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="143"/>
         <source>Last 5 solo answers</source>
         <translation>5 dernières réponses solo</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="119"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="147"/>
         <source>At least</source>
         <translation>Au moins</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="129"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="157"/>
         <source>At most</source>
         <translation>Au plus</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="140"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="168"/>
         <source>Sort by</source>
         <translation>Trier par</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="144"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="172"/>
         <source>Most played</source>
         <translation>Plus jouées</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="144"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="172"/>
         <source>Worst rate</source>
         <translation>Pire taux</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="144"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="172"/>
         <source>Last played</source>
         <translation>Récentes</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Library/LibraryFilters.qml" line="152"/>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="185"/>
         <source>Clear filters</source>
         <translation>Effacer les filtres</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Library/LibraryFilters.qml" line="190"/>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
     </message>
 </context>
 <context>
@@ -2311,7 +2680,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="20"/>
+        <location filename="../qml/Main.qml" line="22"/>
         <source>AMQ Client</source>
         <translation>AMQ Client</translation>
     </message>
@@ -2454,52 +2823,52 @@
 <context>
     <name>PlayerAnswerCard</name>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="35"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="36"/>
         <source>Left the game</source>
         <translation>A quitté la partie</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="37"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="38"/>
         <source>No answer</source>
         <translation>Pas de réponse</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="38"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="39"/>
         <source>Answered</source>
         <translation>A répondu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="38"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="39"/>
         <source>Thinking…</source>
         <translation>Réfléchit…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="54"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="55"/>
         <source>%1: %2%3</source>
         <translation>%1 : %2%3</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="55"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="56"/>
         <source>, correct</source>
         <translation>, correct</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="55"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="56"/>
         <source>, wrong</source>
         <translation>, faux</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="92"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="93"/>
         <source>T%1</source>
         <translation>É%1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="93"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="94"/>
         <source>Team %1</source>
         <translation>Équipe %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="131"/>
+        <location filename="../qml/pages/Quiz/PlayerAnswerCard.qml" line="135"/>
         <source>%1 points</source>
         <translation>%1 points</translation>
     </message>
@@ -2836,29 +3205,49 @@
         <translation>AnimeOshi</translation>
     </message>
     <message>
-        <location filename="../src/app/UserSettingsController.cpp" line="27"/>
+        <location filename="../src/app/UserSettingsController.cpp" line="29"/>
         <source>Watching</source>
         <translation>En cours</translation>
     </message>
     <message>
-        <location filename="../src/app/UserSettingsController.cpp" line="28"/>
+        <location filename="../src/app/UserSettingsController.cpp" line="30"/>
         <source>Completed</source>
         <translation>Terminé</translation>
     </message>
     <message>
-        <location filename="../src/app/UserSettingsController.cpp" line="29"/>
+        <location filename="../src/app/UserSettingsController.cpp" line="31"/>
         <source>On hold</source>
         <translation>En pause</translation>
     </message>
     <message>
-        <location filename="../src/app/UserSettingsController.cpp" line="30"/>
+        <location filename="../src/app/UserSettingsController.cpp" line="32"/>
         <source>Dropped</source>
         <translation>Abandonné</translation>
     </message>
     <message>
-        <location filename="../src/app/UserSettingsController.cpp" line="31"/>
+        <location filename="../src/app/UserSettingsController.cpp" line="33"/>
         <source>Plan to watch</source>
         <translation>À voir</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="31"/>
+        <source>Common</source>
+        <translation>Commun</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="32"/>
+        <source>Rare</source>
+        <translation>Rare</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="33"/>
+        <source>Epic</source>
+        <translation>Épique</translation>
+    </message>
+    <message>
+        <location filename="../src/app/AvatarController.cpp" line="34"/>
+        <source>Legendary</source>
+        <translation>Légendaire</translation>
     </message>
 </context>
 <context>
@@ -2883,81 +3272,81 @@
         <source>Resume</source>
         <translation>Reprendre</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizActions.qml" line="48"/>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizActions.qml" line="53"/>
+        <source>%1 s left</source>
+        <translation>%1 s restantes</translation>
+    </message>
 </context>
 <context>
     <name>QuizHeader</name>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="36"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="34"/>
         <source>Song %1/%2</source>
         <translation>Musique %1/%2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="37"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="35"/>
         <source>Getting ready</source>
         <translation>Préparation</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="45"/>
-        <source>%1 s left</source>
-        <translation>Encore %1 s</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="56"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="54"/>
         <source>Pause after this song</source>
         <translation>Pause après cette musique</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="63"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="61"/>
         <source>Back to lobby</source>
         <translation>Retour au salon</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="68"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="66"/>
         <source>Vote back to lobby?</source>
         <translation>Voter le retour au salon ?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="69"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="67"/>
         <source>Vote</source>
         <translation>Voter</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="76"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="74"/>
         <source>Scores</source>
         <translation>Scores</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="93"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="90"/>
         <source>Sound, picture and leaving</source>
         <translation>Son, image et quitter</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="116"/>
-        <source>Time left</source>
-        <translation>Temps restant</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="130"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="105"/>
         <source>Guess now</source>
         <translation>À toi de deviner</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="131"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="106"/>
         <source>Time&apos;s up</source>
         <translation>Temps écoulé</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="132"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="107"/>
         <source>The answer</source>
         <translation>La réponse</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="133"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="108"/>
         <source>Finished</source>
         <translation>Terminé</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="134"/>
+        <location filename="../qml/pages/Quiz/QuizHeader.qml" line="109"/>
         <source>Loading the song</source>
         <translation>Chargement de la musique</translation>
     </message>
@@ -2965,7 +3354,7 @@
 <context>
     <name>QuizPage</name>
     <message>
-        <location filename="../qml/pages/Quiz/QuizPage.qml" line="115"/>
+        <location filename="../qml/pages/Quiz/QuizPage.qml" line="179"/>
         <source>Chat</source>
         <translation>Chat</translation>
     </message>
@@ -2973,67 +3362,88 @@
 <context>
     <name>QuizStage</name>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="16"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="17"/>
         <source>Song</source>
         <translation>Musique</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="16"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="17"/>
         <source>Opening</source>
         <translation>Opening</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="16"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="17"/>
         <source>Ending</source>
         <translation>Ending</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="16"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="17"/>
         <source>Insert song</source>
         <translation>Insert</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="19"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="22"/>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="72"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="26"/>
+        <source>Winter</source>
+        <translation>Hiver</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="26"/>
+        <source>Spring</source>
+        <translation>Printemps</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="26"/>
+        <source>Summer</source>
+        <translation>Été</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="26"/>
+        <source>Fall</source>
+        <translation>Automne</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="92"/>
         <source>Which anime?</source>
         <translation>C&apos;est quel anime ?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="73"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="93"/>
         <source>Guessing…</source>
         <translation>À vous de deviner…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="74"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="94"/>
         <source>Time&apos;s up.</source>
         <translation>Temps écoulé.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="75"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="95"/>
         <source>The quiz is over.</source>
         <translation>Le quiz est terminé.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="76"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="96"/>
         <source>Loading…</source>
         <translation>Chargement…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="95"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="148"/>
         <source>Resuming…</source>
         <translation>Reprise…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/QuizStage.qml" line="96"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="149"/>
         <source>Pausing after this song.</source>
         <translation>Pause après cette musique.</translation>
     </message>
     <message>
         <location filename="../qml/pages/Quiz/QuizStage.qml" line="120"/>
+        <location filename="../qml/pages/Quiz/QuizStage.qml" line="173"/>
         <source>%1 · %2 · %3</source>
         <translation>%1 · %2 · %3</translation>
     </message>
@@ -3069,6 +3479,14 @@
         <location filename="../qml/pages/Quiz/QuizThemedTeam.qml" line="38"/>
         <source>New team</source>
         <translation>Nouvelle équipe</translation>
+    </message>
+</context>
+<context>
+    <name>QuizTimeBar</name>
+    <message>
+        <location filename="../qml/pages/Quiz/QuizTimeBar.qml" line="20"/>
+        <source>Time left</source>
+        <translation>Temps restant</translation>
     </message>
 </context>
 <context>
@@ -3221,6 +3639,64 @@
     </message>
 </context>
 <context>
+    <name>ResonanceCard</name>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="73"/>
+        <source>Resonance</source>
+        <translation>Résonance</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="78"/>
+        <source>No target</source>
+        <translation>Aucune cible</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="91"/>
+        <source>%1 / %2 points</source>
+        <translation>%1 / %2 points</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="92"/>
+        <source>%1 / %2 points, extra lost</source>
+        <translation>%1 / %2 points, le reste est perdu</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="99"/>
+        <source>Target an epic skin.</source>
+        <translation>Cible un skin épique.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="112"/>
+        <source>%n roll(s)</source>
+        <translation>
+            <numerusform>%n tirage</numerusform>
+            <numerusform>%n tirages</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="113"/>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="119"/>
+        <source>%n with tokens</source>
+        <translation>
+            <numerusform>%n avec jetons</numerusform>
+            <numerusform>%n avec jetons</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="117"/>
+        <source>Enough tickets</source>
+        <translation>Assez de tickets</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/ResonanceCard.qml" line="118"/>
+        <source>%n level(s)</source>
+        <translation>
+            <numerusform>%n niveau</numerusform>
+            <numerusform>%n niveaux</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ReturnVoteDialog</name>
     <message>
         <location filename="../qml/pages/Quiz/ReturnVoteDialog.qml" line="46"/>
@@ -3242,6 +3718,35 @@
         <location filename="../qml/pages/Quiz/ReturnVoteDialog.qml" line="77"/>
         <source>Yes, go back</source>
         <translation>Oui, on y retourne</translation>
+    </message>
+</context>
+<context>
+    <name>RollButton</name>
+    <message numerus="yes">
+        <location filename="../qml/pages/Avatars/RollButton.qml" line="44"/>
+        <source>%n roll(s)</source>
+        <translation>
+            <numerusform>%n tirage</numerusform>
+            <numerusform>%n tirages</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>RollShow</name>
+    <message>
+        <location filename="../qml/pages/Avatars/RollShow.qml" line="284"/>
+        <source>Tap to skip</source>
+        <translation>Touche pour passer</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/RollShow.qml" line="328"/>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/RollShow.qml" line="332"/>
+        <source>Roll again</source>
+        <translation>Encore</translation>
     </message>
 </context>
 <context>
@@ -4453,22 +4958,22 @@
 <context>
     <name>RuTitleBar</name>
     <message>
-        <location filename="../qml/components/RuTitleBar.qml" line="53"/>
+        <location filename="../qml/components/RuTitleBar.qml" line="61"/>
         <source>Minimize</source>
         <translation>Réduire</translation>
     </message>
     <message>
-        <location filename="../qml/components/RuTitleBar.qml" line="59"/>
+        <location filename="../qml/components/RuTitleBar.qml" line="67"/>
         <source>Restore</source>
         <translation>Restaurer</translation>
     </message>
     <message>
-        <location filename="../qml/components/RuTitleBar.qml" line="59"/>
+        <location filename="../qml/components/RuTitleBar.qml" line="67"/>
         <source>Maximize</source>
         <translation>Agrandir</translation>
     </message>
     <message>
-        <location filename="../qml/components/RuTitleBar.qml" line="65"/>
+        <location filename="../qml/components/RuTitleBar.qml" line="73"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
@@ -4494,14 +4999,32 @@
         <translation>Scores</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/ScoreboardPopup.qml" line="43"/>
+        <location filename="../qml/pages/Quiz/ScoreboardPopup.qml" line="42"/>
         <source>All</source>
         <translation>Tous</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Quiz/ScoreboardPopup.qml" line="43"/>
+        <location filename="../qml/pages/Quiz/ScoreboardPopup.qml" line="42"/>
         <source>Friends</source>
         <translation>Amis</translation>
+    </message>
+</context>
+<context>
+    <name>SeatStage</name>
+    <message>
+        <location filename="../qml/pages/Quiz/SeatStage.qml" line="37"/>
+        <source>Previous page</source>
+        <translation>Page précédente</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/SeatStage.qml" line="42"/>
+        <source>Page %1/%2</source>
+        <translation>Page %1/%2</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Quiz/SeatStage.qml" line="50"/>
+        <source>Next page</source>
+        <translation>Page suivante</translation>
     </message>
 </context>
 <context>
@@ -4576,6 +5099,65 @@
         <location filename="../qml/pages/SignIn/SignInStatus.qml" line="42"/>
         <source>Couldn&apos;t sign in</source>
         <translation>Connexion impossible</translation>
+    </message>
+</context>
+<context>
+    <name>SkinDialog</name>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="135"/>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="163"/>
+        <source>Worn</source>
+        <translation>Porté</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="141"/>
+        <source>Resonance target</source>
+        <translation>Cible de résonance</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="147"/>
+        <source>%1 notes</source>
+        <translation>%1 notes</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="163"/>
+        <source>Wear</source>
+        <translation>Porter</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="172"/>
+        <source>Unfavorite</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="172"/>
+        <source>Favorite</source>
+        <translation>Favori</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="179"/>
+        <source>Set as target</source>
+        <translation>Cibler</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="188"/>
+        <source>Swapping costs half your points.</source>
+        <translation>Changer coûte la moitié des points.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="189"/>
+        <source>Every roll counts toward it.</source>
+        <translation>Chaque tirage compte.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="190"/>
+        <source>Set target</source>
+        <translation>Cibler</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Avatars/SkinDialog.qml" line="197"/>
+        <source>Not owned.</source>
+        <translation>Pas à toi.</translation>
     </message>
 </context>
 <context>
@@ -4834,43 +5416,43 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="176"/>
+        <location filename="../src/app/TrainingController.cpp" line="160"/>
         <source>Song %1</source>
         <translation>Musique %1</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="195"/>
+        <location filename="../src/app/TrainingController.cpp" line="179"/>
         <source>Nothing due today.</source>
         <translation>Rien à réviser aujourd&apos;hui.</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="202"/>
-        <location filename="../src/app/TrainingController.cpp" line="206"/>
+        <location filename="../src/app/TrainingController.cpp" line="186"/>
+        <location filename="../src/app/TrainingController.cpp" line="190"/>
         <source>Preparing the quiz…</source>
         <translation>Préparation du quiz…</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="232"/>
+        <location filename="../src/app/TrainingController.cpp" line="216"/>
         <source>All done for today.</source>
         <translation>Tout est fait pour aujourd&apos;hui.</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="236"/>
+        <location filename="../src/app/TrainingController.cpp" line="220"/>
         <source>Updating the quiz…</source>
         <translation>Mise à jour du quiz…</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="332"/>
+        <location filename="../src/app/TrainingController.cpp" line="316"/>
         <source>Couldn&apos;t save the quiz.</source>
         <translation>Impossible d&apos;enregistrer le quiz.</translation>
     </message>
     <message>
-        <location filename="../src/app/TrainingController.cpp" line="332"/>
+        <location filename="../src/app/TrainingController.cpp" line="316"/>
         <source>Free a custom quiz slot.</source>
         <translation>Libère un emplacement de quiz.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/TrainingController.cpp" line="345"/>
+        <location filename="../src/app/TrainingController.cpp" line="329"/>
         <source>%n song(s) to train.</source>
         <translation>
             <numerusform>%n musique à réviser.</numerusform>
@@ -5035,6 +5617,14 @@
         <location filename="../qml/UpdateDialog.qml" line="97"/>
         <source>Update</source>
         <translation>Mettre à jour</translation>
+    </message>
+</context>
+<context>
+    <name>XpBar</name>
+    <message>
+        <location filename="../qml/components/XpBar.qml" line="44"/>
+        <source>%1 / %2 XP</source>
+        <translation>%1 / %2 XP</translation>
     </message>
 </context>
 </TS>

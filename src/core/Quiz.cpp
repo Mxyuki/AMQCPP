@@ -29,6 +29,8 @@ constexpr auto SetupThemedTeam = "setup themed team";
 constexpr auto ThemedPublicState = "update themed public state";
 constexpr auto ShowTeamCode = "show quiz team code";
 constexpr auto UnpauseTriggered = "quiz unpause triggered";
+constexpr auto PlayerHintUsed = "quiz player hint used";
+constexpr auto BossMultipleChoice = "quiz boss multiple choice";
 constexpr double PercentToFraction = 100.0;
 constexpr double MillisecondsPerSecond = 1000.0;
 constexpr int StateLoading = 1;
@@ -41,6 +43,13 @@ constexpr int StateWaitingBuffering = 7;
 constexpr int StateWaitingAnswers = 8;
 constexpr int StatePause = 10;
 constexpr int StateExtraGuess = 15;
+
+CdnImage::Pose poseOf(const QJsonValue &value, CdnImage::Pose fallback) {
+  const int pose = value.toInt();
+  if (pose < int(CdnImage::Pose::Base) || pose > int(CdnImage::Pose::Confused))
+    return fallback;
+  return CdnImage::Pose(pose);
+}
 
 Quiz::Player playerOf(const QJsonObject &json) {
   Quiz::Player player;
@@ -59,7 +68,12 @@ Quiz::Player playerOf(const QJsonObject &json) {
     player.correct = json.value("correct").toBool();
     player.resultKnown = true;
   }
-  player.avatar = Avatar::fromJson(json.value("avatarInfo").toObject().value("avatar").toObject());
+  const QJsonObject avatarInfo = json.value("avatarInfo").toObject();
+  player.avatar = Avatar::fromJson(avatarInfo.value("avatar").toObject());
+  player.background = avatarInfo.value("background").toObject().value("backgroundVert").toString();
+  player.pose = poseOf(json.value("pose"), CdnImage::Pose::Base);
+  for (const QJsonValue &hintId : json.value("usedHints").toArray())
+    player.usedHints.insert(QuizRules::HintId(hintId.toInt()));
   return player;
 }
 
@@ -91,11 +105,18 @@ Quiz::Phase phaseOf(int state) {
   }
 }
 
+// Multiple choice is the room's mode, or only the teams' ("multipleChoiceInTeam").
+bool multipleChoiceOf(const QJsonObject &payload) {
+  return payload.value("multipleChoice").toBool() || payload.value("multipleChoiceInTeam").toBool();
+}
+
 }  // namespace
 
-Quiz Quiz::fromJson(const QJsonObject &starting, const QString &selfName) {
+Quiz Quiz::fromJson(const QJsonObject &starting, const QJsonObject &settings, const QString &selfName) {
   Quiz quiz;
   quiz.m_selfName = selfName;
+  quiz.rules = QuizRules::fromSettings(settings, multipleChoiceOf(starting));
+  quiz.hint.songValue = quiz.rules.songPoints;
   for (const QJsonValue &player : starting.value("players").toArray())
     quiz.players.append(playerOf(player.toObject()));
   quiz.applyGroups(starting.value("groupSlotMap").toObject());
@@ -111,6 +132,10 @@ Quiz Quiz::fromRunning(const QJsonObject &joined, const QString &selfName) {
     quiz.players.append(playerOf(player.toObject()));
   quiz.applyGroups(state.value("groupSlotMap").toObject());
   quiz.gameMode = joined.value("settings").toObject().value("gameMode").toString();
+  quiz.rules = QuizRules::fromSettings(joined.value("settings").toObject(), multipleChoiceOf(joined));
+  quiz.hint.songValue = quiz.rules.songPoints;
+  quiz.hint.restore(joined.value("hintState").toObject());
+  quiz.setChoices(state.value("multipleChoiceNames"));
   quiz.themedTeam = themedTeamOf(joined.value("extraInfo").toObject(), selfName);
 
   quiz.songNumber = state.value("songNumber").toInt();
@@ -199,8 +224,10 @@ Quiz::Result Quiz::apply(const QString &message, const QJsonValue &value) {
       message == QLatin1String(ShowTeamCode))
     return applyThemedTeam(message, data);
   if (message == QLatin1String(PlayerLeft)) {
-    if (Player *player = playerById(data.value("player").toObject().value("gamePlayerId").toInt(-1)))
+    if (Player *player = playerById(data.value("player").toObject().value("gamePlayerId").toInt(-1))) {
       player->inGame = false;
+      player->pose = CdnImage::Pose::Base;
+    }
     return updated();
   }
   return applyRound(message, value);
@@ -248,8 +275,19 @@ Quiz::Result Quiz::applyRound(const QString &message, const QJsonValue &value) {
     showResults(data);
     return updated();
   }
+  if (hint.apply(message, data))
+    return updated();
+  if (message == QLatin1String(PlayerHintUsed)) {
+    markHintUsers(data);
+    return updated();
+  }
+  if (message == QLatin1String(BossMultipleChoice)) {
+    setChoices(data.value("multipleChoiceNames"));
+    return updated();
+  }
   if (message == QLatin1String(EndResult)) {
     phase = Phase::Over;
+    showEndPoses(data.value("resultStates").toArray());
     return updated();
   }
   return {};
@@ -337,12 +375,42 @@ void Quiz::startRound(const QJsonObject &data) {
   songNumber = data.value("songNumber").toInt();
   guessSeconds = data.value("time").toDouble() + data.value("extraGuessTime").toDouble();
   song = {};
+  hint = {};
+  hint.songValue = rules.songPoints;
+  setChoices(data.value("multipleChoiceNames"));
   for (Player &player : players) {
+    player.usedHints.clear();
+    if (player.inGame)
+      player.pose = CdnImage::Pose::Thinking;
     player.answered = false;
     player.answerShown = false;
     player.answer.clear();
     player.resultKnown = false;
     player.correct = false;
+  }
+}
+
+void Quiz::markHintUsers(const QJsonObject &data) {
+  const auto hintId = QuizRules::HintId(data.value("hintId").toInt());
+  for (const QJsonValue &id : data.value("gamePlayerIds").toArray()) {
+    if (Player *player = playerById(id.toInt(-1)))
+      player->usedHints.insert(hintId);
+  }
+}
+
+void Quiz::showEndPoses(const QJsonArray &resultStates) {
+  for (const QJsonValue &entry : resultStates) {
+    const QJsonObject result = entry.toObject();
+    if (Player *player = playerById(result.value("gamePlayerId").toInt(-1)))
+      player->pose = poseOf(result.value("pose"), player->pose);
+  }
+}
+
+void Quiz::setChoices(const QJsonValue &names) {
+  choices.clear();
+  for (const QJsonValue &name : names.toArray()) {
+    const QJsonObject json = name.toObject();
+    choices.append({json.value("english").toString(), json.value("romaji").toString()});
   }
 }
 
@@ -366,8 +434,10 @@ void Quiz::shareTeamAnswer(const QJsonObject &data) {
 void Quiz::markAnswered(const QJsonArray &groups) {
   for (const QJsonValue &group : groups) {
     for (const QJsonValue &id : group.toObject().value("gamePlayerIds").toArray()) {
-      if (Player *player = playerById(id.toInt(-1)))
+      if (Player *player = playerById(id.toInt(-1))) {
         player->answered = true;
+        player->pose = CdnImage::Pose::Waiting;
+      }
     }
   }
 }
@@ -396,6 +466,11 @@ void Quiz::showResults(const QJsonObject &results) {
       continue;
     player->score = result.value("score").toInt(player->score);
     player->correct = result.value("correct").toBool();
+    // A player who gave no answer keeps standing as they were; the server picks wrong or confused for the others.
+    if (player->correct)
+      player->pose = CdnImage::Pose::Right;
+    else if (!result.value("noAnswer").toBool())
+      player->pose = poseOf(result.value("pose"), CdnImage::Pose::Wrong);
     player->listStatus = result.value("listStatus").toInt();
     player->resultKnown = true;
     player->answerShown = true;

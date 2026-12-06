@@ -17,11 +17,14 @@
 #include "HostSettings.h"
 #include "Lobby.h"
 #include "PlayerProfile.h"
+#include "AvatarCatalog.h"
+#include "PlayerProgress.h"
 #include "Quiz.h"
 #include "QuizSchedule.h"
 #include "Ranked.h"
 #include "TeamPalette.h"
 #include "Room.h"
+#include "SeatPages.h"
 #include "SecretBox.h"
 #include "ServerText.h"
 #include "SettingCode.h"
@@ -105,6 +108,10 @@ private slots:
   void scheduleNamesEveryDayOfTheWeek();
   void quizSplitsPlayersIntoGroups();
   void lobbyTracksTheThemedTeam();
+  void seatPagesKeepTeamsTogether();
+  void quizPlaysHintsChoicesAndPoses();
+  void progressFollowsTheServer();
+  void avatarCatalogTracksSkinsAndResonance();
 };
 
 void CoreTests::aesMatchesFipsVector() {
@@ -437,7 +444,7 @@ namespace {
 Quiz sampleQuiz() {
   return Quiz::fromJson(QJsonDocument::fromJson(R"({"players": [
     {"gamePlayerId": 1, "name": "Hana", "level": 40, "score": 0, "avatarInfo": {"avatar": {"avatarName": "Hibiki"}}},
-    {"gamePlayerId": 2, "name": "Aki", "level": 12, "score": 0}]})").object(), "Aki");
+    {"gamePlayerId": 2, "name": "Aki", "level": 12, "score": 0}]})").object(), {}, "Aki");
 }
 
 }  // namespace
@@ -564,7 +571,7 @@ void CoreTests::lobbyTracksTeamsAndPings() {
 void CoreTests::quizSharesTeamAnswersAndVotes() {
   Quiz quiz = Quiz::fromJson(QJsonDocument::fromJson(R"({"players": [
     {"gamePlayerId": 1, "name": "Hana", "teamNumber": 2}, {"gamePlayerId": 2, "name": "Aki", "teamNumber": 2},
-    {"gamePlayerId": 3, "name": "Ren", "teamNumber": 5}]})").object(), "Aki");
+    {"gamePlayerId": 3, "name": "Ren", "teamNumber": 5}]})").object(), {}, "Aki");
   QCOMPARE(quiz.teamOf("Aki"), 2);
   quiz.apply("play next song", QJsonObject{{"songNumber", 1}, {"time", 20}});
   quiz.apply("team member answer", QJsonObject{{"gamePlayerId", 1}, {"answer", "Bleach"}});
@@ -1248,23 +1255,29 @@ void CoreTests::songImportReadsAnisongDbAndExports() {
 
 void CoreTests::trainingDeckSchedulesLikeFlashCards() {
   TrainingDeck deck;
-  deck.newPerDay = 2;
   SongInfo first, second, third;
   first.annSongId = 1;
   second.annSongId = 2;
   third.annSongId = 3;
   QCOMPARE(deck.add({first, second, third, first}), 3);
+  const auto sorted = [](QList<int> ids) {
+    std::sort(ids.begin(), ids.end());
+    return ids;
+  };
 
   const QDateTime day0(QDate(2026, 3, 2), QTime(20, 0));
-  QCOMPARE(deck.nextRun(day0), QList<int>({1, 2}));
+  QCOMPARE(deck.newLimit(day0), TrainingDeck::MaxNewPerDay);
+  QCOMPARE(sorted(deck.nextRun(day0)), QList<int>({1, 2, 3}));
   deck.review(1, true, day0);
   deck.review(2, false, day0);
-  QCOMPARE(deck.nextRun(day0), QList<int>({2}));
-  QCOMPARE(deck.due(day0).newCards, 0);
+  QCOMPARE(sorted(deck.nextRun(day0)), QList<int>({2, 3}));
   QCOMPARE(deck.due(day0).learning, 1);
+  QCOMPARE(deck.goal(day0).done, 2);
+  QCOMPARE(deck.goal(day0).left, 2);
 
   const QDateTime day1 = day0.addDays(1);
-  QCOMPARE(deck.nextRun(day1), QList<int>({2, 1, 3}));
+  QCOMPARE(deck.goal(day1).done, 0);
+  QCOMPARE(sorted(deck.nextRun(day1)), QList<int>({1, 2, 3}));
   deck.review(1, true, day1);
   QCOMPARE(deck.find(1)->intervalDays, 3);
   deck.review(1, false, day1.addDays(3));
@@ -1280,8 +1293,6 @@ void CoreTests::trainingDeckSchedulesLikeFlashCards() {
   }
   QCOMPARE(deck.find(3)->intervalDays, TrainingDeck::MaxIntervalDays);
 
-  deck.runSize = 1;
-  QCOMPARE(deck.nextRun(day1.addDays(3)).size(), 1);
   const TrainingDeck::Stats stats = deck.stats();
   QCOMPARE(stats.total, 3);
   QCOMPARE(stats.mature, 1);
@@ -1372,7 +1383,7 @@ void CoreTests::quizSplitsPlayersIntoGroups() {
   Quiz quiz = Quiz::fromJson(QJsonDocument::fromJson(R"({"groupSlotMap": {"1": [0, 1], "2": [2, 3]}, "players": [
       {"gamePlayerId": 0, "name": "A"}, {"gamePlayerId": 1, "name": "B"},
       {"gamePlayerId": 2, "name": "Me"}, {"gamePlayerId": 3, "name": "D"}]})").object(),
-                             "Me");
+                             {}, "Me");
   QCOMPARE(quiz.groupCount(), 2);
   QCOMPARE(quiz.selfGroup(), 2);
 
@@ -1418,5 +1429,156 @@ void CoreTests::lobbyTracksTheThemedTeam() {
   QVERIFY(running.started);
 }
 
+void CoreTests::seatPagesKeepTeamsTogether() {
+  using SeatPages::Seat;
+  QList<Seat> solo;
+  for (int id = 0; id < 10; ++id)
+    solo.append({id, 0, 0});
+  QCOMPARE(SeatPages::split(solo, 8).size(), 2);
+  QCOMPARE(SeatPages::split(solo, 8).last(), QList<int>({8, 9}));
+
+  // Five and three share a page.
+  QList<Seat> fiveAndThree;
+  for (int id = 0; id < 5; ++id)
+    fiveAndThree.append({id, 1, 10});
+  for (int id = 5; id < 8; ++id)
+    fiveAndThree.append({id, 2, 5});
+  QCOMPARE(SeatPages::split(fiveAndThree, 8).size(), 1);
+
+  // Six first, then two teams level in second place: the team of two fits beside the six, the three go on.
+  QList<Seat> tied;
+  for (int id = 0; id < 6; ++id)
+    tied.append({id, 1, 10});
+  for (int id = 10; id < 13; ++id)
+    tied.append({id, 2, 4});
+  tied.append({20, 3, 4});
+  tied.append({21, 3, 4});
+  const QList<QList<int>> pages = SeatPages::split(tied, 8);
+  QCOMPARE(pages.size(), 2);
+  QCOMPARE(pages.first(), QList<int>({0, 1, 2, 3, 4, 5, 20, 21}));
+  QCOMPARE(pages.last(), QList<int>({10, 11, 12}));
+
+  // Without the tie the three would not move ahead of the two.
+  tied[6].score = tied[7].score = tied[8].score = 6;
+  QCOMPARE(SeatPages::split(tied, 8).at(1), QList<int>({10, 11, 12, 20, 21}));
+}
+
+void CoreTests::quizPlaysHintsChoicesAndPoses() {
+  const QJsonObject settings = QJsonDocument::fromJson(R"({"scoreType": 2, "hintSetup": {"songPoints": 5,
+      "nameCost": 2, "infoCost": 1, "multipleChoiceCost": 4, "audioCost": 3, "tinyVideoCost": 3, "blurVideoCost": 3},
+      "guessMode": {"song": true, "tinyVideo": false, "blurVideo": true}})").object();
+  Quiz quiz = Quiz::fromJson(QJsonDocument::fromJson(R"({"players": [{"gamePlayerId": 1, "name": "Hana",
+      "avatarInfo": {"avatar": {"avatarName": "Hibiki", "colorName": "Animated", "animated": 1,
+      "animatedHeadColorName": "red"}, "background": {"backgroundVert": "hibiki_vert.svg"}}},
+      {"gamePlayerId": 2, "name": "Aki"}]})").object(), settings, "Aki");
+  QVERIFY(quiz.rules.hints());
+  QCOMPARE(quiz.rules.offeredHints(), QList<QuizRules::HintId>({QuizRules::HintId::Name, QuizRules::HintId::Info,
+                                                                 QuizRules::HintId::MultipleChoice,
+                                                                 QuizRules::HintId::TinyVideo}));
+  QCOMPARE(quiz.players.first().background, QString("hibiki_vert.svg"));
+  QVERIFY(quiz.players.first().avatar.headUrl().toString().contains("/red/"));
+
+  quiz.apply("play next song", QJsonDocument::fromJson(R"({"songNumber": 1, "time": 20,
+      "multipleChoiceNames": [{"english": "Bleach", "romaji": "Bleach"}, {"english": "Attack on Titan",
+      "romaji": "Shingeki no Kyojin"}]})").object());
+  QCOMPARE(quiz.hint.songValue, 5);
+  QCOMPARE(quiz.choices.size(), 2);
+  QCOMPARE(quiz.choices.last().romaji, QString("Shingeki no Kyojin"));
+  QCOMPARE(quiz.players.first().pose, CdnImage::Pose::Thinking);
+
+  quiz.apply("quiz hint used", QJsonObject{{"hintId", 1}, {"songValue", 3}});
+  quiz.apply("quiz name hint", QJsonObject{{"hint", "B_e_c_"}});
+  quiz.apply("quiz song hint", QJsonDocument::fromJson(R"({"songInfo": {"artist": "Orange Range",
+      "songName": "Asterisk", "type": 1, "typeNumber": 1}})").object());
+  quiz.apply("quiz player hint used", QJsonObject{{"gamePlayerIds", QJsonArray{1}}, {"hintId", 1}});
+  QCOMPARE(quiz.hint.songValue, 3);
+  QVERIFY(quiz.hint.used.contains(QuizRules::HintId::Name));
+  QCOMPARE(quiz.hint.animeName, QString("B_e_c_"));
+  QCOMPARE(quiz.hint.info.artist, QString("Orange Range"));
+  QVERIFY(quiz.players.first().usedHints.contains(QuizRules::HintId::Name));
+
+  quiz.apply("player answered", QJsonArray{QJsonObject{{"gamePlayerIds", QJsonArray{1}}}});
+  QCOMPARE(quiz.players.first().pose, CdnImage::Pose::Waiting);
+  quiz.apply("answer results", QJsonDocument::fromJson(R"({"players": [
+      {"gamePlayerId": 1, "correct": false, "pose": 6, "score": 0},
+      {"gamePlayerId": 2, "correct": true, "pose": 5, "score": 1}]})").object());
+  QCOMPARE(quiz.players.first().pose, CdnImage::Pose::Confused);
+  QCOMPARE(quiz.players.last().pose, CdnImage::Pose::Right);
+
+  quiz.apply("play next song", QJsonObject{{"songNumber", 2}, {"time", 20}});
+  QVERIFY(quiz.choices.isEmpty());
+  QVERIFY(quiz.hint.used.isEmpty());
+  QVERIFY(quiz.players.first().usedHints.isEmpty());
+}
+
+void CoreTests::progressFollowsTheServer() {
+  PlayerProgress progress = PlayerProgress::fromLogin(QJsonDocument::fromJson(R"({"level": 10, "tickets": 14,
+      "avatarTokens": 1, "credits": 43089, "rhythm": 2,
+      "xpInfo": {"xpForLevel": 5000, "xpIntoLevel": 3396, "lastGain": 0}})").object());
+  QCOMPARE(progress.level, 10);
+  QCOMPARE(progress.notes, 43089);
+  QVERIFY(qAbs(progress.xpRatio() - 0.6792) < 0.0001);
+  QVERIFY(progress.apply("ticket update", QJsonObject{{"tickets", 20}}));
+  QCOMPARE(progress.tickets, 20);
+  QCOMPARE(progress.avatarTokens, 1);
+  QVERIFY(progress.apply("quiz xp credit gain", QJsonDocument::fromJson(R"({"level": 11, "credit": 43200,
+      "tickets": 21, "xpInfo": {"xpForLevel": 5200, "xpIntoLevel": 100, "lastGain": 1804}})").object()));
+  QCOMPARE(progress.level, 11);
+  QCOMPARE(progress.notes, 43200);
+  QCOMPARE(progress.lastGain, 1804);
+  QVERIFY(!progress.apply("quiz answer", {}));
+}
+
+void CoreTests::avatarCatalogTracksSkinsAndResonance() {
+  AvatarCatalog catalog = AvatarCatalog::fromLogin(QJsonDocument::fromJson(R"({
+      "defaultAvatars": [{"characterId": 1, "avatars": [{"avatarId": 80, "avatarName": "Hibiki",
+        "outfitName": "Spring", "optionName": "Hat", "defaultColorId": 1, "tierId": 4, "notePrice": 0,
+        "active": 1, "world": "Alpha 1", "badgeFileName": "Hibiki.webp", "colors": [
+          {"colorId": 1, "name": "red", "tierId": null, "active": 1, "animated": 0, "backgroundVert": "a.svg"},
+          {"colorId": 2, "name": "blue", "tierId": 3, "active": 1, "animated": 0, "price": 500,
+           "backgroundVert": "b.svg"}]}]}],
+      "unlockedDesigns": {"80": {"1": true}},
+      "favoriteAvatars": [{"favoriteId": 7, "avatar": {"avatarId": 80, "colorId": 1, "optionActive": true},
+                           "background": {"avatarId": 80, "colorId": 1}}],
+      "resonanceState": {"avatarId": 80, "colorId": 2, "badges": [], "resonancePoints": 15,
+                         "resonanceTarget": 200},
+      "rollTargets": [{"id": 2, "name": "Hibiki", "fileName": "Hibiki.webp"}]})").object());
+  QCOMPARE(catalog.skins().size(), 2);
+  const AvatarSkin *spring = catalog.find(80, 1);
+  QVERIFY(spring);
+  QCOMPARE(spring->tier, int(AvatarSkin::Legendary));
+  QCOMPARE(spring->outfitTitle(), QStringLiteral("Spring Hibiki"));
+  QCOMPARE(catalog.find(80, 2)->tier, int(AvatarSkin::Epic));
+  QCOMPARE(catalog.find(80, 2)->notePrice, 500);
+  QVERIFY(catalog.owns(80, 1));
+  QVERIFY(!catalog.owns(80, 2));
+  QCOMPARE(catalog.favoriteId(80, 1), 7);
+  QVERIFY(catalog.canTarget(*catalog.find(80, 2)));
+  QVERIFY(!catalog.canTarget(*spring));
+
+  const Resonance &resonance = catalog.resonance();
+  QCOMPARE(resonance.rollsLeft(false), 185);
+  QCOMPARE(resonance.rollsLeft(true), 93);
+  // 20 tickets missing from level 18: levels 19 and 20 bring 1 + 6, levels 21 to 29 nine more, level 30 the rest.
+  QCOMPARE(TicketEconomy::levelsToEarn(18, 20), 12);
+  QCOMPARE(TicketEconomy::levelsToEarn(18, 0), 0);
+
+  QVERIFY(catalog.apply("remove favorite avatar", QJsonObject{{"favoriteId", 7}}));
+  QVERIFY(!catalog.isFavorite(80, 1));
+  QVERIFY(catalog.apply("unlock avatar", QJsonDocument::fromJson(
+      R"({"succ": true, "unlockedAvatars": [{"avatarId": 80, "colorId": 2, "characterId": 1}]})").object()));
+  QVERIFY(catalog.owns(80, 2));
+  QVERIFY(catalog.apply("ticket roll result", QJsonDocument::fromJson(
+      R"({"resonanceState": {"resonancePoints": 16, "resonanceTarget": 0}})").object()));
+  QVERIFY(!catalog.resonance().hasTarget());
+
+  const RollReward emote = RollReward::fromJson(QJsonDocument::fromJson(
+      R"({"type": "emote", "tier": 2, "rhythm": 60, "description": {"name": "shiBlob"}})").object());
+  QCOMPARE(emote.kind, RollReward::Kind::Emote);
+  QCOMPARE(emote.rhythm, 60);
+  QCOMPARE(emote.pictureFile, QStringLiteral("shiBlob"));
+}
+
 QTEST_APPLESS_MAIN(CoreTests)
+
 #include "core_tests.moc"

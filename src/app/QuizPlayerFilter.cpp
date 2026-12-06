@@ -26,9 +26,19 @@ void QuizPlayerFilter::setFriendsOnly(bool friendsOnly) {
   endFilterChange(Direction::Rows);
 }
 
+void QuizPlayerFilter::setPlayerIds(const std::optional<QSet<int>> &ids) {
+  if (ids == m_playerIds)
+    return;
+  beginFilterChange();
+  m_playerIds = ids;
+  endFilterChange(Direction::Rows);
+}
+
 bool QuizPlayerFilter::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const {
   const QModelIndex row = sourceModel()->index(sourceRow, 0, sourceParent);
   if (m_friendsOnly && !row.data(QuizPlayerModel::FriendRole).toBool())
+    return false;
+  if (m_playerIds && !m_playerIds->contains(row.data(QuizPlayerModel::PlayerIdRole).toInt()))
     return false;
   return m_group <= 0 || row.data(QuizPlayerModel::GroupRole).toInt() == m_group;
 }

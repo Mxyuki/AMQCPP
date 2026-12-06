@@ -99,28 +99,9 @@ Popup {
       Layout.leftMargin: Theme.space4
       Layout.rightMargin: Theme.space4
 
-      RuStepper {
-        label: qsTr("Songs per run")
-        from: 5
-        to: 250
-        step: 5
-        value: dialog.deck ? dialog.deck.runSize : 20
-        Layout.fillWidth: true
-        onMoved: dialog.training.setRunSize(dialog.deckId, value)
-      }
-      RuStepper {
-        label: qsTr("New songs a day")
-        from: 0
-        to: 200
-        step: 5
-        value: dialog.deck ? dialog.deck.newPerDay : 20
-        Layout.fillWidth: true
-        onMoved: dialog.training.setNewPerDay(dialog.deckId, value)
-      }
       RuText {
         text: qsTr("%n song(s)", "", dialog.cards.length)
         kind: "field"
-        Layout.topMargin: Theme.space2
       }
     }
 

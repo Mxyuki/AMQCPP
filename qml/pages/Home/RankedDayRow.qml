@@ -14,7 +14,13 @@ Rectangle {
   property bool today
   property bool past
 
-  readonly property var icons: ({ranked: "diamond", championship: "star", rest: "moon", themed: "book"})
+  // The pictures AMQ's own schedule uses (quizOfTheDaySchedule.js).
+  readonly property var pictures: ({
+    ranked: Cdn.badge("dia-2025-s.webp"),
+    championship: Cdn.badge("champ1-2025-1.webp"),
+    rest: Cdn.emote("shiBlob"),
+    themed: Cdn.medal("diamond")
+  })
 
   implicitHeight: content.implicitHeight + 2 * Theme.space2
   radius: Theme.radiusSmall
@@ -44,12 +50,11 @@ Rectangle {
         kind: "meta"
       }
     }
-    RuIcon {
-      name: row.icons[row.type] || "diamond"
-      size: 18
-      color: row.type === "themed" ? Theme.strawberry : Theme.textMain
+    RuPicture {
+      source: row.pictures[row.type] || row.pictures.ranked
+      fallbackIcon: "diamond"
+      size: 32
       Layout.alignment: Qt.AlignTop
-      Layout.topMargin: 2
     }
     ColumnLayout {
       spacing: 2

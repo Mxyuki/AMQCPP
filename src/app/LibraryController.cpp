@@ -10,6 +10,7 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include "AmqSession.h"
+#include "UserSettingsController.h"
 
 #include <utility>
 
@@ -28,6 +29,13 @@ constexpr int LookupGapMs = 120;
 constexpr int LookupTimeoutMs = 6000;
 constexpr int SaveDelayMs = 1500;
 constexpr int StatusCount = 5;
+
+QList<bool> statusesFrom(const QVariantList &values) {
+  QList<bool> statuses;
+  for (const QVariant &value : values)
+    statuses.append(value.toBool());
+  return statuses.size() == StatusCount ? statuses : QList<bool>();
+}
 
 QString masterListCachePath() {
   return QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation))
@@ -128,6 +136,7 @@ QVariantMap LibraryController::filter() const {
           {"maxOthers", m_filter.maxOthers},
           {"maxMembers", m_filter.maxMembers},
           {"list", static_cast<int>(m_filter.list)},
+          {"statuses", QVariantList(listStatuses().begin(), listStatuses().end())},
           {"minRate", m_filter.minRate},
           {"maxRate", m_filter.maxRate},
           {"sort", static_cast<int>(m_filter.sort)}};
@@ -179,6 +188,8 @@ void LibraryController::setFilter(const QString &key, const QVariant &value) {
     m_filter.maxMembers = value.toInt();
   else if (key == QLatin1String("list"))
     m_filter.list = static_cast<SongFilter::ListState>(value.toInt());
+  else if (key == QLatin1String("statuses"))
+    m_filter.statuses = statusesFrom(value.toList());
   else if (key == QLatin1String("minRate"))
     m_filter.minRate = value.toInt();
   else if (key == QLatin1String("maxRate"))
@@ -239,6 +250,9 @@ void LibraryController::setIncludedStatuses(const QList<bool> &included) {
   if (included.size() != StatusCount || included == m_includedStatuses)
     return;
   m_includedStatuses = included;
+  if (!m_filter.statuses.isEmpty())
+    return;
+  emit filterChanged();
   if (m_filter.list != SongFilter::ListState::Any)
     m_filterDelay.start();
 }
@@ -387,7 +401,18 @@ void LibraryController::applyFilter() {
 
 bool LibraryController::onList(int annId) const {
   const int status = m_animeStatuses.value(annId);
-  return status >= 1 && status <= StatusCount && m_includedStatuses.at(status - 1);
+  return status >= 1 && status <= StatusCount && listStatuses().at(status - 1);
+}
+
+const QList<bool> &LibraryController::listStatuses() const {
+  return m_filter.statuses.size() == StatusCount ? m_filter.statuses : m_includedStatuses;
+}
+
+QVariantList LibraryController::statusNames() const {
+  QVariantList names;
+  for (int status = 0; status < StatusCount; ++status)
+    names.append(UserSettingsController::statusName(status));
+  return names;
 }
 
 SongInfo LibraryController::songOf(int annSongId) const {

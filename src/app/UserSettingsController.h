@@ -24,6 +24,8 @@ class UserSettingsController : public QObject {
   Q_PROPERTY(bool listMessageIsError READ listMessageIsError NOTIFY changed)
 
 public:
+  // The name of a watch status, as AMQ numbers them from 0 (watching) to 4 (plan to watch).
+  static QString statusName(int status);
   using QObject::QObject;
 
   bool autoSkipGuess() const { return m_settings.autoSkipGuess; }

@@ -1,5 +1,18 @@
 #include "AccountsModel.h"
 
+#include "AppSettings.h"
+
+namespace {
+
+constexpr auto AvatarGroup = "accountAvatars";
+
+// AMQ names are case-insensitive: the name typed at sign-in and the one the server answers may differ in case.
+QString avatarKey(const QString &username) {
+  return QLatin1String(AvatarGroup) + '/' + username.toLower();
+}
+
+}  // namespace
+
 AccountsModel::AccountsModel(const QString &vaultPath, QObject *parent)
     : QAbstractListModel(parent), m_vault(vaultPath) {
   m_vault.open();
@@ -22,13 +35,15 @@ QVariant AccountsModel::data(const QModelIndex &index, int role) const {
       return account.id;
     case UsernameRole:
       return account.username;
+    case AvatarRole:
+      return QUrl(appSettings()->value(avatarKey(account.username)).toString());
     default:
       return {};
   }
 }
 
 QHash<int, QByteArray> AccountsModel::roleNames() const {
-  return {{IdRole, "id"}, {UsernameRole, "username"}};
+  return {{IdRole, "id"}, {UsernameRole, "username"}, {AvatarRole, "avatar"}};
 }
 
 bool AccountsModel::unlock(const QString &passphrase) {
@@ -39,11 +54,25 @@ bool AccountsModel::unlock(const QString &passphrase) {
 }
 
 void AccountsModel::remove(const QString &id) {
+  const SavedAccount *account = m_vault.find(id);
+  if (account)
+    appSettings()->remove(avatarKey(account->username));
   if (m_vault.remove(id))
     reload();
 }
 
+void AccountsModel::rememberAvatar(const QString &username, const QUrl &head) {
+  if (username.isEmpty())
+    return;
+  appSettings()->setValue(avatarKey(username), head.toString());
+  for (int row = 0; row < rowCount(); ++row) {
+    if (m_vault.accounts().at(row).username.compare(username, Qt::CaseInsensitive) == 0)
+      emit dataChanged(index(row), index(row), {AvatarRole});
+  }
+}
+
 void AccountsModel::forgetAll() {
+  appSettings()->remove(QLatin1String(AvatarGroup));
   if (m_vault.destroy())
     reload();
 }

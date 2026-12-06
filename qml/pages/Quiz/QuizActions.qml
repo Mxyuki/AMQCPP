@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Amq
 
 // The quiz buttons used every round, right under the answer field so the thumb finds them, and they rise with it
-// above the phone keyboard: skip, chat on a phone, and resume for everyone in a pause.
+// above the phone keyboard: skip, chat on a phone, resume for everyone in a pause, and the seconds left.
 RowLayout {
   id: actions
 
@@ -42,5 +42,14 @@ RowLayout {
     variant: "primary"
     iconName: "play"
     onClicked: actions.quiz.resume()
+  }
+  RuText {
+    visible: actions.quiz.phase === "guessing" && actions.quiz.guessSeconds > 0
+    text: qsTr("%1 s").arg(Math.ceil(actions.quiz.secondsLeft))
+    kind: "heading"
+    font.family: Theme.fontFile
+    color: actions.quiz.secondsLeft <= 5 ? Theme.danger : Theme.textMain
+    wrapMode: Text.NoWrap
+    Accessible.name: qsTr("%1 s left").arg(Math.ceil(actions.quiz.secondsLeft))
   }
 }

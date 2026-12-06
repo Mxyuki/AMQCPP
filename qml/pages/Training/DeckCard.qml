@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Amq
 
-// One deck: what is due today (new, missed, to review), how much is learned, and the buttons to train, add songs
-// and open its songs.
+// One deck: today's goal and what it holds (new, missed, to review), how much is learned, and the buttons to train,
+// add songs and open its songs.
 RuSurface {
   id: card
 
@@ -74,6 +74,34 @@ RuSurface {
         accessibleName: qsTr("Deck songs")
         variant: "ghost"
         onClicked: card.openRequested()
+      }
+    }
+
+    ColumnLayout {
+      visible: card.deck.goalTotal > 0
+      spacing: Theme.space1
+      Layout.fillWidth: true
+
+      RowLayout {
+        spacing: Theme.space2
+        Layout.fillWidth: true
+
+        RuText {
+          text: card.deck.goalDone >= card.deck.goalTotal ? qsTr("Today's goal reached")
+                                                          : qsTr("Today's goal")
+          kind: "label"
+          color: card.deck.goalDone >= card.deck.goalTotal ? Theme.success : Theme.textMain
+          Layout.fillWidth: true
+        }
+        RuText {
+          text: qsTr("%1/%2").arg(card.deck.goalDone).arg(card.deck.goalTotal)
+          kind: "mono"
+          wrapMode: Text.NoWrap
+        }
+      }
+      RuProgress {
+        value: card.deck.goalTotal > 0 ? card.deck.goalDone / card.deck.goalTotal : 0
+        Layout.fillWidth: true
       }
     }
 

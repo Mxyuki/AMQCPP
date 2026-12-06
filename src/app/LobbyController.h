@@ -63,6 +63,7 @@ public:
 
   bool active() const { return m_lobby.has_value(); }
   QString roomName() const { return m_lobby ? m_lobby->roomName : QString(); }
+  QJsonObject roomSettings() const { return m_lobby ? m_lobby->settings : QJsonObject(); }
   bool communityMode() const { return m_lobby && m_lobby->communityMode; }
   QString customQuizName() const { return m_lobby ? m_lobby->customQuizName : QString(); }
   QString hostName() const { return m_lobby ? m_lobby->hostName : QString(); }

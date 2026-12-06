@@ -22,7 +22,9 @@ QString siteName(int site) {
   return {};
 }
 
-QString statusName(int status) {
+}  // namespace
+
+QString UserSettingsController::statusName(int status) {
   switch (static_cast<UserSettings::Status>(status)) {
     case UserSettings::Status::Watching: return QObject::tr("Watching");
     case UserSettings::Status::Completed: return QObject::tr("Completed");
@@ -32,8 +34,6 @@ QString statusName(int status) {
   }
   return {};
 }
-
-}  // namespace
 
 void UserSettingsController::setAutoSkipGuess(bool on) {
   if (m_settings.autoSkipGuess == on)

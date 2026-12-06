@@ -4,8 +4,9 @@ import QtMultimedia
 import Amq
 
 // The top of the quiz. The song plays in the background; when the answers are revealed the video appears here if the
-// player chose 480 or 720, and always the title of the song. Otherwise a short line says what is going on.
-ColumnLayout {
+// player chose 480 or 720, and always the title of the song. Otherwise a short line says what is going on. Beside the
+// seats of a big screen, the video stands to the left of the song's box at the height it is given.
+GridLayout {
   id: stage
 
   required property AmqController amq
@@ -14,19 +15,29 @@ ColumnLayout {
   readonly property var song: quiz.song
   readonly property bool revealed: quiz.phase === "reveal"
   readonly property var kinds: [qsTr("Song"), qsTr("Opening"), qsTr("Ending"), qsTr("Insert song")]
-  readonly property string kindText: {
-    const label = kinds[Math.min(song.kind || 0, kinds.length - 1)]
-    return song.number > 0 && song.kind >= 1 && song.kind <= 2 ? qsTr("%1 %2").arg(label).arg(song.number) : label
-  }
-  readonly property real videoHeight: Math.min(width * 9 / 16, maxVideoHeight)
-  property real maxVideoHeight: 360
+  readonly property string kindText: kindTextOf(song.kind, song.number)
 
-  spacing: Theme.space2
+  function kindTextOf(kind, number) {
+    const label = kinds[Math.min(kind || 0, kinds.length - 1)]
+    return number > 0 && kind >= 1 && kind <= 2 ? qsTr("%1 %2").arg(label).arg(number) : label
+  }
+  readonly property var hintInfo: quiz.infoHint
+  readonly property bool hinted: quiz.nameHint.length > 0 || hintInfo.name !== undefined
+  readonly property var seasons: [qsTr("Winter"), qsTr("Spring"), qsTr("Summer"), qsTr("Fall")]
+  property bool sideBySide: false
+  property real maxVideoHeight: 360
+  readonly property real videoHeight: Math.min((sideBySide ? width / 2 : width) * 9 / 16, maxVideoHeight)
+
+  columns: sideBySide ? 2 : 1
+  rowSpacing: Theme.space2
+  columnSpacing: Theme.space3
 
   Item {
     visible: stage.quiz.showVideo
-    Layout.fillWidth: true
+    Layout.fillWidth: !stage.sideBySide
+    Layout.preferredWidth: stage.sideBySide ? stage.videoHeight * 16 / 9 : -1
     Layout.preferredHeight: stage.videoHeight
+    Layout.alignment: Qt.AlignTop
 
     Rectangle {
       anchors.fill: parent
@@ -35,11 +46,19 @@ ColumnLayout {
       border.width: Theme.outline
       border.color: Theme.ink
     }
+    // The tiny video hint shows a small picture; the blur hint draws the video through a very small texture, which
+    // smears it without a shader effect (some phones draw those black).
     VideoOutput {
       id: output
-      anchors.fill: parent
-      anchors.margins: Theme.outline
+      readonly property bool tiny: stage.quiz.videoHint === "tiny"
+      readonly property real blurTexture: 24
+      anchors.centerIn: parent
+      width: (parent.width - 2 * Theme.outline) * (tiny ? 0.2 : 1)
+      height: (parent.height - 2 * Theme.outline) * (tiny ? 0.2 : 1)
       fillMode: VideoOutput.PreserveAspectFit
+      layer.enabled: stage.quiz.videoHint === "blur"
+      layer.smooth: true
+      layer.textureSize: Qt.size(blurTexture * 16 / 9, blurTexture)
       Component.onCompleted: stage.quiz.playback.setVideoSink(output.videoSink)
     }
   }
@@ -48,6 +67,7 @@ ColumnLayout {
     implicitHeight: info.implicitHeight + 2 * Theme.space3
     shadowSize: Theme.shadowSmall
     Layout.fillWidth: true
+    Layout.alignment: Qt.AlignTop
     Layout.rightMargin: Theme.shadowSmall
 
     ColumnLayout {
@@ -77,6 +97,39 @@ ColumnLayout {
             }
           }
           kind: "note"
+          Layout.fillWidth: true
+        }
+      }
+
+      ColumnLayout {
+        visible: !stage.revealed && stage.hinted
+        spacing: 2
+        Layout.fillWidth: true
+
+        RuText {
+          visible: stage.quiz.nameHint.length > 0
+          text: stage.quiz.nameHint
+          kind: "heading"
+          font.family: Theme.fontFile
+          wrapMode: Text.Wrap
+          Layout.fillWidth: true
+        }
+        RuText {
+          visible: stage.hintInfo.name !== undefined
+          text: stage.hintInfo.name === undefined ? ""
+                : qsTr("%1 · %2 · %3").arg(stage.kindTextOf(stage.hintInfo.kind, stage.hintInfo.number))
+                                      .arg(stage.hintInfo.name).arg(stage.hintInfo.artist)
+          kind: "body"
+          font.pixelSize: Theme.sizeSm
+          color: Theme.textSoft
+          wrapMode: Text.Wrap
+          Layout.fillWidth: true
+        }
+        RuText {
+          visible: stage.hintInfo.year > 0
+          text: stage.hintInfo.year > 0 ? [stage.hintInfo.season >= 0 ? stage.seasons[stage.hintInfo.season] : "",
+                                           stage.hintInfo.year, stage.hintInfo.animeType].join(" ").trim() : ""
+          kind: "meta"
           Layout.fillWidth: true
         }
       }

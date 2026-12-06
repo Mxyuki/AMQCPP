@@ -72,6 +72,7 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
   connect(&m_quizController, &QuizController::gameRecorded, &m_history, &HistoryController::add);
   connectTraining();
   connectRanked();
+  connect(&m_avatars, &AvatarController::commandRequested, this, &AmqController::transmit);
   connect(&m_lobbyController, &LobbyController::gameStarting, this, [this](const QJsonObject &starting) {
     prepareQuiz();
     m_quizController.begin(starting, m_lobbyController.isSpectator(), m_lobbyController.isHost(),
@@ -119,6 +120,7 @@ AmqController::AmqController(const QString &vaultPath, QObject *parent)
     m_settingsController.reset();
     m_training.reset();
     m_ranked.reset();
+    m_avatars.reset();
     dismissNotice();
     setStatus(tr("Disconnected"), false);
     emit connectedChanged();
@@ -249,6 +251,8 @@ void AmqController::handleLogin(const QJsonObject &login) {
     m_quizController.setSelfName(self);
   }
   setAvatar(Avatar::fromJson(login.value("avatar").toObject().value("avatar").toObject()));
+  if (!m_replaying)
+    m_accounts.rememberAvatar(self, m_avatar.headUrl());
   m_quizController.requestNames();
   if (!m_replaying)
     m_serverTestDelay.start();
@@ -313,6 +317,8 @@ void AmqController::handleEvent(const QString &name, const QJsonArray &arguments
     m_library.handleCommand(command, data);
     m_training.handleCommand(command, data);
     m_ranked.handleCommand(command, data);
+    m_avatars.handleCommand(command, data,
+                            m_quizController.isSelfPlayer(data.toObject().value("gamePlayerId").toInt(-1)));
     const QJsonObject fields = data.toObject();
     if (command == QLatin1String(AlertMessage))
       showServerAlert(serverStrings().translate(fields.value("title").toString()),
@@ -357,6 +363,7 @@ void AmqController::showServerAlert(const QString &title, const QString &text) {
 void AmqController::prepareQuiz() {
   m_quizController.setRoomName(m_lobbyController.roomName());
   m_quizController.setGameMode(m_lobbyController.gameMode());
+  m_quizController.setRoomSettings(m_lobbyController.roomSettings());
   m_quizController.setFriends(m_friendsController.model()->names());
 }
 

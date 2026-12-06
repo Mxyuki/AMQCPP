@@ -34,7 +34,12 @@ public:
     LastAnswerRole,
     LastKnownRole,
     LastCorrectRole,
-    FriendRole
+    FriendRole,
+    UsedHintsRole,
+    PlayerIdRole,
+    PoseUrlRole,
+    BackgroundUrlRole,
+    SizeModifierRole
   };
 
   using QAbstractListModel::QAbstractListModel;

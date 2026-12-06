@@ -2,14 +2,18 @@ import QtQuick
 import QtQuick.Layouts
 import Amq
 
-// The desktop window's own title bar: drag to move, double-click to maximize, buttons on the right.
+// The desktop window's title bar. With systemCaption the system draws the icon, title and buttons over it and
+// handles dragging, snapping and maximizing; otherwise the bar does it all itself.
 Rectangle {
   id: bar
 
   property string title
+  property bool systemCaption
 
   readonly property var window: Window.window
   readonly property bool maximized: window.visibility === Window.Maximized
+  // The system caption's height, which is where it lets the window be dragged.
+  readonly property real captionHeight: SafeArea.margins.top
 
   function toggleMaximized() {
     if (maximized)
@@ -18,17 +22,20 @@ Rectangle {
       window.showMaximized()
   }
 
-  implicitHeight: Theme.titleBarHeight
+  implicitHeight: systemCaption && captionHeight > 0 ? captionHeight : Theme.titleBarHeight
   color: Theme.mauve
 
   Item {
     anchors.fill: parent
+    visible: !bar.systemCaption
 
     DragHandler {
       target: null
+      enabled: !bar.systemCaption
       onActiveChanged: if (active) bar.window.startSystemMove()
     }
     TapHandler {
+      enabled: !bar.systemCaption
       onDoubleTapped: bar.toggleMaximized()
     }
   }
@@ -37,6 +44,7 @@ Rectangle {
     anchors.fill: parent
     anchors.leftMargin: Theme.space3
     spacing: Theme.space2
+    visible: !bar.systemCaption
 
     AppLogo {
       size: 20

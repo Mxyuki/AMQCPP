@@ -46,8 +46,6 @@ public:
   Q_INVOKABLE void renameDeck(const QString &deckId, const QString &name);
   // The last deck takes the training quiz on AMQ with it.
   Q_INVOKABLE void deleteDeck(const QString &deckId);
-  Q_INVOKABLE void setRunSize(const QString &deckId, int runSize);
-  Q_INVOKABLE void setNewPerDay(const QString &deckId, int newPerDay);
   // Each returns how many songs were new to the deck; importFile returns -1 when the file holds no song.
   Q_INVOKABLE int addLibraryResults(const QString &deckId);
   Q_INVOKABLE int addSong(const QString &deckId, int annSongId);

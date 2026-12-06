@@ -33,6 +33,7 @@ class LibraryController : public QObject {
   Q_PROPERTY(LibrarySongModel *results READ results CONSTANT)
   Q_PROPERTY(SongPreview *preview READ preview CONSTANT)
   Q_PROPERTY(QVariantMap filter READ filter NOTIFY filterChanged)
+  Q_PROPERTY(QVariantList statusNames READ statusNames CONSTANT)
   Q_PROPERTY(int activeFilterCount READ activeFilterCount NOTIFY filterChanged)
   Q_PROPERTY(QVariantMap selected READ selected NOTIFY selectedChanged)
   Q_PROPERTY(QVariantMap revealed READ revealed NOTIFY revealedChanged)
@@ -70,7 +71,8 @@ public:
   Q_INVOKABLE void exportResults();
   Q_INVOKABLE void cancelExport();
 
-  // Which of the five watch statuses (watching, completed, on hold, dropped, planning) count as "on my list".
+  QVariantList statusNames() const;
+  // Which of the five watch statuses (watching, completed, on hold, dropped, planning) count as "on my list" until the filter picks its own.
   void setIncludedStatuses(const QList<bool> &included);
   // Offline (signed out, or a replay), links are never asked for: nobody would answer.
   void setOnline(bool online);
@@ -104,6 +106,7 @@ private:
   void receiveExtendedInfo(const QJsonObject &data);
   void applyFilter();
   bool onList(int annId) const;
+  const QList<bool> &listStatuses() const;
   QVariantMap describe(int annSongId) const;
   QVariantMap recordToVariant(const SongRecords::Record *record) const;
   // Asks AMQ for the song next: its links, and its guess rate among all players.

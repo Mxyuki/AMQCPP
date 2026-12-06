@@ -9,6 +9,8 @@
 
 #include <algorithm>
 
+#include "SeatPages.h"
+
 namespace {
 
 constexpr auto QuizType = "quiz";
@@ -19,6 +21,8 @@ constexpr auto ReturnVoteStart = "return lobby vote start";
 constexpr auto NameCacheFile = "song-names.json";
 constexpr int CountdownIntervalMs = 100;
 constexpr int MaxSuggestions = 40;
+// AMQ's quiz shows eight avatars at a time.
+constexpr int SeatsPerPage = 8;
 // AMQ's own client waits this long into the reveal before its automatic skip vote, so the answer can be seen.
 constexpr int RevealAutoSkipDelayMs = 2000;
 constexpr qreal MillisecondsPerSecond = 1000.0;
@@ -44,6 +48,8 @@ QuizController::QuizController(QObject *parent) : QObject(parent) {
   m_scoreboard.setDynamicSortFilter(true);
   m_scoreboard.sort(0, Qt::DescendingOrder);
   m_stage.setSourceModel(&m_players);
+  m_seats.setSourceModel(&m_stage);
+  m_seats.setPlayerIds(QSet<int>());
   m_friendBoard.setSourceModel(&m_players);
   m_friendBoard.setFriendsOnly(true);
   m_friendBoard.setSortRole(QuizPlayerModel::ScoreRole);
@@ -80,7 +86,9 @@ bool QuizController::canAnswer() const {
 }
 
 bool QuizController::showVideo() const {
-  return m_quiz && m_quiz->phase == Quiz::Phase::Reveal && m_playback.quality() > 0 && m_playback.hasVideo();
+  if (!m_quiz || m_playback.quality() <= 0 || !m_playback.hasVideo())
+    return false;
+  return m_quiz->phase == Quiz::Phase::Reveal || !videoHint().isEmpty();
 }
 
 bool QuizController::canSkip() const {
@@ -95,6 +103,56 @@ QVariantMap QuizController::song() const {
   return {{"annSongId", song.annSongId}, {"animeEnglish", song.animeEnglish}, {"animeRomaji", song.animeRomaji},
           {"name", song.name},           {"artist", song.artist},             {"kind", song.kind},
           {"number", song.number}};
+}
+
+bool QuizController::hintsShown() const {
+  return m_quiz && m_quiz->rules.hints() && !m_spectator && m_quiz->phase == Quiz::Phase::Guessing;
+}
+
+// AMQ greys out a hint once it costs as much as the song is still worth, and the video hints for audio players.
+QVariantList QuizController::hints() const {
+  if (!m_quiz)
+    return {};
+  QVariantList list;
+  const HintRound &round = m_quiz->hint;
+  for (const QuizRules::HintId hint : m_quiz->rules.offeredHints()) {
+    const int cost = m_quiz->rules.hintCosts.value(hint, 1);
+    const bool used = round.used.contains(hint);
+    const bool needsVideo = hint == QuizRules::HintId::TinyVideo || hint == QuizRules::HintId::BlurVideo;
+    const bool available = !used && cost < round.songValue && (!needsVideo || m_playback.quality() > 0);
+    list.append(QVariantMap{{"id", int(hint)}, {"cost", cost}, {"used", used}, {"available", available}});
+  }
+  return list;
+}
+
+QVariantMap QuizController::infoHint() const {
+  if (!m_quiz || !m_quiz->hint.infoKnown)
+    return {};
+  const SongInfo &info = m_quiz->hint.info;
+  return {{"name", info.name}, {"artist", info.artist}, {"kind", info.kind}, {"number", info.number},
+          {"year", info.year}, {"season", info.season}, {"animeType", info.animeType}};
+}
+
+QString QuizController::videoHint() const {
+  if (!m_quiz || m_quiz->phase != Quiz::Phase::Guessing)
+    return {};
+  if (m_quiz->hint.tinyVideo)
+    return QStringLiteral("tiny");
+  return m_quiz->hint.blurVideo ? QStringLiteral("blur") : QString();
+}
+
+QVariantList QuizController::choices() const {
+  QVariantList list;
+  if (!m_quiz)
+    return list;
+  for (const Quiz::Choice &choice : m_quiz->choices)
+    list.append(QVariantMap{{"english", choice.english}, {"romaji", choice.romaji}});
+  return list;
+}
+
+void QuizController::useHint(int hintId) {
+  if (hintsShown())
+    request(QStringLiteral("use hint"), {{"hintId", hintId}});
 }
 
 void QuizController::submitAnswer(const QString &text) {
@@ -155,7 +213,7 @@ void QuizController::setAutoSkip(bool afterAnswer, bool duringReveal) {
 
 void QuizController::begin(const QJsonObject &starting, bool spectator, bool host, bool skipGuessing,
                            bool skipReplay, const TeamPalette &palette) {
-  m_quiz = Quiz::fromJson(starting, m_selfName);
+  m_quiz = Quiz::fromJson(starting, m_roomSettings, m_selfName);
   startGame(spectator, host, skipGuessing, skipReplay, palette);
   refresh();
 }
@@ -195,6 +253,7 @@ void QuizController::startGame(bool spectator, bool host, bool skipGuessing, boo
   m_skipVoted = false;
   m_returnVoted = false;
   m_pickedGroup = 0;
+  m_pickedSeatPage = -1;
   startRecord();
   if (!spectator)
     requestNames();
@@ -216,6 +275,38 @@ void QuizController::viewGroup(int group) {
     return;
   m_pickedGroup = group == selfGroup() ? 0 : group;
   refresh();
+}
+
+void QuizController::showSeatPage(int page) {
+  if (page < 0 || page >= seatPageCount())
+    return;
+  m_pickedSeatPage = page;
+  refresh();
+}
+
+int QuizController::seatPage() const {
+  if (m_pickedSeatPage >= 0 && m_pickedSeatPage < seatPageCount())
+    return m_pickedSeatPage;
+  const Quiz::Player *self = selfPlayer();
+  for (qsizetype page = 0; self && page < m_seatPages.size(); ++page) {
+    if (m_seatPages[page].contains(self->id))
+      return static_cast<int>(page);
+  }
+  return 0;
+}
+
+// The seats shown are those of the group on stage, in its order, split into pages.
+void QuizController::splitSeats() {
+  QList<SeatPages::Seat> seats;
+  for (int row = 0; row < m_stage.rowCount(); ++row) {
+    const QModelIndex index = m_stage.index(row, 0);
+    seats.append({index.data(QuizPlayerModel::PlayerIdRole).toInt(), index.data(QuizPlayerModel::TeamRole).toInt(),
+                  index.data(QuizPlayerModel::ScoreRole).toInt()});
+  }
+  m_seatPages = SeatPages::split(seats, SeatsPerPage);
+  const int page = seatPage();
+  const QList<int> ids = page < seatPageCount() ? m_seatPages[page] : QList<int>();
+  m_seats.setPlayerIds(QSet<int>(ids.begin(), ids.end()));
 }
 
 void QuizController::setUpThemedTeam() {
@@ -306,6 +397,7 @@ void QuizController::refresh() {
   if (m_pickedGroup > groupCount())
     m_pickedGroup = 0;
   m_stage.setGroup(groupCount() > 1 ? viewedGroup() : 0);
+  splitSeats();
   emit changed();
 }
 
@@ -375,11 +467,18 @@ void QuizController::recordSong() {
 }
 
 const Quiz::Player *QuizController::selfPlayer() const {
+  if (!m_quiz)
+    return nullptr;
   for (const Quiz::Player &player : m_quiz->players) {
     if (player.name == m_selfName)
       return &player;
   }
   return nullptr;
+}
+
+bool QuizController::isSelfPlayer(int gamePlayerId) const {
+  const Quiz::Player *self = selfPlayer();
+  return self && self->id == gamePlayerId;
 }
 
 int QuizController::otherPlayerCount() const {

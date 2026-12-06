@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Amq
 
-// The first page after signing in: who is online and what to do next.
+// The first page after signing in: the player's level and currencies, the way into a game, today's ranked game,
+// and every other part of the app as a tile.
 Item {
   id: page
 
@@ -10,7 +11,8 @@ Item {
 
   readonly property bool compact: width < Theme.compactWidth
   readonly property int gutter: compact ? Theme.space4 : Theme.space6
-  readonly property int maxContentWidth: 960
+  readonly property int maxContentWidth: 980
+  readonly property var avatars: amq.avatars
 
   signal browseRooms
   signal hostRequested
@@ -19,6 +21,7 @@ Item {
   signal historyRequested
   signal libraryRequested
   signal trainingRequested
+  signal avatarsRequested
 
   RuFlickable {
     id: scroller
@@ -33,118 +36,85 @@ Item {
       width: Math.min(scroller.width - 2 * page.gutter, page.maxContentWidth)
       spacing: Theme.space5
 
-      RowLayout {
-        spacing: Theme.space4
+      HomeProfile {
+        amq: page.amq
+        compact: page.compact
         Layout.fillWidth: true
+      }
 
-        RuAvatar {
-          name: page.amq.username
-          source: page.amq.avatarUrl
-          size: page.compact ? 56 : 72
-        }
-        RuPageHeader {
-          title: qsTr("Home")
-          note: qsTr("Welcome back, %1.").arg(page.amq.username)
-          Layout.fillWidth: true
-        }
+      HomePlayCard {
+        compact: page.compact
+        Layout.fillWidth: true
+        Layout.rightMargin: Theme.shadowLarge
+        onBrowseRooms: page.browseRooms()
+        onHostRequested: page.hostRequested()
       }
 
       RankedCard {
         amq: page.amq
         Layout.fillWidth: true
         Layout.rightMargin: Theme.shadow
-        Layout.bottomMargin: Theme.shadow
         onScheduleRequested: schedule.show()
       }
 
-      RuSurface {
-        id: hero
-        implicitHeight: heroBody.implicitHeight + 2 * Theme.space5
-        shadowSize: Theme.shadowLarge
+      GridLayout {
+        columns: content.width >= 900 ? 3 : (content.width >= 540 ? 2 : 1)
+        columnSpacing: Theme.space4
+        rowSpacing: Theme.space4
+        uniformCellWidths: true
         Layout.fillWidth: true
         Layout.rightMargin: Theme.shadowLarge
+        Layout.bottomMargin: Theme.shadowLarge
 
-        ColumnLayout {
-          id: heroBody
-          anchors.fill: parent
-          anchors.margins: Theme.space5
-          spacing: Theme.space3
-
-          RowLayout {
-            spacing: Theme.space2
-
-            Rectangle {
-              width: 10
-              height: 10
-              radius: 5
-              color: Theme.success
-              border.width: 1
-              border.color: Theme.ink
-            }
-            RuText {
-              text: qsTr("Connected")
-              kind: "label"
-              color: Theme.success
-            }
-          }
-          RuText {
-            text: qsTr("Ready to join a room?")
-            kind: "title"
-            Layout.fillWidth: true
-          }
-          RuText {
-            text: qsTr("Join or host a room.")
-            kind: "body"
-            color: Theme.textSoft
-            Layout.fillWidth: true
-          }
-          Flow {
-            spacing: Theme.space3
-            Layout.fillWidth: true
-
-            RuButton {
-              text: qsTr("Browse rooms")
-              variant: "primary"
-              iconName: "users"
-              onClicked: page.browseRooms()
-            }
-            RuButton {
-              text: qsTr("Host a room")
-              iconName: "plus"
-              onClicked: page.hostRequested()
-            }
-            RuButton {
-              text: qsTr("Custom quiz")
-              iconName: "book"
-              onClicked: page.customQuizRequested()
-            }
-            RuButton {
-              text: qsTr("Training")
-              iconName: "calendar"
-              onClicked: page.trainingRequested()
-            }
-            RuButton {
-              text: qsTr("Library")
-              iconName: "music"
-              onClicked: page.libraryRequested()
-            }
-            RuButton {
-              text: qsTr("History")
-              iconName: "history"
-              onClicked: page.historyRequested()
-            }
-            RuButton {
-              text: qsTr("Developer tools")
-              variant: "ghost"
-              onClicked: page.openDeveloperTools()
-            }
-          }
+        HomeTile {
+          title: qsTr("Custom quiz")
+          note: qsTr("Official and community quizzes")
+          art: Cdn.gameCategory("custom")
+          implicitHeight: page.compact ? 104 : 128
+          Layout.fillWidth: true
+          onClicked: page.customQuizRequested()
         }
-        RuKira {
-          x: parent.width - width - Theme.space5
-          y: Theme.space4
-          size: 26
-          visible: !page.compact
+        HomeTile {
+          title: qsTr("Training")
+          note: qsTr("Your songs due today")
+          art: Cdn.gameCategory("solo")
+          implicitHeight: page.compact ? 104 : 128
+          Layout.fillWidth: true
+          onClicked: page.trainingRequested()
+        }
+        HomeTile {
+          title: qsTr("Avatars")
+          note: qsTr("Skins, rolls and favorites")
+          art: page.avatars.portrait
+          fill: Theme.blond
+          implicitHeight: page.compact ? 104 : 128
+          Layout.fillWidth: true
+          onClicked: page.avatarsRequested()
+        }
+        HomeTile {
+          title: qsTr("Library")
+          note: qsTr("Every song in AMQ")
+          art: Cdn.gameCategory("jam")
+          implicitHeight: page.compact ? 104 : 128
+          Layout.fillWidth: true
+          onClicked: page.libraryRequested()
+        }
+        HomeTile {
+          title: qsTr("History")
+          note: qsTr("Your last games")
+          iconName: "history"
+          implicitHeight: page.compact ? 104 : 128
+          Layout.fillWidth: true
+          onClicked: page.historyRequested()
+        }
+        HomeTile {
+          title: qsTr("Developer tools")
+          note: qsTr("Socket commands")
+          iconName: "settings"
+          fill: Theme.sunken
+          implicitHeight: page.compact ? 104 : 128
+          Layout.fillWidth: true
+          onClicked: page.openDeveloperTools()
         }
       }
     }

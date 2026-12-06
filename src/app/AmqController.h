@@ -13,6 +13,7 @@
 #include "AccountsModel.h"
 #include "AmqSession.h"
 #include "Avatar.h"
+#include "AvatarController.h"
 #include "CommandCatalog.h"
 #include "CustomQuizController.h"
 #include "EventLogModel.h"
@@ -57,6 +58,7 @@ class AmqController : public QObject {
   Q_PROPERTY(LibraryController *library READ library CONSTANT)
   Q_PROPERTY(TrainingController *training READ training CONSTANT)
   Q_PROPERTY(RankedController *ranked READ ranked CONSTANT)
+  Q_PROPERTY(AvatarController *avatars READ avatars CONSTANT)
   Q_PROPERTY(UpdateChecker *updates READ updates CONSTANT)
   Q_PROPERTY(MediaServers *mediaServers READ mediaServers CONSTANT)
   Q_PROPERTY(QString noticeTitle READ noticeTitle NOTIFY noticeChanged)
@@ -89,6 +91,7 @@ public:
   LibraryController *library() { return &m_library; }
   TrainingController *training() { return &m_training; }
   RankedController *ranked() { return &m_ranked; }
+  AvatarController *avatars() { return &m_avatars; }
   UpdateChecker *updates() { return &m_updates; }
   MediaServers *mediaServers() { return &m_mediaServers; }
   QString noticeTitle() const { return m_noticeTitle; }
@@ -159,6 +162,7 @@ private:
   LibraryController m_library;
   TrainingController m_training;
   RankedController m_ranked;
+  AvatarController m_avatars;
   UpdateChecker m_updates;
   MediaServers m_mediaServers;
   QTimer m_serverTestDelay;

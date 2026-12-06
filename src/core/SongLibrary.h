@@ -67,6 +67,8 @@ struct SongFilter {
   // Songs sung by at most this many people; 0 lets every song in.
   int maxMembers = 0;
   ListState list = ListState::Any;
+  // The watch statuses that count as "on my list", from watching to plan to watch; empty follows the account's own.
+  QList<bool> statuses;
   // Right answers among the last ones given alone, in percent; songs without any are left out once it is narrowed.
   int minRate = 0;
   int maxRate = MaxRate;

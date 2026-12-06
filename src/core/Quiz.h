@@ -5,10 +5,13 @@
 #include <QJsonValue>
 #include <QList>
 #include <QMap>
+#include <QSet>
 #include <optional>
 #include <QString>
 
 #include "Avatar.h"
+#include "CdnImage.h"
+#include "QuizRules.h"
 #include "SongInfo.h"
 
 // A running quiz: whose turn it is to guess, what everybody answered, who scored, and the song to play next.
@@ -38,6 +41,17 @@ public:
     QString lastAnswer;
     bool lastKnown = false;
     bool lastCorrect = false;
+    // How the avatar stands: thinking while guessing, waiting once answered, then right, wrong or confused.
+    CdnImage::Pose pose = CdnImage::Pose::Base;
+    QString background;
+    // The hints the player bought this round, shown on their seat.
+    QSet<QuizRules::HintId> usedHints;
+  };
+
+  // One of the anime offered in multiple choice.
+  struct Choice {
+    QString english;
+    QString romaji;
   };
 
   // The team a player made or joined for a themed quiz, shown with its code so friends can join it.
@@ -63,7 +77,8 @@ public:
     QJsonObject lobbyInfo;
   };
 
-  static Quiz fromJson(const QJsonObject &starting, const QString &selfName);
+  // The settings are the room's, from the lobby: "Game Starting" does not repeat them.
+  static Quiz fromJson(const QJsonObject &starting, const QJsonObject &settings, const QString &selfName);
   // A game that is already running: what the server sends to someone who joins it.
   static Quiz fromRunning(const QJsonObject &joined, const QString &selfName);
 
@@ -87,6 +102,10 @@ public:
   Media media;
   QString gameMode;
   std::optional<ThemedTeam> themedTeam;
+  QuizRules rules;
+  HintRound hint;
+  // The anime to pick from in multiple choice (the room's mode or the hint); empty when answers are typed.
+  QList<Choice> choices;
 
   bool isThemed() const { return gameMode == QLatin1String("Themed"); }
   bool isDaily() const { return isThemed() || gameMode == QLatin1String("Ranked"); }
@@ -109,6 +128,9 @@ private:
   void applyGroups(const QJsonObject &groupMap);
   void dropMissingPlayers(const QJsonArray &results);
   Result applyThemedTeam(const QString &message, const QJsonObject &data);
+  void markHintUsers(const QJsonObject &data);
+  void showEndPoses(const QJsonArray &resultStates);
+  void setChoices(const QJsonValue &names);
   Media mediaOf(const QJsonObject &songInfo, double startSeconds) const;
 
   QString m_selfName;

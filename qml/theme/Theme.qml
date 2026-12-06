@@ -52,6 +52,16 @@ QtObject {
   readonly property color tapeStar: pick("#B8F4C542", "#B3B8A05A")
   readonly property color scoopStrawberry: pick("#FFB3CF", "#C56D90")
   readonly property color scoopMint: pick("#A8ECD0", "#4F9F82")
+  // AMQ's ticket tiers, indexed by tier: none, common, rare, epic, legendary.
+  readonly property var tierColors: ["#B9A9C2", "#EFE0CD", "#66ABFF", "#A352BC", "#EDA55A"]
+
+  // The night sky of the roll show, the same in both modes.
+  readonly property color gachaDeep: "#140B22"
+  readonly property color gachaNight: "#2A1B3D"
+
+  function tierColor(tier) {
+    return tierColors[tier >= 0 && tier < tierColors.length ? tier : 0]
+  }
 
   readonly property string fontTitle: "Mochiy Pop One"
   // The bundled Nunito files are static cuts of the variable font and register under this family name.
